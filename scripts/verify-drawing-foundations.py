@@ -11,7 +11,9 @@ import argparse
 import hashlib
 import importlib.util
 import json
+import os
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[1]
 SHARED = ROOT / "cross-platform/patterns/rendering/drawing-foundations"
@@ -481,6 +483,23 @@ def glyph_run(m, c: dict, out: Path, variant: str) -> dict:
     return {"cases": records, "fault_mismatches": faults, "pixel_faults": pixel_faults}
 
 
+def wait_for_caller(m, c: dict) -> None:
+    # A native frame request on DMG can end early while the caller clears VRAM
+    # with its LCD disabled. Count attempts and trust the guest's mailbox.
+    budgets = (120, 40, 40, 40) if c["machine_id"] == "game-boy" else (120,)
+    for frames in budgets:
+        result = m.call("run_frames", frames=frames)
+        mailbox = read(m, c["command"], 2)
+        if mailbox == bytes([0, 239]):
+            return
+        if not isinstance(result, dict) or result.get("stop_reason") != "NoFrame":
+            break
+    raise AssertionError(
+        f"{c['machine_id']}: original caller never reached ready "
+        f"(mailbox={mailbox.hex()}, last run={result!r})"
+    )
+
+
 def verify(c: dict, args) -> None:
     tools = json.loads((SHARED / "toolchain.json").read_text())
     expected = {t["tool"]: t["binary_sha256"] for t in tools}
@@ -509,22 +528,24 @@ def verify(c: dict, args) -> None:
                 "--char",
                 str(image.parent / "chargen.rom"),
             ]
-        m = T.Machine(cmd)
-        try:
-            m.call("run_frames", frames=120)
-            require(
-                read(m, c["command"], 2) == bytes([0, 239]),
-                "Original caller never reached ready",
-            )
-            result = (bitmap_run if c["family"] == "pixels-and-boxes" else glyph_run)(
-                m, c, out, variant
-            )
-            result["fixture_sha256"] = T.sha(image)
-            result["emulator_sha256"] = T.sha(args.native / c["binary"])
-            result["assembler_sha256"] = T.sha(Path(args.assembler))
-            records[variant] = result
-        finally:
-            m.close()
+        with TemporaryDirectory(prefix="drawing-firmware-") as empty_firmware:
+            env = None
+            if c["machine_id"] == "game-boy":
+                env = dict(os.environ)
+                env.pop("EMU198X_GB_DMG_BOOT_ROM", None)
+                env["EMU198X_GB_ROM_DIR"] = empty_firmware
+            m = T.Machine(cmd, env=env)
+            try:
+                wait_for_caller(m, c)
+                result = (
+                    bitmap_run if c["family"] == "pixels-and-boxes" else glyph_run
+                )(m, c, out, variant)
+                result["fixture_sha256"] = T.sha(image)
+                result["emulator_sha256"] = T.sha(args.native / c["binary"])
+                result["assembler_sha256"] = T.sha(Path(args.assembler))
+                records[variant] = result
+            finally:
+                m.close()
     records["sources"] = {
         str(p.relative_to(ROOT)): T.sha(p)
         for p in [

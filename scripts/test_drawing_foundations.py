@@ -23,6 +23,42 @@ C = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(C)
 
 
+class DrawingReadiness(unittest.TestCase):
+    class Machine:
+        def __init__(self, replies):
+            self.replies = iter(replies)
+            self.budgets = []
+
+        def call(self, name, **args):
+            if name == "run_frames":
+                self.budgets.append(args["frames"])
+                stop, self.mailbox = next(self.replies)
+                return stop
+            assert name == "memory_read" and args == {"addr": 0xc100, "len": 2}
+            return {"bytes": self.mailbox}
+
+    def test_game_boy_retries_no_frame_until_caller_is_ready(self):
+        m = self.Machine([
+            ({"stop_reason": "NoFrame"}, [0, 0]),
+            ({"stop_reason": "NoFrame"}, [0, 0]),
+            ({"stop_reason": "ReachedTarget"}, [0, 239]),
+        ])
+        C.V.wait_for_caller(m, {"machine_id": "game-boy", "command": 0xc100})
+        self.assertEqual(m.budgets, [120, 40, 40])
+
+    def test_game_boy_bounds_retries_and_requires_mailbox(self):
+        m = self.Machine([({"stop_reason": "NoFrame"}, [0, 0])] * 4)
+        with self.assertRaisesRegex(AssertionError, "mailbox=0000.*NoFrame"):
+            C.V.wait_for_caller(m, {"machine_id": "game-boy", "command": 0xc100})
+        self.assertEqual(m.budgets, [120, 40, 40, 40])
+
+    def test_other_machines_keep_the_single_startup_request(self):
+        m = self.Machine([({"stop_reason": "NoFrame"}, [0, 0])])
+        with self.assertRaisesRegex(AssertionError, "never reached ready"):
+            C.V.wait_for_caller(m, {"machine_id": "spectrum", "command": 0xc100})
+        self.assertEqual(m.budgets, [120])
+
+
 class DrawingEvidence(unittest.TestCase):
     def fixture(self, system: str = "spectrum"):
         cfg = next(

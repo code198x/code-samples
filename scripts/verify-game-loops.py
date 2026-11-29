@@ -31,13 +31,16 @@ def sha(path: Path) -> str:
 
 
 class Machine:
-    def __init__(self, command: list[str]) -> None:
+    def __init__(
+        self, command: list[str], *, env: dict[str, str] | None = None
+    ) -> None:
         self.process = subprocess.Popen(
             command,
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
+            env=env,
         )
         self.responses: queue.Queue[dict[str, Any] | None] = queue.Queue()
         self.sequence = 0

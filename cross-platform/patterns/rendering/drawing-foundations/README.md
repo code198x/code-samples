@@ -175,8 +175,9 @@ storage comparison, not a CPU-speed ranking.
 
 ## Build and verify
 
-Use released Asm198x 0.0.71 and Emu198x 0.39.0 binaries, whose archive checksums,
-executable identities and producer source locks are in `toolchain.json`.
+Use the released Asm198x and per-machine Emu198x binaries pinned in
+`toolchain.json`. The pins record archive checksums, executable identities and
+producer source locks.
 
 ```sh
 make -C bbc-micro/patterns/assembly/rendering/pixels-and-boxes
@@ -188,6 +189,9 @@ python3 -m unittest discover -s scripts -p test_drawing_foundations.py -v
 The execution script writes into each caller's `build/verification/`. The checked-
 in `verification/` directories preserve the reviewed run for offline checks;
 copy a new run only after reviewing it. Every selected mode is executed separately.
+The Game Boy observer uses an empty firmware directory for repeatable skipped
+boot. After a native `NoFrame` stop, it makes bounded additional frame requests
+until the caller's mailbox reports ready.
 Memory is checked after each request, including isolated rejected requests; later
 accepted draws cannot conceal damage. Bitmap checks cover all eight bit phases,
 set/clear/XOR/read, spans, outlined/filled and one-pixel boxes, full extents,
