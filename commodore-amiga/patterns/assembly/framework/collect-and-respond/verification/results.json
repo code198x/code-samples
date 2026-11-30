@@ -4,9 +4,9 @@
   "startup": "Cold boot original ADF; A500 OCS PAL/Kickstart 1.3",
   "server": {
     "name": "emu198x-amiga",
-    "version": "0.44.1"
+    "version": "0.48.5"
   },
-  "emulator_sha256": "5c6b7b7775275f0343cdb3f031450787ab718f5049964ab660099422c6268765",
+  "emulator_sha256": "6bb7a6b04f89a2095e581109bcd1c99678640dafe05021c3a6a2300a45763552",
   "firmware_sha256": {
     "kick13.rom": "ee05862d8102a08436ac4056da7d549db31625c7d47b24dfb7b3c9a5c113ca53"
   },
@@ -25,10 +25,10 @@
     },
     "emulator": {
       "tool": "emu198x-amiga",
-      "version": "0.44.1",
-      "release": "https://github.com/emu198x/emu198x/releases/tag/v0.44.1",
+      "version": "0.48.5",
+      "release": "https://github.com/emu198x/emu198x/releases/tag/v0.48.5",
       "target": "aarch64-apple-darwin",
-      "executable_sha256": "5c6b7b7775275f0343cdb3f031450787ab718f5049964ab660099422c6268765"
+      "executable_sha256": "6bb7a6b04f89a2095e581109bcd1c99678640dafe05021c3a6a2300a45763552"
     },
     "build198x": {
       "tool": "build198x",
@@ -42,7 +42,7 @@
   "observer_sha256": "0d715601aef50b999837ba55f8a21a338be30f15b0607e0762c45b4e3f17d84b",
   "sources": {
     "commodore-amiga/patterns/assembly/audio/playing-a-sample/paula-sample.inc": "a6c1dcda0cc8e9bc864f44cc8e4795cc9cfbe27bfdd63ecad0f8d4a081b9b8d9",
-    "commodore-amiga/patterns/assembly/framework/collect-and-respond/Makefile": "1f45f8bc65d41a5a0f3ca0096b9557b3426977c87e3be1a5d516571a9d309347",
+    "commodore-amiga/patterns/assembly/framework/collect-and-respond/Makefile": "4b6b99773ceac2897d8c8adc0914fd8f5dc21e020a6b4c77651f1b21ab1782d3",
     "commodore-amiga/patterns/assembly/framework/collect-and-respond/collision.inc": "7c5f70668cdd91d167ae1c6c903b07fb34f237136300006dd4b0d9f413a6324e",
     "commodore-amiga/patterns/assembly/framework/collect-and-respond/demo.asm": "7daf6f34ded68190ecb32593fe65fdd68815cb2385f1cad52e1a7b3f55dd5731",
     "commodore-amiga/patterns/assembly/framework/collect-and-respond/draw.inc": "762cce78414ae79d6fcddf99fcbcfba736f51331c937633cd1e01676c687a241",
@@ -75,15 +75,15 @@
   },
   "held_restart_allows_movement": true,
   "audio": {
-    "frames": 90095,
+    "frames": 86261,
     "rate": 48000,
     "channel_ranges": [
       0,
-      32369
+      32375
     ],
     "ac_power": [
       0.0,
-      11211950.354747763
+      11709781.969207121
     ]
   },
   "negative_collection_rejected": true,

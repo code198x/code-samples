@@ -4,9 +4,9 @@
   "startup": "Cold MOS/BASIC boot, DATA loader typed through keyboard, RUN",
   "server": {
     "name": "emu198x-acorn-electron",
-    "version": "0.44.2"
+    "version": "0.48.5"
   },
-  "emulator_sha256": "3f9106ed4fa259643d5296dd2c2a6e833535f61d125ea86292ef2322907a3c7f",
+  "emulator_sha256": "96d45986604e6bb4473852f67d7989d9ecf12948f28fa740792ebac3fcb0a637",
   "firmware_sha256": {
     "os.rom": "b63f851d79498f598999d923b7c9f62e2525c34f0b9cd2d4b328b89d622dcda4",
     "basic.rom": "45bd55dc0f6f0f8f1fe9e2481de7def206565eec8f600ba3068b849ca4132079"
@@ -27,10 +27,10 @@
     },
     "emulator": {
       "tool": "emu198x-acorn-electron",
-      "version": "0.44.2",
-      "release": "https://github.com/emu198x/emu198x/releases/tag/v0.44.2",
+      "version": "0.48.5",
+      "release": "https://github.com/emu198x/emu198x/releases/tag/v0.48.5",
       "target": "aarch64-apple-darwin",
-      "executable_sha256": "3f9106ed4fa259643d5296dd2c2a6e833535f61d125ea86292ef2322907a3c7f"
+      "executable_sha256": "96d45986604e6bb4473852f67d7989d9ecf12948f28fa740792ebac3fcb0a637"
     }
   },
   "observer_sha256": "0d715601aef50b999837ba55f8a21a338be30f15b0607e0762c45b4e3f17d84b",
@@ -76,7 +76,7 @@
       19660
     ],
     "ac_power": [
-      4318852.252866968
+      4319934.2954740785
     ]
   },
   "negative_collection_rejected": true,

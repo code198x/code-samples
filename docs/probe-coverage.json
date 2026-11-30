@@ -20,7 +20,7 @@
       "status": "qualified",
       "probe": "frame-paced",
       "record": "bbc-micro/patterns/assembly/framework/game-loop/verification/results.json",
-      "record_sha256": "dec8e246d2132bcd8b494dad0c083c28589f55d220e146fa16ee6c2bfb7eae4c"
+      "record_sha256": "5cfcdf37cc269904b9f2ea66dc888e5ff2a6cad0969573ad7ecd5cf6ab48270e"
     },
     {
       "machine_id": "acorn-electron",
@@ -84,7 +84,7 @@
       "status": "qualified",
       "probe": "frame-paced",
       "record": "commodore-amiga/patterns/assembly/framework/game-loop/verification/results.json",
-      "record_sha256": "e76acd6a9592fa808cb249fb3264845e21ec6e65c0c9226cfa8d6c74175c07f4"
+      "record_sha256": "efc411a0032801f270fa1ed3a978ba272cb62e2c643b34f0b616cea4d5ca72da"
     },
     {
       "machine_id": "commodore-c64",
