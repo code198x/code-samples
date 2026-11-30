@@ -311,13 +311,11 @@ EARLIER = {
     "recorded": "2026-10-08",
     "assembler": "Asm198x fbc5d112…, an unreleased build",
     "emulator": "Emu198x 689f2219…, an unreleased build",
-    "values": "transition PAL last write line 33 (as VICE); negative control "
+    "values": "transition PAL post-setup raster sample 33 (as VICE); negative control "
     "missing 1180, extra 812 pixels",
 }
 # Known Emu198x differences from VICE: (case, model, stage) -> issue.
-KNOWN_ISSUES = {
-    ("transition", "pal", 1): "emu198x#2347: last sprite-register write line"
-}
+KNOWN_ISSUES = {("transition", "pal", 1): "emu198x#2347: post-setup raster sample"}
 
 
 def vice_differences(rows: list[dict]) -> list[dict]:
@@ -341,7 +339,11 @@ def vice_differences(rows: list[dict]) -> list[dict]:
                             "field": field,
                             "emu": emu[field],
                             "vice": vice[field],
-                            "known_issue": KNOWN_ISSUES.get((case, model, stage)),
+                            "known_issue": KNOWN_ISSUES.get((case, model, stage))
+                            if field == "last_write_lines"
+                            and emu[field] == [34, 145]
+                            and vice[field] == [33, 145]
+                            else None,
                         }
                     )
     return differences

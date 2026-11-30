@@ -2,7 +2,7 @@
   "sources": {
     "demo.asm": "bd32537b381033aa88f6d0a59fc88f2455898d07a5f21f0add9eaa466ab898bf",
     "multiplexer.inc": "7ab4465a28132c97d7a1020c54c7da1f0760a5780e9613cf758f43a3c8e77829",
-    "verification/verify.py": "2e043391b57b20b3a445670ed8c5f0ad3759fc90d4106673beb71dfe69872bba"
+    "verification/verify.py": "76508c7e8f4203892692e3779f528fc618c023350bb1522e84e8a8a0cebcebb0"
   },
   "tools": {
     "assembler": {
@@ -19,10 +19,10 @@
     },
     "emulator": {
       "tool": "emu198x-c64",
-      "version": "0.48.3",
-      "release": "https://github.com/emu198x/emu198x/releases/tag/v0.48.3",
+      "version": "0.48.5",
+      "release": "https://github.com/emu198x/emu198x/releases/tag/v0.48.5",
       "target": "aarch64-apple-darwin",
-      "executable_sha256": "8163513e16320ccb5ec52690544f85f22c5b98f64afd2f93dba77a4721d075b6"
+      "executable_sha256": "6dd7d6caee1949b474b09709d2219463b26bd2def81a81c6e140eaba038313ea"
     },
     "vice": {
       "tool": "x64sc",
@@ -1290,14 +1290,14 @@
         33,
         145
       ],
-      "known_issue": "emu198x#2347: last sprite-register write line"
+      "known_issue": "emu198x#2347: post-setup raster sample"
     }
   ],
   "earlier_record": {
     "recorded": "2026-10-08",
     "assembler": "Asm198x fbc5d112\u2026, an unreleased build",
     "emulator": "Emu198x 689f2219\u2026, an unreleased build",
-    "values": "transition PAL last write line 33 (as VICE); negative control missing 1180, extra 812 pixels"
+    "values": "transition PAL post-setup raster sample 33 (as VICE); negative control missing 1180, extra 812 pixels"
   },
   "negative_control": "emu-pal-25.png: wrong pixels: missing 1180, extra 425",
   "status": "passed"

@@ -126,15 +126,12 @@ EARLIER = {
     "values": "PAL line-131 first blue runs split at x=232/192/216 (VICE "
     "192/208/216); PAL capture frames 29/35/41, NTSC 30/36/42",
 }
-# Known Emu198x differences from VICE, by the split line they appear at.
-KNOWN_ISSUES = {131: "emu198x#2346: mid-line split position differs from VICE"}
 
 
 def vice_differences(rows: list[dict[str, Any]], line: int) -> list[dict[str, Any]]:
     """Each model where Emu198x's first blue line differs from VICE's.
 
-    The two engines capture different frames, so the comparison is of the
-    blue runs each engine shows across its three captures.
+    The mid-line case compares the blue runs at matched capture phases.
     """
     differences = []
     for model in ("pal", "ntsc"):
@@ -153,7 +150,6 @@ def vice_differences(rows: list[dict[str, Any]], line: int) -> list[dict[str, An
                     "model": model,
                     "emu_first_blue_line_runs": runs["emu"],
                     "vice_first_blue_line_runs": runs["vice"],
-                    "known_issue": KNOWN_ISSUES.get(line),
                 }
             )
     return differences
@@ -170,6 +166,7 @@ def execute(
     prg, sym = raster_program(args, dest, line, baseline=baseline, broken=broken)
     results = []
     for model in ("pal", "ntsc"):
+        align_capture = line == 131 and not baseline and not broken
         for engine in ("emu", "vice"):
             if engine == "emu":
                 script = [
@@ -193,6 +190,7 @@ def execute(
                         # Debug stepping resyncs the machine but does not emit
                         # a session frame. Refresh the capture through normal running.
                         {"action": "run_frames", "frames": 2},
+                        {"action": "memory_read", "addr": sym["frames"], "len": 2},
                         {
                             "action": "save_screenshot",
                             "path": str(dest / f"{engine}-{model}-{index}.png"),
@@ -200,18 +198,30 @@ def execute(
                     ]
                 obs = RUN.emu(args, dest, prg, model, script)
                 reads = [r["bytes"] for r in obs if r["kind"] == "memory_read"]
-                require(len(reads) == 6, "missing foreground before/after observations")
-                for before, after in zip(reads[::2], reads[1::2], strict=True):
+                require(len(reads) == 9, "missing foreground or capture observations")
+                for before, after, capture in zip(
+                    reads[::3], reads[1::3], reads[2::3], strict=True
+                ):
                     require(
-                        before[1] == 0 and after[0] - before[0] == 3,
+                        before[1] == capture[1] == 0
+                        and after[0] - before[0] == 3
+                        and capture[0] > after[0],
                         "foreground frame progress differs",
                     )
-                states = reads[1::2]
+                states = reads[1::3]
+                capture_counters = [state[0] for state in reads[2::3]]
             else:
                 commands = [f'load "{prg}" 0']
-                for index in range(3):
+                # VICE samples at line 256. Its draw buffer shows the equivalent
+                # mid-line split phase one count before Emu198x's refreshed capture.
+                targets = (
+                    [counter - 1 for counter in capture_counters]
+                    if align_capture
+                    else [20, 23, 26]
+                )
+                for index, target in enumerate(targets):
                     commands += [
-                        f"break exec ${sym['picture_ready']:04x} if @ram:${sym['frames']:04x} == ${20 + 3 * index:02x}",
+                        f"break exec ${sym['picture_ready']:04x} if @ram:${sym['frames']:04x} == ${target:02x}",
                         "g $0810" if index == 0 else "x",
                         "delete 1",
                         f'bsave "{dest / f"{engine}-{model}-{index}.bin"}" 0 ${sym["frames"]:04x} ${sym["errors"]:04x}',
@@ -222,23 +232,20 @@ def execute(
                     list((dest / f"{engine}-{model}-{i}.bin").read_bytes())
                     for i in range(3)
                 ]
+                capture_counters = [state[0] for state in states]
+                require(capture_counters == targets, "incorrect VICE capture counters")
             require(len(states) == 3, "missing foreground observations")
-            previous = None
             for index, state in enumerate(states):
                 require(
                     len(state) == 2 and state[0] >= 20 and state[1] == 0,
                     f"foreground failed: {state}",
                 )
-                if previous is not None and engine == "vice":
-                    require(
-                        state[0] - previous == 3, "foreground frame progress differs"
-                    )
-                previous = state[0]
                 shot = dest / f"{engine}-{model}-{index}.png"
                 row = {
                     "engine": engine,
                     "model": model,
                     "frame": state[0],
+                    "counter_at_capture": capture_counters[index],
                     "errors": state[1],
                     "prg_sha256": sha(prg),
                     "normal_run_frames_before_capture": 2 if engine == "emu" else 0,
@@ -356,8 +363,7 @@ def main() -> None:
         differences += vice_differences(observed, line)
     negative, _ = execute(args, args.output / "negative", 130, broken=True)
     refresh = refresh_control(args)
-    unexplained = [d for d in differences if not d["known_issue"]]
-    require(not unexplained, f"Emu198x differs from VICE: {unexplained}")
+    require(not differences, f"Emu198x differs from VICE: {differences}")
     evidence = RUN.evidence_bytes()
     record = {
         "sources": {
@@ -388,7 +394,6 @@ def main() -> None:
         "negative_control": negative,
         "sizes": sizes,
         "capture_refresh": refresh,
-        # Recorded, not accepted silently: each must name a known issue.
         "vice_differences": differences,
         "earlier_record": EARLIER,
         "status": "passed",
