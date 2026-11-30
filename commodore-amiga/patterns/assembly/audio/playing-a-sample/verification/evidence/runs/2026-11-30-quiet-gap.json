@@ -1,0 +1,107 @@
+{
+  "status": "passed",
+  "configuration": "A500 OCS PAL, Kickstart 1.3, cold ADF boot",
+  "emulator_sha256": "6bb7a6b04f89a2095e581109bcd1c99678640dafe05021c3a6a2300a45763552",
+  "kickstart_sha256": "ee05862d8102a08436ac4056da7d549db31625c7d47b24dfb7b3c9a5c113ca53",
+  "sources": {
+    "demo.asm": "b65880fa3dcd1a8d0ffda8e7098ea485c8cead877bb91fb9b0aa01d7f6efb368",
+    "paula-sample.inc": "a6c1dcda0cc8e9bc864f44cc8e4795cc9cfbe27bfdd63ecad0f8d4a081b9b8d9",
+    "probe.asm": "ec3a83f1a6ba2836db49fc5fe6c91e8fb951afc7b29414b307724ddf31ba0aee"
+  },
+  "binaries": {
+    "demo": "8f26e48774e4490764ed23e4bc18a3f0260c94fbb4f4921f0badd5bd473bb190",
+    "demo.adf": "e749003cde7f651bd18174749f78d15cad654a19ec854613aa936e27bd75a7e0",
+    "probe": "5721a0e776b88a7551ae41cbd9b721c2c261cc1f55aea47f0a3270f5af72befe",
+    "probe.adf": "d1598463cd5e914437cc35052e0e4535e1bcf10ae21db70b93a8b9d00455d7d2"
+  },
+  "vasm_identical": false,
+  "recorded_at": "2026-11-30",
+  "observer_sha256": "ff7e1b7df4afde83f384a3daede44b5e79060ca3273772c3716b476be763c017",
+  "observer_controls_sha256": "ebfe9c8a0c9fe3083c5598fec94cc0d7b9aeca939fa0e222f8f66c018b71e0e1",
+  "tools": {
+    "assembler": {
+      "tool": "asm198x",
+      "version": "0.0.75",
+      "release": "https://github.com/asm198x/asm198x/releases/tag/asm198x-v0.0.75",
+      "target": "aarch64-apple-darwin",
+      "executable_sha256": "8e98fdf15f5b5394ae63dc8f0169ace12de12f7cec8e6b4a8b615b3c9e2d587d"
+    },
+    "build198x": {
+      "tool": "build198x",
+      "version": "0.2.13",
+      "release": "https://github.com/build198x/build198x/releases/tag/build198x-v0.2.13",
+      "target": "aarch64-apple-darwin",
+      "executable_sha256": "f2dd9179533705c02e88e4a8f86c0e7940392d458b68e74e49041e82f655cfe7"
+    },
+    "emulator": {
+      "tool": "emu198x-amiga",
+      "version": "0.48.5",
+      "release": "https://github.com/emu198x/emu198x/releases/tag/v0.48.5",
+      "target": "aarch64-apple-darwin",
+      "executable_sha256": "6bb7a6b04f89a2095e581109bcd1c99678640dafe05021c3a6a2300a45763552"
+    }
+  },
+  "assembler_sha256": "8e98fdf15f5b5394ae63dc8f0169ace12de12f7cec8e6b4a8b615b3c9e2d587d",
+  "build198x_sha256": "f2dd9179533705c02e88e4a8f86c0e7940392d458b68e74e49041e82f655cfe7",
+  "programs": {
+    "demo.adf": "e749003cde7f651bd18174749f78d15cad654a19ec854613aa936e27bd75a7e0",
+    "probe.adf": "d1598463cd5e914437cc35052e0e4535e1bcf10ae21db70b93a8b9d00455d7d2"
+  },
+  "demo": {
+    "tones": [
+      {
+        "location": 96624,
+        "length_words": 8,
+        "period": 424,
+        "bytes_per_cycle": 16,
+        "start_cck": 23132476,
+        "stop_cck": 26629864,
+        "frames": 49.302,
+        "predicted_hz": 522.832,
+        "measured_hz": 522.838
+      },
+      {
+        "location": 96624,
+        "length_words": 8,
+        "period": 212,
+        "bytes_per_cycle": 16,
+        "start_cck": 26700729,
+        "stop_cck": 30241887,
+        "frames": 49.919,
+        "predicted_hz": 1045.665,
+        "measured_hz": 1045.664
+      },
+      {
+        "location": 96640,
+        "length_words": 16,
+        "period": 212,
+        "bytes_per_cycle": 32,
+        "start_cck": 30312752,
+        "stop_cck": 33853925,
+        "frames": 49.92,
+        "predicted_hz": 522.832,
+        "measured_hz": 522.832
+      }
+    ],
+    "wav_sha256": "38c45bf6d507d90cfca489729172cafa7242edb66348dbffc801e773c152ac89",
+    "audio_rate": 48000
+  },
+  "probe": {
+    "loop_passes_no_dma": 37269,
+    "loop_passes_four_channels_period_124": 37269,
+    "loop_passes_six_lowres_bitplanes_control": 30237,
+    "first_request_after_dmacon_cck": 86,
+    "request_gaps_cck": [
+      6164,
+      6779,
+      6794,
+      6779,
+      6779
+    ],
+    "predicted_last_word_cck": 5936,
+    "predicted_pass_cck": 6784,
+    "one_shot_cycles": 8,
+    "wav_sha256": "3f6004a4a3a1be24d190ec8066db047f835267bfb8873054e2e8baa1555fd241"
+  },
+  "limits": "Emulator observations only. No listening, original-hardware or stereo-jack claim; CPU cost compares one chip-RAM loop."
+}

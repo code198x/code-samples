@@ -2,7 +2,7 @@
 import math
 import unittest
 
-from verify import count_cycles
+from verify import count_cycles, one_shot_onset
 
 CYCLE = 92
 
@@ -27,6 +27,20 @@ class CycleCountTests(unittest.TestCase):
                 measured = count_cycles(burst(cycles, True), 0, CYCLE)
                 self.assertEqual(measured, cycles)
                 self.assertNotEqual(measured, 8)
+
+    def test_finds_burst_on_both_sides_of_old_half_second_gate(self):
+        rate = 48000
+        tone = burst(6)
+        for shot in (rate // 2 - 73, rate // 2 + 409):
+            with self.subTest(shot=shot):
+                samples = tone + [0] * (shot - len(tone)) + burst(8)
+                start = one_shot_onset(samples, rate)
+                self.assertEqual(start, shot + 1)
+                self.assertEqual(count_cycles(samples, start, CYCLE), 8)
+
+    def test_missing_second_burst_is_rejected(self):
+        with self.assertRaisesRegex(AssertionError, 'Missing one-shot'):
+            one_shot_onset(burst(6, tail=True), 48000)
 
     def test_dc_or_decay_alone_is_not_a_cycle(self):
         self.assertEqual(count_cycles([20000] * (42 * CYCLE), 0, CYCLE), 0)

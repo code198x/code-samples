@@ -25,7 +25,7 @@
   },
   {
     "name": "amiga",
-    "record": "commodore-amiga/patterns/assembly/audio/playing-a-sample/verification/evidence/runs/2026-11-07-released.json",
+    "record": "commodore-amiga/patterns/assembly/audio/playing-a-sample/verification/evidence/runs/2026-11-30-quiet-gap.json",
     "bindings": [],
     "recorder": {
       "script": "commodore-amiga/patterns/assembly/audio/playing-a-sample/verification/verify.py",

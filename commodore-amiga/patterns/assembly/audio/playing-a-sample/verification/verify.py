@@ -104,8 +104,20 @@ def louder_channel(path):
     return rate, channels[energy.index(max(energy))]
 
 
-def onset(samples, after=0):
-    return next(i for i in range(after, len(samples)) if abs(samples[i]) > 1000)
+def onset(samples):
+    return next(i for i, sample in enumerate(samples) if abs(sample) > 1000)
+
+
+def one_shot_onset(samples, rate):
+    """Find the burst after the probe's quiet wait between its two DMA runs."""
+    last_loud = onset(samples)
+    quiet_samples = rate // 40  # 25 ms, longer than a cycle or the interrupt-test pauses.
+    for i in range(last_loud + 1, len(samples)):
+        if abs(samples[i]) > 1000:
+            if i - last_loud > quiet_samples:
+                return i
+            last_loud = i
+    raise AssertionError('Missing one-shot burst after the quiet gap')
 
 
 def frequency(samples, rate, start, end):
@@ -233,8 +245,7 @@ def check_probe(emulator, kickstart, disk, out):
           'against', last_word, 'and', pass_cck, flush=True)
 
     rate, samples = louder_channel(audio)
-    tone = onset(samples)
-    shot = onset(samples, tone + rate // 2)
+    shot = one_shot_onset(samples, rate)
     # One cycle is 6784 cck, about 92 output samples at 48 kHz.
     cycle = round(pass_cck / PAL_CLOCK * rate)
     # A decaying filter tail can rise out of the final negative half-wave.
