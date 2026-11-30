@@ -146,16 +146,16 @@
       "version": "0.38.3"
     },
     "acorn-bbc-micro": {
-      "commit": "aa2d177f7e52959ee9830dc439a23311e7fdc33e",
-      "sha256": "f454224b979e2a776e024b2b7e11ab3f4dfc89f4fca9690f875f0b7d537a2c76",
-      "version": "0.45.1",
-      "release": "https://github.com/emu198x/emu198x/releases/tag/v0.45.1"
+      "commit": "8dd9d3bb72875752c29558caa540a14158069373",
+      "sha256": "a6781232c43f52825d9cc56b15aff4b8eb8d9570ceb21fe6437624929420afee",
+      "version": "0.48.5",
+      "release": "https://github.com/emu198x/emu198x/releases/tag/v0.48.5"
     },
     "acorn-electron": {
-      "commit": "2f35ad00f88de688d64ce0e90c6e78e436b261a4",
-      "sha256": "3f9106ed4fa259643d5296dd2c2a6e833535f61d125ea86292ef2322907a3c7f",
-      "version": "0.44.2",
-      "release": "https://github.com/emu198x/emu198x/releases/tag/v0.44.2"
+      "commit": "8dd9d3bb72875752c29558caa540a14158069373",
+      "sha256": "96d45986604e6bb4473852f67d7989d9ecf12948f28fa740792ebac3fcb0a637",
+      "version": "0.48.5",
+      "release": "https://github.com/emu198x/emu198x/releases/tag/v0.48.5"
     },
     "amstrad-cpc": {
       "commit": "d92b7ca3828efc438f335a2dbdb337c80cf7f346",
@@ -188,10 +188,10 @@
       "release": "v0.48.3"
     },
     "commodore-amiga": {
-      "commit": "9e1220f8713e3eaa6842da55bcc95bdcd15fc81f",
-      "sha256": "5c6b7b7775275f0343cdb3f031450787ab718f5049964ab660099422c6268765",
-      "version": "0.44.1",
-      "release": "https://github.com/emu198x/emu198x/releases/tag/v0.44.1"
+      "commit": "8dd9d3bb72875752c29558caa540a14158069373",
+      "sha256": "6bb7a6b04f89a2095e581109bcd1c99678640dafe05021c3a6a2300a45763552",
+      "version": "0.48.5",
+      "release": "https://github.com/emu198x/emu198x/releases/tag/v0.48.5"
     },
     "commodore-c64": {
       "commit": "32c46c10f2b4777ad63d4d12f1ac9b65451c731c",
@@ -336,7 +336,7 @@
       "kind": "composition",
       "path": "bbc-micro/patterns/assembly/framework/collect-and-respond",
       "record": "bbc-micro/patterns/assembly/framework/collect-and-respond/verification/results.json",
-      "record_sha256": "26c310ec185c678992035292f4cc1f9a6cc41e4f0d866b744c96677b74de0b18",
+      "record_sha256": "b6e81490b710fe99b233105351d1ce0f23322aef828a35acebea1ce5b0a7206a",
       "input": {
         "status": "executed",
         "contract": "Real key/controller input; idle, accepted input and repeat/release behaviour checked"
@@ -353,10 +353,10 @@
         "status": "executed",
         "contract": "Captured PCM changes after program sound trigger; rejected with sound disabled",
         "excerpt": "bbc-micro/patterns/assembly/framework/collect-and-respond/verification/evidence/sound-excerpt.wav",
-        "excerpt_sha256": "06c19f4c4f2ee2bc4da63d51acab9c56855b8f98fd38b93bbc044e6dea5dbceb",
+        "excerpt_sha256": "f7c98defbb62e8fb961d636a6776a189e2f3a569ab46ec4421cd8f80ddbbbef1",
         "excerpt_start_frame": 40800,
         "excerpt_frames": 9600,
-        "full_capture_sha256": "7b0bb3d9f5b614ae84b2977efc7607b7470a6550d957bf98a586100eee13fa73"
+        "full_capture_sha256": "ceed21b3011efcadae6e7c6242584e57892e7c3a696b28e9ff11659b242185ff"
       }
     },
     {
@@ -366,7 +366,7 @@
       "kind": "electron",
       "path": "acorn-electron/patterns/assembly/capabilities/input-drawing-sound",
       "record": "acorn-electron/patterns/assembly/capabilities/input-drawing-sound/verification/results.json",
-      "record_sha256": "e2d7d2750cf4c749ac056102482dc213e39525d4323df845bccda7d961f19179",
+      "record_sha256": "ba152847a79ca0768fc37abdb0c1c8db3a64c58a339a795125a37167f87ec9f0",
       "input": {
         "status": "executed",
         "contract": "Real key/controller input; idle, accepted input and repeat/release behaviour checked"
@@ -383,10 +383,10 @@
         "status": "executed",
         "contract": "Captured PCM changes after program sound trigger; rejected with sound disabled",
         "excerpt": "acorn-electron/patterns/assembly/capabilities/input-drawing-sound/verification/evidence/sound-excerpt.wav",
-        "excerpt_sha256": "9d2d5c4292599763c1a9393bcbc9d25375423aafd9ef10bac61a3db4182518c4",
-        "excerpt_start_frame": 40800,
+        "excerpt_sha256": "51ed5537119390d64763552991e7be365c845ff878464ccc7a300322538771e0",
+        "excerpt_start_frame": 40806,
         "excerpt_frames": 9600,
-        "full_capture_sha256": "e787c8dcb7ffd12b994f9eb1144a0af074ba1e22c8def57114a659ecde4b2b6a"
+        "full_capture_sha256": "6935c7e3b039532a27583d1393ee64b4bec329a1456f78cfb8eb9b562285590b"
       }
     },
     {
@@ -598,7 +598,7 @@
       "kind": "composition",
       "path": "commodore-amiga/patterns/assembly/framework/collect-and-respond",
       "record": "commodore-amiga/patterns/assembly/framework/collect-and-respond/verification/results.json",
-      "record_sha256": "11c08bbb49d06220749a85b87163c4e29bfa86fa09c3c96fb69ffb8765deee4d",
+      "record_sha256": "25f87a4211a6aed4b64ecfd566c79d5e7a3bab23b1897af04a7ab2f0c79e8d14",
       "input": {
         "status": "executed",
         "contract": "Real key/controller input; idle, accepted input and repeat/release behaviour checked"
@@ -615,10 +615,10 @@
         "status": "executed",
         "contract": "Captured PCM changes after program sound trigger; rejected with sound disabled",
         "excerpt": "commodore-amiga/patterns/assembly/framework/collect-and-respond/verification/evidence/sound-excerpt.wav",
-        "excerpt_sha256": "c80959b1a38f0c648b794e4af5013b3418721202a587ff9893acfa9f6907b531",
+        "excerpt_sha256": "a450f65b814a2b4589b384232384b5b65ac53ffc8667d2f5edabf93ce646da50",
         "excerpt_start_frame": 43200,
         "excerpt_frames": 9600,
-        "full_capture_sha256": "20dda5a44c3137a9a62dbeff36a85df8ef0585e48c6ae3b68c90ab0e4bb0a71c"
+        "full_capture_sha256": "af3b1e07dbc51e5e55b9f20ae3fe2c6501a4e9601742595a637dee176bf0d61e"
       }
     },
     {

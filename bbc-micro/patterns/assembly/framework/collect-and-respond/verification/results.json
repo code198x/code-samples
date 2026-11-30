@@ -4,9 +4,9 @@
   "startup": "Cold MOS/BASIC boot, DATA loader typed through keyboard, RUN",
   "server": {
     "name": "emu198x-acorn-bbc-micro",
-    "version": "0.45.1"
+    "version": "0.48.5"
   },
-  "emulator_sha256": "f454224b979e2a776e024b2b7e11ab3f4dfc89f4fca9690f875f0b7d537a2c76",
+  "emulator_sha256": "a6781232c43f52825d9cc56b15aff4b8eb8d9570ceb21fe6437624929420afee",
   "firmware_sha256": {
     "os.rom": "2d9fea69017864f6962704481829f95fee08446c8c3a13826d5d4e44000ac9de",
     "basic.rom": "45bd55dc0f6f0f8f1fe9e2481de7def206565eec8f600ba3068b849ca4132079"
@@ -27,10 +27,10 @@
     },
     "emulator": {
       "tool": "emu198x-acorn-bbc-micro",
-      "version": "0.45.1",
-      "release": "https://github.com/emu198x/emu198x/releases/tag/v0.45.1",
+      "version": "0.48.5",
+      "release": "https://github.com/emu198x/emu198x/releases/tag/v0.48.5",
       "target": "aarch64-apple-darwin",
-      "executable_sha256": "f454224b979e2a776e024b2b7e11ab3f4dfc89f4fca9690f875f0b7d537a2c76"
+      "executable_sha256": "a6781232c43f52825d9cc56b15aff4b8eb8d9570ceb21fe6437624929420afee"
     }
   },
   "observer_sha256": "0d715601aef50b999837ba55f8a21a338be30f15b0607e0762c45b4e3f17d84b",
@@ -70,13 +70,13 @@
   },
   "held_restart_allows_movement": true,
   "audio": {
-    "frames": 87221,
+    "frames": 87220,
     "rate": 48000,
     "channel_ranges": [
-      12661
+      12653
     ],
     "ac_power": [
-      864996.8159154026
+      865048.8498505962
     ]
   },
   "negative_collection_rejected": true,
