@@ -6,7 +6,6 @@ At inspected baseline 515cef62bb93fcd68b6f9703c445d8b2bc38c279 there was no dedi
 
 - `sinclair-zx-spectrum/basic/crates/unit-03/walls.bas`: map-backed movement and walls within a complete teaching project.
 - `sinclair-zx-spectrum/basic/the-caverns/unit-01/map.bas`: a complete map caller.
-- `sinclair-zx-spectrum/assembly/shadowkeep/unit-04/steps/step-01.asm`: lookup and tile drawing within a game.
 - `sinclair-zx-spectrum/test/tile-renderer-validation/tile-renderer-test.asm`: an existing renderer investigation, not evidence for other machines.
 - `nintendo-entertainment-system/assembly/dash/unit-07/snippets/01-tile-collision.asm`: game-specific tile collision.
 

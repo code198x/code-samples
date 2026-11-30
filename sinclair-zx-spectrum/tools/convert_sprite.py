@@ -1,12 +1,10 @@
 #!/usr/bin/env python3
 """
-convert_sprite.py — Shadowkeep sprite shifter
+convert_sprite.py — Spectrum sprite shifter
 
 Reads a PNG sprite (typically 16×16) and emits a Z80 assembly .inc file
 containing pre-shifted versions of the sprite for all 8 X-offsets,
 with interleaved (image, mask) byte pairs ready for the masked-draw primitive.
-
-Spec: wiki/curriculum/shadowkeep-32-sprite-shifter.md
 
 PNG conventions:
     - Alpha-based (default): pixels with alpha=0 are transparent (mask preserves
@@ -22,8 +20,8 @@ Output format:
 
 Example:
     python convert_sprite.py \\
-        --input  assets/game-01-shadowkeep/sprites/hero/walk-down-0.png \\
-        --output game-01-shadowkeep/sprites/hero_walk_down_0.inc \\
+        --input  walk-down-0.png \\
+        --output hero_walk_down_0.inc \\
         --label  hero_walk_down_0 \\
         --shifts 8
 
