@@ -73,7 +73,12 @@ pre-release emulator and build198x, so the
 [7 November 2026 run](verification/evidence/runs/2026-11-07-released.json)
 repeats it with released tools (Asm198x 0.0.75, build198x 0.2.13 and
 Emu198x 0.34.1, the first release with that correction): every observation
-and both disks come out identical, and it is the record checked in CI. The probe runs
+and both disks are identical. The
+[30 November run](verification/evidence/runs/2026-11-30-quiet-gap.json)
+uses Emu198x 0.48.5 and is the record checked in CI. It finds the
+one-shot onset by the quiet gap following the first tone, including when
+the second burst starts before the former half-second cutoff. Both disks
+still match the original run byte for byte. The probe runs
 interrupt and one-shot checks before the one-word cost workload, which can
 leave a held request on channel 0. The observer requires a substantial trough
 on each side of a peak; a decaying filter tail does not count as a ninth cycle.
