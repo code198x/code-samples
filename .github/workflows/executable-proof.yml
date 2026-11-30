@@ -149,15 +149,6 @@ jobs:
           - name: meet-the-machine no-safety-net
             dir: sinclair-zx-spectrum/assembly/meet-the-machine/unit-16
             id: spectrum-meet-the-machine-16
-          - name: Gloaming title
-            dir: sinclair-zx-spectrum/assembly/gloaming/unit-19
-            id: spectrum-gloaming-19
-          - name: The Long Night title
-            dir: sinclair-zx-spectrum/assembly/the-long-night/unit-10
-            id: spectrum-the-long-night-10
-          - name: Shadowkeep title
-            dir: sinclair-zx-spectrum/assembly/shadowkeep/unit-19
-            id: spectrum-shadowkeep-19
     steps:
       - name: Checkout Code198x samples
         uses: actions/checkout@v7

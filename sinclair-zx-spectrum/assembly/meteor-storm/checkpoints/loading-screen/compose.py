@@ -12,7 +12,7 @@ is drawn anywhere in a row takes that row's colour and no cell can clash.
 
 The ship, meteor and star bitmaps are the 24-pixel rows in ../../assets.py;
 the wordmark letters are drawn here. Palette: mediaspec emu198x-v1 (normal
-0xC2, bright 0xFF), as Gloaming's loading screen uses.
+0xC2, bright 0xFF).
 """
 import importlib.util
 from pathlib import Path

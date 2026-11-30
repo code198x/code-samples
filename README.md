@@ -20,9 +20,7 @@ code-samples/
 │   ├── basic/
 │   ├── assembly/
 │   │   ├── meet-the-machine/
-│   │   ├── gloaming/
-│   │   ├── the-long-night/
-│   │   └── shadowkeep/
+│   │   └── meteor-storm/
 │   ├── assets/
 │   ├── patterns/
 │   ├── tools/

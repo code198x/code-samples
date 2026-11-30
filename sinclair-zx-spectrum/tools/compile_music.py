@@ -35,8 +35,8 @@ counter. Per-cycle T-state cost: 52 * period + 115. So:
 
 Example:
     python compile_music.py \\
-        --input  assets/game-01-shadowkeep/music/test-melody.txt \\
-        --output game-01-shadowkeep/music/test_melody.inc \\
+        --input  test-melody.txt \\
+        --output test_melody.inc \\
         --label  test_melody
 """
 
