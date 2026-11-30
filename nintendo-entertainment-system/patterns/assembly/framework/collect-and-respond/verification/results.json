@@ -4,9 +4,9 @@
   "startup": "NTSC NROM cartridge reset",
   "server": {
     "name": "emu198x-nes",
-    "version": "0.45.1"
+    "version": "0.48.5"
   },
-  "emulator_sha256": "aa619fb4a996674725d29888f8c54c4976c3b38a8ecf5ef029eeeee85b9eb3b2",
+  "emulator_sha256": "eeff2107736fc4ff2977ef498bcf06ac29c96a6808c74595d21b40957d2f59de",
   "firmware_sha256": {},
   "binary_sha256": "a6bb99070e4895029ae511899277b17ea19d185980a57ab1fcd36ce95a8b8d2f",
   "assembler_sha256": "8e98fdf15f5b5394ae63dc8f0169ace12de12f7cec8e6b4a8b615b3c9e2d587d",
@@ -24,10 +24,10 @@
     },
     "emulator": {
       "tool": "emu198x-nes",
-      "version": "0.45.1",
-      "release": "https://github.com/emu198x/emu198x/releases/tag/v0.45.1",
+      "version": "0.48.5",
+      "release": "https://github.com/emu198x/emu198x/releases/tag/v0.48.5",
       "target": "aarch64-apple-darwin",
-      "executable_sha256": "aa619fb4a996674725d29888f8c54c4976c3b38a8ecf5ef029eeeee85b9eb3b2"
+      "executable_sha256": "eeff2107736fc4ff2977ef498bcf06ac29c96a6808c74595d21b40957d2f59de"
     }
   },
   "observer_sha256": "0d715601aef50b999837ba55f8a21a338be30f15b0607e0762c45b4e3f17d84b",
@@ -66,13 +66,13 @@
   },
   "held_restart_allows_movement": true,
   "audio": {
-    "frames": 73479,
+    "frames": 74278,
     "rate": 48000,
     "channel_ranges": [
       7560
     ],
     "ac_power": [
-      526719.3143883866
+      521053.45461569855
     ]
   },
   "negative_collection_rejected": true,

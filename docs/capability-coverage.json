@@ -163,9 +163,9 @@
       "version": "0.38.3"
     },
     "atari-2600": {
-      "commit": "aa2d177f7e52959ee9830dc439a23311e7fdc33e",
-      "sha256": "89259b0599c52e2ec4c8e6503767aef6f64ac63298abb7e1033fe323fbbeb065",
-      "release": "v0.45.1"
+      "commit": "8dd9d3bb72875752c29558caa540a14158069373",
+      "sha256": "69026c94881605272a7cf87144f75b7520182324fd54da8e5ebc8d3efd4d097a",
+      "release": "v0.48.5"
     },
     "atari-5200": {
       "commit": "32c46c10f2b4777ad63d4d12f1ac9b65451c731c",
@@ -240,10 +240,10 @@
       "release": "v0.45.1"
     },
     "nintendo-nes": {
-      "commit": "aa2d177f7e52959ee9830dc439a23311e7fdc33e",
-      "sha256": "aa619fb4a996674725d29888f8c54c4976c3b38a8ecf5ef029eeeee85b9eb3b2",
-      "version": "0.45.1",
-      "release": "https://github.com/emu198x/emu198x/releases/tag/v0.45.1"
+      "commit": "8dd9d3bb72875752c29558caa540a14158069373",
+      "sha256": "eeff2107736fc4ff2977ef498bcf06ac29c96a6808c74595d21b40957d2f59de",
+      "version": "0.48.5",
+      "release": "https://github.com/emu198x/emu198x/releases/tag/v0.48.5"
     },
     "oric": {
       "commit": "d92b7ca3828efc438f335a2dbdb337c80cf7f346",
@@ -427,7 +427,7 @@
       "kind": "hardware",
       "path": "atari-2600/patterns/assembly/capabilities/input-drawing-sound",
       "record": "atari-2600/patterns/assembly/capabilities/input-drawing-sound/verification/results.json",
-      "record_sha256": "d94214ae7d47eab2a2d0e615d6f3ccfed87cbb17602baf7a6917b13f57470de1",
+      "record_sha256": "3f13fb4b12d0921b6b8e8a571eac67b2510a5bee70d3fcc0d9ae215891439172",
       "input": {
         "status": "executed",
         "contract": "idle, press once, held without repeat, release and second press"
@@ -449,10 +449,10 @@
         "status": "executed",
         "contract": "Captured PCM changes after program sound trigger; rejected with sound disabled",
         "excerpt": "atari-2600/patterns/assembly/capabilities/input-drawing-sound/verification/evidence/sound-excerpt.wav",
-        "excerpt_sha256": "c54cd8c8fb71614f63d9a9cac29beaee5e3cbbb1e9f1870c279f8c9e34695503",
+        "excerpt_sha256": "9ecb980646bfa68e635102329bb3da190a4f85c2f77711d322f43b73b883de68",
         "excerpt_start_frame": 0,
         "excerpt_frames": 6288,
-        "full_capture_sha256": "24ab3f44ebc5a752faa1366fd424277896960333b41ae75bd4027c2e2676a5e2"
+        "full_capture_sha256": "8b8060dac31bde18c9fec5beda00e6cf51dd256c51c22dd0d8b9adc85719d25c"
       }
     },
     {
@@ -913,7 +913,7 @@
       "kind": "composition",
       "path": "nintendo-entertainment-system/patterns/assembly/framework/collect-and-respond",
       "record": "nintendo-entertainment-system/patterns/assembly/framework/collect-and-respond/verification/results.json",
-      "record_sha256": "1093a3315aa81451e6d00320646d9d84d8a12cfa0dd21bb4caaab6eec9b96322",
+      "record_sha256": "57377cf8a7dc70ba275b85b46f94f95133cf485bf264645f9c563d03332a6c6e",
       "input": {
         "status": "executed",
         "contract": "Real key/controller input; idle, accepted input and repeat/release behaviour checked"
@@ -931,9 +931,9 @@
         "contract": "Captured PCM changes after program sound trigger; rejected with sound disabled",
         "excerpt": "nintendo-entertainment-system/patterns/assembly/framework/collect-and-respond/verification/evidence/sound-excerpt.wav",
         "excerpt_sha256": "1deebf195f77286ab198c6fd7a6b0c7badb6b8deaef8acf6c5f2293f92d27193",
-        "excerpt_start_frame": 33600,
+        "excerpt_start_frame": 34399,
         "excerpt_frames": 9600,
-        "full_capture_sha256": "88549ac590a530a90a9392eadbd2d4820bca712079f85d98d9b6a66bcb7b573b"
+        "full_capture_sha256": "b87004b09fbc58b10c6530a56997506db574c893d48e85292173492097fa15ce"
       }
     },
     {

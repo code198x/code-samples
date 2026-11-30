@@ -786,12 +786,6 @@
         "asm198x": "0.0.75",
         "emulator": "0.48.3",
         "follow_ups": {
-          "atari-2600": {
-            "emulator": "0.45.1",
-            "reason": "from 0.46.1 the trigger tone starts 38 samples earlier (sample 459 rather than 497)",
-            "issue": "https://github.com/emu198x/emu198x/issues/2311",
-            "undo": "re-record on the newest release once the issue closes"
-          },
           "nintendo-game-boy": {
             "emulator": "0.45.1",
             "reason": "the program doesn't start within the boot frames on 0.46.1+ (emu198x#2310)",
@@ -910,12 +904,6 @@
             "emulator": "0.44.2",
             "reason": "audio capture has 89137 frames on both releases but full WAV and excerpt PCM differ on 0.48.3",
             "issue": "https://github.com/emu198x/emu198x/issues/2324",
-            "undo": "re-record with the chosen current release after an evidence-backed audio ruling, then remove this pin"
-          },
-          "nintendo-nes": {
-            "emulator": "0.45.1",
-            "reason": "audio capture has 73479 frames on 0.45.1 and 74278 on 0.48.3; PCM and excerpt differ",
-            "issue": "https://github.com/emu198x/emu198x/issues/2325",
             "undo": "re-record with the chosen current release after an evidence-backed audio ruling, then remove this pin"
           }
         }

@@ -8,10 +8,10 @@
     "protocolVersion": "2025-06-18",
     "serverInfo": {
       "name": "emu198x-nes",
-      "version": "0.45.1"
+      "version": "0.48.5"
     }
   },
-  "binary_sha256": "aa619fb4a996674725d29888f8c54c4976c3b38a8ecf5ef029eeeee85b9eb3b2",
+  "binary_sha256": "eeff2107736fc4ff2977ef498bcf06ac29c96a6808c74595d21b40957d2f59de",
   "assembler_sha256": "8e98fdf15f5b5394ae63dc8f0169ace12de12f7cec8e6b4a8b615b3c9e2d587d",
   "programs": {
     "unit-09/heartbeat.nes": "0b869e7256f6ba64b68c5e016691cd2bd0afbecf379bdb0b2b32dd569a141143",
@@ -28,16 +28,11 @@
     },
     "emulator": {
       "tool": "emu198x-nes",
-      "version": "0.45.1",
-      "release": "https://github.com/emu198x/emu198x/releases/tag/v0.45.1",
+      "version": "0.48.5",
+      "release": "https://github.com/emu198x/emu198x/releases/tag/v0.48.5",
       "target": "aarch64-apple-darwin",
-      "executable_sha256": "aa619fb4a996674725d29888f8c54c4976c3b38a8ecf5ef029eeeee85b9eb3b2"
+      "executable_sha256": "eeff2107736fc4ff2977ef498bcf06ac29c96a6808c74595d21b40957d2f59de"
     }
-  },
-  "emulator_pin": {
-    "release": "0.45.1",
-    "issue": "emu198x#2349",
-    "reason": "from 0.46.1 the frame phase after power-on moves by one frame"
   },
   "checks": [
     {
@@ -50,10 +45,10 @@
         "sp": 255
       },
       "successive_palette_entries": [
+        "03",
         "04",
         "05",
-        "06",
-        "07"
+        "06"
       ],
       "source_sha256": "df7d51b41a55174e9cc3d9a0cad3e5b68989011999d9fd37e21faa9c0ebc0f30",
       "rom_sha256": "0b869e7256f6ba64b68c5e016691cd2bd0afbecf379bdb0b2b32dd569a141143"
@@ -71,9 +66,9 @@
     {
       "exercise": "five shifts",
       "colour_change_frames": [
-        28,
-        60,
-        92
+        29,
+        61,
+        93
       ],
       "source_sha256": "580fb81ea1aa991d95886c2ee779e989614c64208981da1bd43e8afdb2e58ba9"
     }
