@@ -18,6 +18,7 @@ $(EXE): $(SRC)
 # Build198x masters the bootable OFS floppy: boot block, s/startup-sequence,
 # and the executable. Same bytes on every run, unlike a wall-clock timestamp.
 $(ADF): $(EXE)
+	rm -f $(ADF)
 	$(BUILD) adf $(EXE) -o $(ADF) --volume $(NAME) --name $(EXE)
 
 run: $(ADF)
