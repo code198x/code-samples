@@ -333,6 +333,10 @@ generate_basic_makefiles() {
 while IFS= read -r mk; do
     dir="$(dirname "$mk")"
     case "${mk#"$SCRIPT_DIR"/}" in
+        # Pattern Makefiles are written by hand: most build several programs
+        # into build/ under one `all` target, which the unit templates would
+        # flatten to a single program.
+        */patterns/*) ;;
         commodore-64/assembly/*)          emit "$mk" "$(c64_makefile "$dir")" ;;
         nintendo-entertainment-system/*) emit "$mk" "$(nes_makefile "$dir")" ;;
         commodore-amiga/*)               emit "$mk" "$(amiga_makefile "$dir")" ;;
