@@ -9,6 +9,7 @@ demo: demo.asm paula-sample.inc
 
 # Build198x masters a bootable OFS floppy that runs the executable.
 demo.adf: demo
+	rm -f $@
 	$(BUILD) adf demo -o $@ --volume Sample --name demo
 
 clean:

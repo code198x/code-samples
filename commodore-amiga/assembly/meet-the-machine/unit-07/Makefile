@@ -15,6 +15,7 @@ $(EXE): $(SRC)
 	$(ASM) --dialect vasm --exe $(SRC) -o $(EXE)
 
 $(ADF): $(EXE)
+	rm -f $(ADF)
 	$(BUILD) adf $(EXE) -o $(ADF) --volume $(NAME) --name $(EXE)
 
 run: $(ADF)

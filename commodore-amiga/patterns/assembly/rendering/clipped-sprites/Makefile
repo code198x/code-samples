@@ -8,6 +8,7 @@ build/demo: demo.asm clip.inc draw.inc shapes.inc ../../framework/game-loop/fram
 	mkdir -p build
 	$(ASM198X) --dialect vasm --exe --sym=build/demo.sym demo.asm -o $@
 build/demo.adf: build/demo
+	rm -f $@
 	$(BUILD198X) $(ADF_SUBCOMMAND) build/demo -o $@ --name demo
 clean:
 	rm -rf build
