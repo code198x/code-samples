@@ -2,12 +2,12 @@
   "sources": {
     "demo.asm": "a76480b5d1d18da73e5121d958626334feee6ebe0f3e60f33b68a3fa3fc01916",
     "split.inc": "e1d97b5c2977372f6239e3106d34559b567e103cc612717809d02c42f5c78018",
-    "verification/verify.py": "83c7c2bed077fab089977a5f8298be1b52fb130d06d2883e83dffd411f762f17",
+    "verification/verify.py": "0fd24ed5c92cf6c8720950722ba10cc344b4b1f6105f383e3b15ff152b9441ce",
     "verification/baseline.inc": "eb77fe515ea880c190ae9f8c2e6b9f6c335064a800f26d750bb5003cc022febf"
   },
   "shared_sources": {
     "commodore-64/patterns/assembly/physics/sprite-movement-bounds/verification/verify.py": "f87b83b00c3546e56b4a3105f04959b849501c1d737eb00609378d193f53c265",
-    "commodore-64/patterns/assembly/rendering/sprite-multiplexing/verification/verify.py": "2e043391b57b20b3a445670ed8c5f0ad3759fc90d4106673beb71dfe69872bba"
+    "commodore-64/patterns/assembly/rendering/sprite-multiplexing/verification/verify.py": "76508c7e8f4203892692e3779f528fc618c023350bb1522e84e8a8a0cebcebb0"
   },
   "tools": {
     "assembler": {
@@ -24,10 +24,10 @@
     },
     "emulator": {
       "tool": "emu198x-c64",
-      "version": "0.48.3",
-      "release": "https://github.com/emu198x/emu198x/releases/tag/v0.48.3",
+      "version": "0.48.5",
+      "release": "https://github.com/emu198x/emu198x/releases/tag/v0.48.5",
       "target": "aarch64-apple-darwin",
-      "executable_sha256": "8163513e16320ccb5ec52690544f85f22c5b98f64afd2f93dba77a4721d075b6"
+      "executable_sha256": "6dd7d6caee1949b474b09709d2219463b26bd2def81a81c6e140eaba038313ea"
     },
     "vice": {
       "tool": "x64sc",
@@ -49,6 +49,7 @@
       "engine": "emu",
       "model": "pal",
       "frame": 29,
+      "counter_at_capture": 30,
       "errors": 0,
       "prg_sha256": "1be958fc2e7ccd2cb18fb0a54a8164937b6badb73a7c81a08746f6c5c5f6f7e8",
       "normal_run_frames_before_capture": 2,
@@ -82,6 +83,7 @@
       "engine": "emu",
       "model": "pal",
       "frame": 34,
+      "counter_at_capture": 35,
       "errors": 0,
       "prg_sha256": "1be958fc2e7ccd2cb18fb0a54a8164937b6badb73a7c81a08746f6c5c5f6f7e8",
       "normal_run_frames_before_capture": 2,
@@ -115,6 +117,7 @@
       "engine": "emu",
       "model": "pal",
       "frame": 40,
+      "counter_at_capture": 41,
       "errors": 0,
       "prg_sha256": "1be958fc2e7ccd2cb18fb0a54a8164937b6badb73a7c81a08746f6c5c5f6f7e8",
       "normal_run_frames_before_capture": 2,
@@ -148,6 +151,7 @@
       "engine": "vice",
       "model": "pal",
       "frame": 20,
+      "counter_at_capture": 20,
       "errors": 0,
       "prg_sha256": "1be958fc2e7ccd2cb18fb0a54a8164937b6badb73a7c81a08746f6c5c5f6f7e8",
       "normal_run_frames_before_capture": 0,
@@ -181,6 +185,7 @@
       "engine": "vice",
       "model": "pal",
       "frame": 23,
+      "counter_at_capture": 23,
       "errors": 0,
       "prg_sha256": "1be958fc2e7ccd2cb18fb0a54a8164937b6badb73a7c81a08746f6c5c5f6f7e8",
       "normal_run_frames_before_capture": 0,
@@ -214,6 +219,7 @@
       "engine": "vice",
       "model": "pal",
       "frame": 26,
+      "counter_at_capture": 26,
       "errors": 0,
       "prg_sha256": "1be958fc2e7ccd2cb18fb0a54a8164937b6badb73a7c81a08746f6c5c5f6f7e8",
       "normal_run_frames_before_capture": 0,
@@ -247,6 +253,7 @@
       "engine": "emu",
       "model": "ntsc",
       "frame": 30,
+      "counter_at_capture": 31,
       "errors": 0,
       "prg_sha256": "1be958fc2e7ccd2cb18fb0a54a8164937b6badb73a7c81a08746f6c5c5f6f7e8",
       "normal_run_frames_before_capture": 2,
@@ -280,6 +287,7 @@
       "engine": "emu",
       "model": "ntsc",
       "frame": 35,
+      "counter_at_capture": 36,
       "errors": 0,
       "prg_sha256": "1be958fc2e7ccd2cb18fb0a54a8164937b6badb73a7c81a08746f6c5c5f6f7e8",
       "normal_run_frames_before_capture": 2,
@@ -313,6 +321,7 @@
       "engine": "emu",
       "model": "ntsc",
       "frame": 40,
+      "counter_at_capture": 41,
       "errors": 0,
       "prg_sha256": "1be958fc2e7ccd2cb18fb0a54a8164937b6badb73a7c81a08746f6c5c5f6f7e8",
       "normal_run_frames_before_capture": 2,
@@ -346,6 +355,7 @@
       "engine": "vice",
       "model": "ntsc",
       "frame": 20,
+      "counter_at_capture": 20,
       "errors": 0,
       "prg_sha256": "1be958fc2e7ccd2cb18fb0a54a8164937b6badb73a7c81a08746f6c5c5f6f7e8",
       "normal_run_frames_before_capture": 0,
@@ -379,6 +389,7 @@
       "engine": "vice",
       "model": "ntsc",
       "frame": 23,
+      "counter_at_capture": 23,
       "errors": 0,
       "prg_sha256": "1be958fc2e7ccd2cb18fb0a54a8164937b6badb73a7c81a08746f6c5c5f6f7e8",
       "normal_run_frames_before_capture": 0,
@@ -412,6 +423,7 @@
       "engine": "vice",
       "model": "ntsc",
       "frame": 26,
+      "counter_at_capture": 26,
       "errors": 0,
       "prg_sha256": "1be958fc2e7ccd2cb18fb0a54a8164937b6badb73a7c81a08746f6c5c5f6f7e8",
       "normal_run_frames_before_capture": 0,
@@ -447,6 +459,7 @@
       "engine": "emu",
       "model": "pal",
       "frame": 29,
+      "counter_at_capture": 30,
       "errors": 0,
       "prg_sha256": "c73a50cfd0d9d048e3c0e0793cf5d24f5294fe7dc97225835137a1a2d4105383",
       "normal_run_frames_before_capture": 2,
@@ -480,6 +493,7 @@
       "engine": "emu",
       "model": "pal",
       "frame": 35,
+      "counter_at_capture": 36,
       "errors": 0,
       "prg_sha256": "c73a50cfd0d9d048e3c0e0793cf5d24f5294fe7dc97225835137a1a2d4105383",
       "normal_run_frames_before_capture": 2,
@@ -513,6 +527,7 @@
       "engine": "emu",
       "model": "pal",
       "frame": 40,
+      "counter_at_capture": 41,
       "errors": 0,
       "prg_sha256": "c73a50cfd0d9d048e3c0e0793cf5d24f5294fe7dc97225835137a1a2d4105383",
       "normal_run_frames_before_capture": 2,
@@ -546,6 +561,7 @@
       "engine": "vice",
       "model": "pal",
       "frame": 20,
+      "counter_at_capture": 20,
       "errors": 0,
       "prg_sha256": "c73a50cfd0d9d048e3c0e0793cf5d24f5294fe7dc97225835137a1a2d4105383",
       "normal_run_frames_before_capture": 0,
@@ -579,6 +595,7 @@
       "engine": "vice",
       "model": "pal",
       "frame": 23,
+      "counter_at_capture": 23,
       "errors": 0,
       "prg_sha256": "c73a50cfd0d9d048e3c0e0793cf5d24f5294fe7dc97225835137a1a2d4105383",
       "normal_run_frames_before_capture": 0,
@@ -612,6 +629,7 @@
       "engine": "vice",
       "model": "pal",
       "frame": 26,
+      "counter_at_capture": 26,
       "errors": 0,
       "prg_sha256": "c73a50cfd0d9d048e3c0e0793cf5d24f5294fe7dc97225835137a1a2d4105383",
       "normal_run_frames_before_capture": 0,
@@ -645,6 +663,7 @@
       "engine": "emu",
       "model": "ntsc",
       "frame": 30,
+      "counter_at_capture": 31,
       "errors": 0,
       "prg_sha256": "c73a50cfd0d9d048e3c0e0793cf5d24f5294fe7dc97225835137a1a2d4105383",
       "normal_run_frames_before_capture": 2,
@@ -678,6 +697,7 @@
       "engine": "emu",
       "model": "ntsc",
       "frame": 36,
+      "counter_at_capture": 37,
       "errors": 0,
       "prg_sha256": "c73a50cfd0d9d048e3c0e0793cf5d24f5294fe7dc97225835137a1a2d4105383",
       "normal_run_frames_before_capture": 2,
@@ -711,6 +731,7 @@
       "engine": "emu",
       "model": "ntsc",
       "frame": 42,
+      "counter_at_capture": 43,
       "errors": 0,
       "prg_sha256": "c73a50cfd0d9d048e3c0e0793cf5d24f5294fe7dc97225835137a1a2d4105383",
       "normal_run_frames_before_capture": 2,
@@ -744,6 +765,7 @@
       "engine": "vice",
       "model": "ntsc",
       "frame": 20,
+      "counter_at_capture": 20,
       "errors": 0,
       "prg_sha256": "c73a50cfd0d9d048e3c0e0793cf5d24f5294fe7dc97225835137a1a2d4105383",
       "normal_run_frames_before_capture": 0,
@@ -777,6 +799,7 @@
       "engine": "vice",
       "model": "ntsc",
       "frame": 23,
+      "counter_at_capture": 23,
       "errors": 0,
       "prg_sha256": "c73a50cfd0d9d048e3c0e0793cf5d24f5294fe7dc97225835137a1a2d4105383",
       "normal_run_frames_before_capture": 0,
@@ -810,6 +833,7 @@
       "engine": "vice",
       "model": "ntsc",
       "frame": 26,
+      "counter_at_capture": 26,
       "errors": 0,
       "prg_sha256": "c73a50cfd0d9d048e3c0e0793cf5d24f5294fe7dc97225835137a1a2d4105383",
       "normal_run_frames_before_capture": 0,
@@ -843,6 +867,7 @@
       "engine": "emu",
       "model": "pal",
       "frame": 29,
+      "counter_at_capture": 30,
       "errors": 0,
       "prg_sha256": "9a1777297fa7ac5246f50e7717253512f4d671eaf4bda34bea8ed0e1181937be",
       "normal_run_frames_before_capture": 2,
@@ -876,6 +901,7 @@
       "engine": "emu",
       "model": "pal",
       "frame": 35,
+      "counter_at_capture": 36,
       "errors": 0,
       "prg_sha256": "9a1777297fa7ac5246f50e7717253512f4d671eaf4bda34bea8ed0e1181937be",
       "normal_run_frames_before_capture": 2,
@@ -909,6 +935,7 @@
       "engine": "emu",
       "model": "pal",
       "frame": 40,
+      "counter_at_capture": 41,
       "errors": 0,
       "prg_sha256": "9a1777297fa7ac5246f50e7717253512f4d671eaf4bda34bea8ed0e1181937be",
       "normal_run_frames_before_capture": 2,
@@ -942,6 +969,7 @@
       "engine": "vice",
       "model": "pal",
       "frame": 20,
+      "counter_at_capture": 20,
       "errors": 0,
       "prg_sha256": "9a1777297fa7ac5246f50e7717253512f4d671eaf4bda34bea8ed0e1181937be",
       "normal_run_frames_before_capture": 0,
@@ -975,6 +1003,7 @@
       "engine": "vice",
       "model": "pal",
       "frame": 23,
+      "counter_at_capture": 23,
       "errors": 0,
       "prg_sha256": "9a1777297fa7ac5246f50e7717253512f4d671eaf4bda34bea8ed0e1181937be",
       "normal_run_frames_before_capture": 0,
@@ -1008,6 +1037,7 @@
       "engine": "vice",
       "model": "pal",
       "frame": 26,
+      "counter_at_capture": 26,
       "errors": 0,
       "prg_sha256": "9a1777297fa7ac5246f50e7717253512f4d671eaf4bda34bea8ed0e1181937be",
       "normal_run_frames_before_capture": 0,
@@ -1041,6 +1071,7 @@
       "engine": "emu",
       "model": "ntsc",
       "frame": 30,
+      "counter_at_capture": 31,
       "errors": 0,
       "prg_sha256": "9a1777297fa7ac5246f50e7717253512f4d671eaf4bda34bea8ed0e1181937be",
       "normal_run_frames_before_capture": 2,
@@ -1074,6 +1105,7 @@
       "engine": "emu",
       "model": "ntsc",
       "frame": 36,
+      "counter_at_capture": 37,
       "errors": 0,
       "prg_sha256": "9a1777297fa7ac5246f50e7717253512f4d671eaf4bda34bea8ed0e1181937be",
       "normal_run_frames_before_capture": 2,
@@ -1107,6 +1139,7 @@
       "engine": "emu",
       "model": "ntsc",
       "frame": 42,
+      "counter_at_capture": 43,
       "errors": 0,
       "prg_sha256": "9a1777297fa7ac5246f50e7717253512f4d671eaf4bda34bea8ed0e1181937be",
       "normal_run_frames_before_capture": 2,
@@ -1140,6 +1173,7 @@
       "engine": "vice",
       "model": "ntsc",
       "frame": 20,
+      "counter_at_capture": 20,
       "errors": 0,
       "prg_sha256": "9a1777297fa7ac5246f50e7717253512f4d671eaf4bda34bea8ed0e1181937be",
       "normal_run_frames_before_capture": 0,
@@ -1173,6 +1207,7 @@
       "engine": "vice",
       "model": "ntsc",
       "frame": 23,
+      "counter_at_capture": 23,
       "errors": 0,
       "prg_sha256": "9a1777297fa7ac5246f50e7717253512f4d671eaf4bda34bea8ed0e1181937be",
       "normal_run_frames_before_capture": 0,
@@ -1206,6 +1241,7 @@
       "engine": "vice",
       "model": "ntsc",
       "frame": 26,
+      "counter_at_capture": 26,
       "errors": 0,
       "prg_sha256": "9a1777297fa7ac5246f50e7717253512f4d671eaf4bda34bea8ed0e1181937be",
       "normal_run_frames_before_capture": 0,
@@ -1239,6 +1275,7 @@
       "engine": "emu",
       "model": "pal",
       "frame": 29,
+      "counter_at_capture": 30,
       "errors": 0,
       "prg_sha256": "08c76be72f2b7563477529c5924658d0019e9f451d5373b83f091434d531d667",
       "normal_run_frames_before_capture": 2,
@@ -1277,6 +1314,7 @@
       "engine": "emu",
       "model": "pal",
       "frame": 34,
+      "counter_at_capture": 35,
       "errors": 0,
       "prg_sha256": "08c76be72f2b7563477529c5924658d0019e9f451d5373b83f091434d531d667",
       "normal_run_frames_before_capture": 2,
@@ -1315,6 +1353,7 @@
       "engine": "emu",
       "model": "pal",
       "frame": 39,
+      "counter_at_capture": 40,
       "errors": 0,
       "prg_sha256": "08c76be72f2b7563477529c5924658d0019e9f451d5373b83f091434d531d667",
       "normal_run_frames_before_capture": 2,
@@ -1352,7 +1391,8 @@
     {
       "engine": "vice",
       "model": "pal",
-      "frame": 20,
+      "frame": 29,
+      "counter_at_capture": 29,
       "errors": 0,
       "prg_sha256": "08c76be72f2b7563477529c5924658d0019e9f451d5373b83f091434d531d667",
       "normal_run_frames_before_capture": 0,
@@ -1369,11 +1409,11 @@
         "first_blue_line_runs": [
           [
             24,
-            192,
+            232,
             133
           ],
           [
-            193,
+            233,
             343,
             132
           ]
@@ -1383,14 +1423,15 @@
           49,
           255
         ],
-        "blue_pixels": 37911,
-        "sha256": "35a4938a4231048fd7ea62ce1abdf6187fb8ee4297eb3a01aa0410de94af70f1"
+        "blue_pixels": 37871,
+        "sha256": "ce4939bea779562ed473c0607b50fbab20ab21a45d1b55c9ba418312e62a781a"
       }
     },
     {
       "engine": "vice",
       "model": "pal",
-      "frame": 23,
+      "frame": 34,
+      "counter_at_capture": 34,
       "errors": 0,
       "prg_sha256": "08c76be72f2b7563477529c5924658d0019e9f451d5373b83f091434d531d667",
       "normal_run_frames_before_capture": 0,
@@ -1407,11 +1448,11 @@
         "first_blue_line_runs": [
           [
             24,
-            208,
+            232,
             133
           ],
           [
-            209,
+            233,
             343,
             132
           ]
@@ -1421,14 +1462,15 @@
           49,
           255
         ],
-        "blue_pixels": 37895,
-        "sha256": "776c00a3e3ffceeff82e23d1a3168befe843db639adaba0b6cc60d00d997731c"
+        "blue_pixels": 37871,
+        "sha256": "ce4939bea779562ed473c0607b50fbab20ab21a45d1b55c9ba418312e62a781a"
       }
     },
     {
       "engine": "vice",
       "model": "pal",
-      "frame": 26,
+      "frame": 39,
+      "counter_at_capture": 39,
       "errors": 0,
       "prg_sha256": "08c76be72f2b7563477529c5924658d0019e9f451d5373b83f091434d531d667",
       "normal_run_frames_before_capture": 0,
@@ -1445,11 +1487,11 @@
         "first_blue_line_runs": [
           [
             24,
-            216,
+            232,
             133
           ],
           [
-            217,
+            233,
             343,
             132
           ]
@@ -1459,14 +1501,15 @@
           49,
           255
         ],
-        "blue_pixels": 37887,
-        "sha256": "448bc973e3ae76d97cafb8fa160a61e09e918ae122f213766b4139e42ac9cd74"
+        "blue_pixels": 37871,
+        "sha256": "ce4939bea779562ed473c0607b50fbab20ab21a45d1b55c9ba418312e62a781a"
       }
     },
     {
       "engine": "emu",
       "model": "ntsc",
       "frame": 30,
+      "counter_at_capture": 31,
       "errors": 0,
       "prg_sha256": "08c76be72f2b7563477529c5924658d0019e9f451d5373b83f091434d531d667",
       "normal_run_frames_before_capture": 2,
@@ -1505,6 +1548,7 @@
       "engine": "emu",
       "model": "ntsc",
       "frame": 36,
+      "counter_at_capture": 37,
       "errors": 0,
       "prg_sha256": "08c76be72f2b7563477529c5924658d0019e9f451d5373b83f091434d531d667",
       "normal_run_frames_before_capture": 2,
@@ -1543,6 +1587,7 @@
       "engine": "emu",
       "model": "ntsc",
       "frame": 42,
+      "counter_at_capture": 43,
       "errors": 0,
       "prg_sha256": "08c76be72f2b7563477529c5924658d0019e9f451d5373b83f091434d531d667",
       "normal_run_frames_before_capture": 2,
@@ -1580,7 +1625,8 @@
     {
       "engine": "vice",
       "model": "ntsc",
-      "frame": 20,
+      "frame": 30,
+      "counter_at_capture": 30,
       "errors": 0,
       "prg_sha256": "08c76be72f2b7563477529c5924658d0019e9f451d5373b83f091434d531d667",
       "normal_run_frames_before_capture": 0,
@@ -1618,7 +1664,8 @@
     {
       "engine": "vice",
       "model": "ntsc",
-      "frame": 23,
+      "frame": 36,
+      "counter_at_capture": 36,
       "errors": 0,
       "prg_sha256": "08c76be72f2b7563477529c5924658d0019e9f451d5373b83f091434d531d667",
       "normal_run_frames_before_capture": 0,
@@ -1635,11 +1682,11 @@
         "first_blue_line_runs": [
           [
             24,
-            176,
+            208,
             133
           ],
           [
-            177,
+            209,
             343,
             132
           ]
@@ -1649,14 +1696,15 @@
           73,
           180
         ],
-        "blue_pixels": 37927,
-        "sha256": "a6017dcef5300791b0479482090bd7e437c32602ee782976ea0de1ef533296ef"
+        "blue_pixels": 37895,
+        "sha256": "a1b0c0c186cb19222354e021ec9775e3ec3a8e7d72ec3a55cc01885da2cae8cc"
       }
     },
     {
       "engine": "vice",
       "model": "ntsc",
-      "frame": 26,
+      "frame": 42,
+      "counter_at_capture": 42,
       "errors": 0,
       "prg_sha256": "08c76be72f2b7563477529c5924658d0019e9f451d5373b83f091434d531d667",
       "normal_run_frames_before_capture": 0,
@@ -1695,6 +1743,7 @@
       "engine": "emu",
       "model": "pal",
       "frame": 29,
+      "counter_at_capture": 30,
       "errors": 0,
       "prg_sha256": "7f55cdccf8eaa9e56aa34fdaa02a6e05515e348099bd8b6948777f10c287e068",
       "normal_run_frames_before_capture": 2,
@@ -1728,6 +1777,7 @@
       "engine": "emu",
       "model": "pal",
       "frame": 35,
+      "counter_at_capture": 36,
       "errors": 0,
       "prg_sha256": "7f55cdccf8eaa9e56aa34fdaa02a6e05515e348099bd8b6948777f10c287e068",
       "normal_run_frames_before_capture": 2,
@@ -1761,6 +1811,7 @@
       "engine": "emu",
       "model": "pal",
       "frame": 40,
+      "counter_at_capture": 41,
       "errors": 0,
       "prg_sha256": "7f55cdccf8eaa9e56aa34fdaa02a6e05515e348099bd8b6948777f10c287e068",
       "normal_run_frames_before_capture": 2,
@@ -1794,6 +1845,7 @@
       "engine": "vice",
       "model": "pal",
       "frame": 20,
+      "counter_at_capture": 20,
       "errors": 0,
       "prg_sha256": "7f55cdccf8eaa9e56aa34fdaa02a6e05515e348099bd8b6948777f10c287e068",
       "normal_run_frames_before_capture": 0,
@@ -1827,6 +1879,7 @@
       "engine": "vice",
       "model": "pal",
       "frame": 23,
+      "counter_at_capture": 23,
       "errors": 0,
       "prg_sha256": "7f55cdccf8eaa9e56aa34fdaa02a6e05515e348099bd8b6948777f10c287e068",
       "normal_run_frames_before_capture": 0,
@@ -1860,6 +1913,7 @@
       "engine": "vice",
       "model": "pal",
       "frame": 26,
+      "counter_at_capture": 26,
       "errors": 0,
       "prg_sha256": "7f55cdccf8eaa9e56aa34fdaa02a6e05515e348099bd8b6948777f10c287e068",
       "normal_run_frames_before_capture": 0,
@@ -1893,6 +1947,7 @@
       "engine": "emu",
       "model": "ntsc",
       "frame": 30,
+      "counter_at_capture": 31,
       "errors": 0,
       "prg_sha256": "7f55cdccf8eaa9e56aa34fdaa02a6e05515e348099bd8b6948777f10c287e068",
       "normal_run_frames_before_capture": 2,
@@ -1926,6 +1981,7 @@
       "engine": "emu",
       "model": "ntsc",
       "frame": 36,
+      "counter_at_capture": 37,
       "errors": 0,
       "prg_sha256": "7f55cdccf8eaa9e56aa34fdaa02a6e05515e348099bd8b6948777f10c287e068",
       "normal_run_frames_before_capture": 2,
@@ -1959,6 +2015,7 @@
       "engine": "emu",
       "model": "ntsc",
       "frame": 42,
+      "counter_at_capture": 43,
       "errors": 0,
       "prg_sha256": "7f55cdccf8eaa9e56aa34fdaa02a6e05515e348099bd8b6948777f10c287e068",
       "normal_run_frames_before_capture": 2,
@@ -1992,6 +2049,7 @@
       "engine": "vice",
       "model": "ntsc",
       "frame": 20,
+      "counter_at_capture": 20,
       "errors": 0,
       "prg_sha256": "7f55cdccf8eaa9e56aa34fdaa02a6e05515e348099bd8b6948777f10c287e068",
       "normal_run_frames_before_capture": 0,
@@ -2025,6 +2083,7 @@
       "engine": "vice",
       "model": "ntsc",
       "frame": 23,
+      "counter_at_capture": 23,
       "errors": 0,
       "prg_sha256": "7f55cdccf8eaa9e56aa34fdaa02a6e05515e348099bd8b6948777f10c287e068",
       "normal_run_frames_before_capture": 0,
@@ -2058,6 +2117,7 @@
       "engine": "vice",
       "model": "ntsc",
       "frame": 26,
+      "counter_at_capture": 26,
       "errors": 0,
       "prg_sha256": "7f55cdccf8eaa9e56aa34fdaa02a6e05515e348099bd8b6948777f10c287e068",
       "normal_run_frames_before_capture": 0,
@@ -2093,6 +2153,7 @@
       "engine": "emu",
       "model": "pal",
       "frame": 29,
+      "counter_at_capture": 30,
       "errors": 0,
       "prg_sha256": "3597761aea1900f259270f89e340ec75880149461b3f3925ba33e75317d1c138",
       "normal_run_frames_before_capture": 2,
@@ -2102,6 +2163,7 @@
       "engine": "emu",
       "model": "pal",
       "frame": 35,
+      "counter_at_capture": 36,
       "errors": 0,
       "prg_sha256": "3597761aea1900f259270f89e340ec75880149461b3f3925ba33e75317d1c138",
       "normal_run_frames_before_capture": 2,
@@ -2111,6 +2173,7 @@
       "engine": "emu",
       "model": "pal",
       "frame": 40,
+      "counter_at_capture": 41,
       "errors": 0,
       "prg_sha256": "3597761aea1900f259270f89e340ec75880149461b3f3925ba33e75317d1c138",
       "normal_run_frames_before_capture": 2,
@@ -2120,6 +2183,7 @@
       "engine": "vice",
       "model": "pal",
       "frame": 20,
+      "counter_at_capture": 20,
       "errors": 0,
       "prg_sha256": "3597761aea1900f259270f89e340ec75880149461b3f3925ba33e75317d1c138",
       "normal_run_frames_before_capture": 0,
@@ -2129,6 +2193,7 @@
       "engine": "vice",
       "model": "pal",
       "frame": 23,
+      "counter_at_capture": 23,
       "errors": 0,
       "prg_sha256": "3597761aea1900f259270f89e340ec75880149461b3f3925ba33e75317d1c138",
       "normal_run_frames_before_capture": 0,
@@ -2138,6 +2203,7 @@
       "engine": "vice",
       "model": "pal",
       "frame": 26,
+      "counter_at_capture": 26,
       "errors": 0,
       "prg_sha256": "3597761aea1900f259270f89e340ec75880149461b3f3925ba33e75317d1c138",
       "normal_run_frames_before_capture": 0,
@@ -2147,6 +2213,7 @@
       "engine": "emu",
       "model": "ntsc",
       "frame": 30,
+      "counter_at_capture": 31,
       "errors": 0,
       "prg_sha256": "3597761aea1900f259270f89e340ec75880149461b3f3925ba33e75317d1c138",
       "normal_run_frames_before_capture": 2,
@@ -2156,6 +2223,7 @@
       "engine": "emu",
       "model": "ntsc",
       "frame": 36,
+      "counter_at_capture": 37,
       "errors": 0,
       "prg_sha256": "3597761aea1900f259270f89e340ec75880149461b3f3925ba33e75317d1c138",
       "normal_run_frames_before_capture": 2,
@@ -2165,6 +2233,7 @@
       "engine": "emu",
       "model": "ntsc",
       "frame": 42,
+      "counter_at_capture": 43,
       "errors": 0,
       "prg_sha256": "3597761aea1900f259270f89e340ec75880149461b3f3925ba33e75317d1c138",
       "normal_run_frames_before_capture": 2,
@@ -2174,6 +2243,7 @@
       "engine": "vice",
       "model": "ntsc",
       "frame": 20,
+      "counter_at_capture": 20,
       "errors": 0,
       "prg_sha256": "3597761aea1900f259270f89e340ec75880149461b3f3925ba33e75317d1c138",
       "normal_run_frames_before_capture": 0,
@@ -2183,6 +2253,7 @@
       "engine": "vice",
       "model": "ntsc",
       "frame": 23,
+      "counter_at_capture": 23,
       "errors": 0,
       "prg_sha256": "3597761aea1900f259270f89e340ec75880149461b3f3925ba33e75317d1c138",
       "normal_run_frames_before_capture": 0,
@@ -2192,6 +2263,7 @@
       "engine": "vice",
       "model": "ntsc",
       "frame": 26,
+      "counter_at_capture": 26,
       "errors": 0,
       "prg_sha256": "3597761aea1900f259270f89e340ec75880149461b3f3925ba33e75317d1c138",
       "normal_run_frames_before_capture": 0,
@@ -2227,170 +2299,7 @@
       }
     }
   ],
-  "vice_differences": [
-    {
-      "line": 131,
-      "model": "pal",
-      "emu_first_blue_line_runs": [
-        [
-          [
-            24,
-            232,
-            133
-          ],
-          [
-            233,
-            343,
-            132
-          ]
-        ],
-        [
-          [
-            24,
-            232,
-            133
-          ],
-          [
-            233,
-            343,
-            132
-          ]
-        ],
-        [
-          [
-            24,
-            232,
-            133
-          ],
-          [
-            233,
-            343,
-            132
-          ]
-        ]
-      ],
-      "vice_first_blue_line_runs": [
-        [
-          [
-            24,
-            192,
-            133
-          ],
-          [
-            193,
-            343,
-            132
-          ]
-        ],
-        [
-          [
-            24,
-            208,
-            133
-          ],
-          [
-            209,
-            343,
-            132
-          ]
-        ],
-        [
-          [
-            24,
-            216,
-            133
-          ],
-          [
-            217,
-            343,
-            132
-          ]
-        ]
-      ],
-      "known_issue": "emu198x#2346: mid-line split position differs from VICE"
-    },
-    {
-      "line": 131,
-      "model": "ntsc",
-      "emu_first_blue_line_runs": [
-        [
-          [
-            24,
-            208,
-            133
-          ],
-          [
-            209,
-            343,
-            132
-          ]
-        ],
-        [
-          [
-            24,
-            208,
-            133
-          ],
-          [
-            209,
-            343,
-            132
-          ]
-        ],
-        [
-          [
-            24,
-            208,
-            133
-          ],
-          [
-            209,
-            343,
-            132
-          ]
-        ]
-      ],
-      "vice_first_blue_line_runs": [
-        [
-          [
-            24,
-            208,
-            133
-          ],
-          [
-            209,
-            343,
-            132
-          ]
-        ],
-        [
-          [
-            24,
-            176,
-            133
-          ],
-          [
-            177,
-            343,
-            132
-          ]
-        ],
-        [
-          [
-            24,
-            208,
-            133
-          ],
-          [
-            209,
-            343,
-            132
-          ]
-        ]
-      ],
-      "known_issue": "emu198x#2346: mid-line split position differs from VICE"
-    }
-  ],
+  "vice_differences": [],
   "earlier_record": {
     "recorded": "2026-10-10",
     "emulator": "Emu198x 292cb742\u2026, an unreleased build",

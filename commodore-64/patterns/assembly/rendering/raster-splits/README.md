@@ -65,6 +65,7 @@ The record in `verification/results.json` contains:
 - Foreground frame progress and A/X/Y preservation checks. Emu198x is
   synchronised to completed guest instructions; VICE uses conditional breakpoints.
   Emu198x then runs normally for two frames to emit a fresh screenshot.
+  The verifier records the guest counter again at capture time.
 - Every blue pixel checked: no colour outside the lower display window,
   no holes, one blue colour, and transition rows matching the reference
   fixture. Per-column transition runs retain the partial-line boundary.
@@ -86,14 +87,11 @@ Specification Sheet*, drawing 318014, sheets 11 (raster and IRQ registers)
 and 15 (system interface and DMA). Also Commodore, *Commodore 64
 Programmer's Reference Guide* (1983), pp. 150–152 (raster/IRQ registers).
 
-Recorded tools: the Asm198x 0.0.75 and Emu198x 0.48.3 releases, ACME 0.97
-and VICE 3.10. The line-131 split lands mid-line, and Emu198x places it
-differently from VICE: on PAL its first blue run ends at x=232 in all three
-captures where VICE gives 192, 208 and 216, and on NTSC its middle capture
-differs too. The record lists these as `vice_differences`, a known issue
-(emu198x#2346); the verifier fails on any difference that names no issue.
-The earlier record, made on 10 October 2026 with an unreleased Emu198x
-build, gave 232/192/216 on PAL; no release reproduces it. CI rebuilds the
-seven programs the record lists and compares their bytes. The tested
-models are PAL 6569 and NTSC 6567R8, with the normal C64 ROM environment.
-Tool executable hashes are included in the record.
+Recorded tools are Asm198x 0.0.75, Emu198x 0.48.5, ACME 0.97 and VICE
+3.10. The line-131 case compares the two draw buffers at equivalent capture
+phases. VICE's line-256 screenshot uses the guest count one before
+Emu198x's refreshed frame. All three first-blue-line runs agree on PAL
+and NTSC after alignment. The old unaligned captures differed on both
+models and fail this comparison. CI rebuilds the seven programs the
+record lists and compares their bytes. The tested configurations use PAL
+6569 and NTSC 6567R8 with the normal C64 ROMs.
