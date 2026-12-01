@@ -20,6 +20,8 @@ Machines are chosen by the manifest's top-level `"machine"` field (default
                            to the retired Docker pasmonext across the full
                            corpus, 2026-07-02), or load a `.bas` text program
                            directly with `load_basic_program`.
+  * `amstrad-cpc` — mount an existing .cdt on the CPC464 and drive the
+                     firmware cassette loader with keyboard input.
   * `nintendo-entertainment-system` — assemble+link `.asm` → `.nes` iNES ROM
                            with Asm198x (`--dialect ca65`, which emits the ROM
                            directly — no external nes.cfg; verified
@@ -51,7 +53,7 @@ Usage:
     capture.py <manifest.json> [--emu PATH] [--keep-build]
 
 The Emu198x binary is resolved per machine from --emu, then the machine's env
-var ($EMU198X_C64 / $EMU198X_SPECTRUM), then a default sibling-checkout path.
+var (for example $EMU198X_AMSTRAD_CPC), then a default sibling-checkout path.
 
 Timeline actions (each a JSON object) — shared vocabulary, mapped per machine:
     {"boot_run": true}            C64 only: wait for boot, type RUN + RETURN
@@ -59,7 +61,7 @@ Timeline actions (each a JSON object) — shared vocabulary, mapped per machine:
     {"press": "fire", "frames": N}   C64 joystick: button down, N frames, up
     {"hold": "up"} / {"release": "up"}   button/key down / up (held across steps)
     {"key": "SPACE", "frames": N}    key down, run N frames, key up
-    {"type": "ZOG\n"}             Spectrum only: type a string (\n = ENTER)
+    {"type": "ZOG\n"}             Spectrum or CPC: type a string (\n = ENTER)
     {"screenshot": "name.png"}    save the current frame as PNG
     {"record_video": "name.mp4"}  start video recording
     {"stop_video": true}          finish + mux the MP4
@@ -89,6 +91,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]      # the Code198x container
 
 # Binary paths are the emu198x/ workspace target dir (Emu198x/emu198x/target).
 EMU_DEFAULTS = {
+    "amstrad-cpc": str(REPO_ROOT.parent / "Emu198x/emu198x/target/release/emu198x-amstrad-cpc"),
     "commodore-64": "/Users/stevehill/Projects/198x/Emu198x/emu198x/target/debug/emu198x-c64",
     "sinclair-zx-spectrum": "/Users/stevehill/Projects/198x/Emu198x/emu198x/target/debug/emu198x-spectrum",
     "nintendo-entertainment-system": "/Users/stevehill/Projects/198x/Emu198x/emu198x/target/release/emu198x-nes",
@@ -99,6 +102,7 @@ EMU_DEFAULTS = {
     "commodore-amiga-asm": "/Users/stevehill/Projects/198x/Emu198x/emu198x/target/release/emu198x-amiga",
 }
 EMU_ENV = {
+    "amstrad-cpc": "EMU198X_AMSTRAD_CPC",
     "commodore-64": "EMU198X_C64",
     "sinclair-zx-spectrum": "EMU198X_SPECTRUM",
     "nintendo-entertainment-system": "EMU198X_NES",
@@ -356,7 +360,7 @@ def spectrum_load_step(program: Path) -> dict:
     sys.exit(f"Unsupported Spectrum program: {program}")
 
 
-def expand_timeline_spectrum(timeline: list[dict], image_dir: Path) -> list[dict]:
+def expand_keyboard_timeline(timeline: list[dict], image_dir: Path, *, spectrum: bool) -> list[dict]:
     out: list[dict] = []
     for action in timeline:
         if "wait" in action:
@@ -378,7 +382,7 @@ def expand_timeline_spectrum(timeline: list[dict], image_dir: Path) -> list[dict
             if "settle" in action:
                 step["settle_frames"] = int(action["settle"])
             out.append(step)
-        elif "poke" in action:
+        elif spectrum and "poke" in action:
             # Capture-setup write to CPU memory (binary-dispatched poke_byte).
             # Used to reach a state quickly before exercising the *real* game
             # logic — e.g. set lives to 1 so one engineered collision drives
@@ -387,7 +391,7 @@ def expand_timeline_spectrum(timeline: list[dict], image_dir: Path) -> list[dict
             addr = int(addr, 0) if isinstance(addr, str) else int(addr)
             out.append({"action": "poke_byte", "addr": addr,
                         "value": int(action["value"]) & 0xFF})
-        elif "autoload" in action:
+        elif spectrum and "autoload" in action:
             # Real pulse-driven tape load: type LOAD"", play the tape, and run
             # the ROM loader for up to N frames (the loading stripes show
             # during these). The auto-running BASIC loader then starts the
@@ -408,7 +412,7 @@ def expand_timeline_spectrum(timeline: list[dict], image_dir: Path) -> list[dict
         elif action.get("stop_audio"):
             out.append({"action": "stop_audio_recording"})
         else:
-            sys.exit(f"Unknown Spectrum timeline action: {action!r}")
+            sys.exit(f"Unknown keyboard timeline action: {action!r}")
     return out
 
 
@@ -436,7 +440,7 @@ def run_spectrum(manifest, capture_dir, unit_dir, image_dir, emu, keep_build):
                 sys.exit(f"No program to run: {program}")
 
         script = [spectrum_load_step(program)]
-        script += expand_timeline_spectrum(cap["timeline"], image_dir)
+        script += expand_keyboard_timeline(cap["timeline"], image_dir, spectrum=True)
 
         script_path = capture_dir / f"{cap_id}.script.json"
         script_path.write_text(json.dumps(script, indent=1) + "\n")
@@ -448,6 +452,29 @@ def run_spectrum(manifest, capture_dir, unit_dir, image_dir, emu, keep_build):
         for sna in built:
             if sna.exists():
                 sna.unlink()
+
+
+# --------------------------------------------------------------------------
+# Amstrad CPC464
+# --------------------------------------------------------------------------
+
+def run_cpc(manifest, capture_dir, unit_dir, image_dir, emu):
+    for cap in manifest["captures"]:
+        tape = (unit_dir / cap["program"]).resolve()
+        if tape.suffix.lower() != ".cdt" or not tape.is_file():
+            sys.exit(f"CPC464 capture requires a .cdt tape image: {tape}")
+
+        script = expand_keyboard_timeline(cap["timeline"], image_dir, spectrum=False)
+        script_path = capture_dir / f"{cap['id']}.script.json"
+        script_path.write_text(json.dumps(script, indent=1) + "\n")
+
+        result = subprocess.run(
+            [emu, "--model", "amstrad-cpc464", "--tape", str(tape), "--script", str(script_path)],
+            capture_output=True, text=True,
+        )
+        report_capture(cap, result)
+        if result.returncode:
+            sys.exit(result.returncode)
 
 
 # --------------------------------------------------------------------------
@@ -889,6 +916,8 @@ def main() -> None:
 
     if machine == "commodore-64":
         run_c64(manifest, capture_dir, unit_dir, image_dir, emu, args.keep_build)
+    elif machine == "amstrad-cpc":
+        run_cpc(manifest, capture_dir, unit_dir, image_dir, emu)
     elif machine == "nintendo-entertainment-system":
         run_nes(manifest, capture_dir, unit_dir, image_dir, emu, args.keep_build)
     elif machine == "commodore-amiga-amos":

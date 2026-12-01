@@ -1,0 +1,22 @@
+{
+  "machine": "amstrad-cpc",
+  "image_dir": "verification/amstrad-cpc/cassette",
+  "captures": [
+    {
+      "id": "press-a",
+      "program": "press-a.cdt",
+      "timeline": [
+        {"wait": 250},
+        {"type": "RUN\"PRESSA\"", "settle": 15},
+        {"key": "return", "frames": 4},
+        {"wait": 30},
+        {"key": "return", "frames": 4},
+        {"wait": 1600},
+        {"screenshot": "prompt.png"},
+        {"type": "A", "settle": 15},
+        {"wait": 30},
+        {"screenshot": "result.png"}
+      ]
+    }
+  ]
+}
