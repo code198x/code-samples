@@ -12,4 +12,5 @@ build/wrong.bas: caller.bas dispatch.bas input.bas routines.bas mistakes/reset-b
 	mkdir -p build
 	sort -n $^ > $@
 build/%.tap: build/%.bas
+	rm -f $@
 	$(BUILD198X) basic $< --machine sinclair-zx-spectrum -o $@

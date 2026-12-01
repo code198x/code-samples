@@ -5,6 +5,7 @@ BUILD198X ?= build198x
 all: drift.tap
 
 drift.tap: ../teaching/draw-ship/drift.bas
+	rm -f $@
 	$(BUILD198X) basic $< --machine sinclair-zx-spectrum -o $@
 
 clean:

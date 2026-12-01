@@ -5,6 +5,7 @@ BUILD198X ?= build198x
 all: yearfall.tap
 
 yearfall.tap: ../teaching/visitors/yearfall.bas
+	rm -f $@
 	$(BUILD198X) basic $< --machine sinclair-zx-spectrum -o $@
 
 clean:

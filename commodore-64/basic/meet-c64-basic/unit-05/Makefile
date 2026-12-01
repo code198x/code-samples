@@ -5,6 +5,7 @@ BUILD198X ?= build198x
 all: step-02.prg
 
 step-02.prg: steps/step-02.bas
+	rm -f $@
 	$(BUILD198X) basic $< --machine commodore-c64 -o $@
 
 clean:

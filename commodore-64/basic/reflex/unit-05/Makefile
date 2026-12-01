@@ -5,6 +5,7 @@ BUILD198X ?= build198x
 all: result.prg
 
 result.prg: result.bas
+	rm -f $@
 	$(BUILD198X) basic $< --machine commodore-c64 -o $@
 
 clean:

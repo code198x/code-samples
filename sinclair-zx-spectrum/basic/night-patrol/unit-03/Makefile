@@ -5,6 +5,7 @@ BUILD198X ?= build198x
 all: night-patrol.tap
 
 night-patrol.tap: ../teaching/mission/night-patrol.bas
+	rm -f $@
 	$(BUILD198X) basic $< --machine sinclair-zx-spectrum -o $@
 
 clean:

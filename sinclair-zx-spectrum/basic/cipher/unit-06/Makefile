@@ -5,6 +5,7 @@ BUILD198X ?= build198x
 all: cipher.tap
 
 cipher.tap: ../teaching/finished/cipher.bas
+	rm -f $@
 	$(BUILD198X) basic $< --machine sinclair-zx-spectrum -o $@
 
 clean:

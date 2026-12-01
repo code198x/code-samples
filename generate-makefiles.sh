@@ -214,6 +214,8 @@ EOF
 # listing's own filename (extension swapped for the machine's native output),
 # so the run strip's program is byte-for-byte the program on the page. $1 is
 # the listing's path relative to the unit directory; $2 is the output name.
+# The rule deletes the old output first: build198x 0.4.0 refuses to replace
+# one without --force, and older releases reject --force as unknown.
 spectrum_basic_makefile() {
     local rel_src="$1" out="$2"
     basic_header "${3:-}"
@@ -223,6 +225,7 @@ BUILD198X ?= build198x
 all: ${out}
 
 ${out}: ${rel_src}
+	rm -f \$@
 	\$(BUILD198X) basic \$< --machine sinclair-zx-spectrum -o \$@
 
 clean:
@@ -241,6 +244,7 @@ BUILD198X ?= build198x
 all: ${out}
 
 ${out}: ${rel_src}
+	rm -f \$@
 	\$(BUILD198X) basic \$< --machine commodore-c64 -o \$@
 
 clean:

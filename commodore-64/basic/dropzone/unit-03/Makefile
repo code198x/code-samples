@@ -5,6 +5,7 @@ BUILD198X ?= build198x
 all: thrust.prg
 
 thrust.prg: thrust.bas
+	rm -f $@
 	$(BUILD198X) basic $< --machine commodore-c64 -o $@
 
 clean:

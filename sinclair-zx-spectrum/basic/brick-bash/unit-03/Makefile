@@ -5,6 +5,7 @@ BUILD198X ?= build198x
 all: brick-bash.tap
 
 brick-bash.tap: ../teaching/unit-03/brick-bash.bas
+	rm -f $@
 	$(BUILD198X) basic $< --machine sinclair-zx-spectrum -o $@
 
 clean:

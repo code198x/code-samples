@@ -5,6 +5,7 @@ BUILD198X ?= build198x
 all: dropzone.prg
 
 dropzone.prg: dropzone.bas
+	rm -f $@
 	$(BUILD198X) basic $< --machine commodore-c64 -o $@
 
 clean:

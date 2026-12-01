@@ -14,6 +14,7 @@ all: meteor-storm.tap
 # storm.
 build/meteor.tap: $(SRC)/loader.bas
 	mkdir -p build
+	rm -f $@
 	$(BUILD198X) basic $< --machine sinclair-zx-spectrum -o $@ --name meteor
 
 build/screen: $(SRC)/screen.asm $(SRC)/meteor-storm.scr

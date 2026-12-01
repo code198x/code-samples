@@ -5,6 +5,7 @@ BUILD198X ?= build198x
 all: quickstep.tap
 
 quickstep.tap: ../teaching/crossing/quickstep.bas
+	rm -f $@
 	$(BUILD198X) basic $< --machine sinclair-zx-spectrum -o $@
 
 clean:
