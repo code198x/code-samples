@@ -146,9 +146,9 @@ jobs:
       fail-fast: false
       matrix:
         proof:
-          - name: meet-the-machine no-safety-net
-            dir: sinclair-zx-spectrum/assembly/meet-the-machine/unit-16
-            id: spectrum-meet-the-machine-16
+          - name: meteor-storm finished game
+            dir: sinclair-zx-spectrum/assembly/meteor-storm/unit-36
+            id: spectrum-meteor-storm-36
     steps:
       - name: Checkout Code198x samples
         uses: actions/checkout@v7

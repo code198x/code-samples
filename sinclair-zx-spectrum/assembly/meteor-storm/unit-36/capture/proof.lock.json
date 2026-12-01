@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "repositories": {
+    "asm198x": {
+      "url": "https://github.com/asm198x/asm198x.git",
+      "revision": "fa4e59f0003b010e6a1cea82ef4f4bce7a3156b0"
+    },
+    "emu198x": {
+      "url": "https://github.com/emu198x/emu198x.git",
+      "revision": "59c6260501874ffb7173772d1a3f570e33f5db18"
+    }
+  }
+}
