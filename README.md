@@ -19,7 +19,7 @@ code-samples/
 ├── sinclair-zx-spectrum/
 │   ├── basic/
 │   ├── assembly/
-│   │   ├── meet-the-machine/
+│   │   ├── meet-assembly/
 │   │   └── meteor-storm/
 │   ├── assets/
 │   ├── patterns/
