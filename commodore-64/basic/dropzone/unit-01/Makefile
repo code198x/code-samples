@@ -5,6 +5,7 @@ BUILD198X ?= build198x
 all: fall.prg
 
 fall.prg: fall.bas
+	rm -f $@
 	$(BUILD198X) basic $< --machine commodore-c64 -o $@
 
 clean:

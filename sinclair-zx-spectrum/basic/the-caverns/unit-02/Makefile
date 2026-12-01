@@ -5,6 +5,7 @@ BUILD198X ?= build198x
 all: caverns.tap
 
 caverns.tap: ../teaching/map/caverns.bas
+	rm -f $@
 	$(BUILD198X) basic $< --machine sinclair-zx-spectrum -o $@
 
 clean:

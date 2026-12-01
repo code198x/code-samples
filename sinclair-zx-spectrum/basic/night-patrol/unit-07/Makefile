@@ -5,6 +5,7 @@ BUILD198X ?= build198x
 all: sight-changes.tap
 
 sight-changes.tap: ../teaching/data/sight-changes.bas
+	rm -f $@
 	$(BUILD198X) basic $< --machine sinclair-zx-spectrum -o $@
 
 clean:

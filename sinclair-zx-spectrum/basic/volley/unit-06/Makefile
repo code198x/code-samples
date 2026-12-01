@@ -5,6 +5,7 @@ BUILD198X ?= build198x
 all: step-06.tap
 
 step-06.tap: ../prototype/steps/step-06.bas
+	rm -f $@
 	$(BUILD198X) basic $< --machine sinclair-zx-spectrum -o $@
 
 clean:

@@ -5,6 +5,7 @@ BUILD198X ?= build198x
 all: three.tap
 
 three.tap: ../teaching/policy/three.bas
+	rm -f $@
 	$(BUILD198X) basic $< --machine sinclair-zx-spectrum -o $@
 
 clean:

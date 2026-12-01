@@ -5,6 +5,7 @@ BUILD198X ?= build198x
 all: move.prg
 
 move.prg: move.bas
+	rm -f $@
 	$(BUILD198X) basic $< --machine commodore-c64 -o $@
 
 clean:

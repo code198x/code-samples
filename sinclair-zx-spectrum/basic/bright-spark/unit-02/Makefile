@@ -5,6 +5,7 @@ BUILD198X ?= build198x
 all: restore.tap
 
 restore.tap: ../opening/unit-02/experiments/restore.bas
+	rm -f $@
 	$(BUILD198X) basic $< --machine sinclair-zx-spectrum -o $@
 
 clean:

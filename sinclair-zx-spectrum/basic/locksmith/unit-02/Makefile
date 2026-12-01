@@ -5,6 +5,7 @@ BUILD198X ?= build198x
 all: locksmith.tap
 
 locksmith.tap: ../teaching/editor/locksmith.bas
+	rm -f $@
 	$(BUILD198X) basic $< --machine sinclair-zx-spectrum -o $@
 
 clean:
