@@ -24,6 +24,9 @@ for name in ("demo", "custom", "wrong", "repaired"):
         )
     )
     (B / (name + ".bas")).write_text(text)
+    # build198x 0.4.0 won't replace an output without --force, which older
+    # releases reject; deleting it first works with both.
+    (B / (name + ".tap")).unlink(missing_ok=True)
     subprocess.run(
         [
             os.environ.get("BUILD198X", "build198x"),

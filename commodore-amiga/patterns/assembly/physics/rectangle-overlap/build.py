@@ -36,6 +36,9 @@ for n in ("demo", "custom", "wrong", "repaired"):
         ],
         check=True,
     )
+    # build198x won't replace an ADF without --force, which older releases
+    # reject; deleting it first works with both.
+    (B / (n + ".adf")).unlink(missing_ok=True)
     subprocess.run(
         [
             os.environ.get("BUILD198X", "build198x"),
