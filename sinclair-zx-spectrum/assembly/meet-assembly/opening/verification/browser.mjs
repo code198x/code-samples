@@ -13,7 +13,7 @@ try {
   await page.selectOption('#experiment',name);
   const source=await fs.readFile(path.join(root,name+'.asm'),'utf8');
   await page.waitForFunction(s=>document.querySelector('#source').value===s,source);
-  const bytes=await page.evaluate(async source=>{const asm=await import('/vendor/assembler/asm198x_web.js');await asm.default();const result=JSON.parse(asm.assemble('pasmo',source));return result.bytes},source);
+  const bytes=await page.evaluate(async source=>{const asm=await import('/vendor/assembler/asm198x_web.js');await asm.default();const result=JSON.parse(asm.assemble('pasmonext',source));return result.bytes},source);
   const native=await fs.readFile(path.join(output,'asm198x',name+'.bin'));
   if(!Buffer.from(bytes).equals(native))throw Error(name+': WASM differs from native assembly');
   await page.click('#run');await page.waitForFunction(()=>document.querySelector('#status').textContent==='Running your program.',{},{timeout:60000});
