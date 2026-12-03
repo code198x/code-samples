@@ -127,7 +127,7 @@ def validate_production(manifest: dict[str, Any], *, recording: bool = False) ->
 def build_tape(asm: Path, source: Path, name: str, folder: Path) -> Path:
     """Assemble a tape under a bare name: the tape's code block is named after it."""
     folder.mkdir(parents=True)
-    result = run_in(folder, [str(asm), "--dialect", "pasmo", "--cpu", "z80", "--tapbas", str(source), "-o", name])
+    result = run_in(folder, [str(asm), "--dialect", "pasmonext", "--cpu", "z80", "--tapbas", str(source), "-o", name])
     if result.returncode:
         raise ProofFailure(f"Asm198x failed on {source.name}:\n{result.stderr}")
     return folder / name

@@ -16,7 +16,7 @@ stack, screen or observations. Interrupts stay disabled; reset to exit.
 From the family workspace root:
 
 ```sh
-Asm198x/asm198x/target/release/asm198x --dialect pasmo --cpu z80 --tapbas \
+Asm198x/asm198x/target/release/asm198x --dialect pasmonext --cpu z80 --tapbas \
   Code198x/code-samples/sinclair-zx-spectrum/qualification/paging-128k/diagnostic.asm \
   -o diagnostic.tap
 python3.13 ops/qualification/run.py --recipe 128k-paging \

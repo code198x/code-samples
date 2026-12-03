@@ -404,7 +404,7 @@ def spectrum_tap(assembler: str, out: Path, source: str) -> None:
         [
             assembler,
             "--dialect",
-            "pasmo",
+            "pasmonext",
             "--cpu",
             "z80",
             "--tapbas",

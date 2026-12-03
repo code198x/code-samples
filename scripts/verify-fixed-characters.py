@@ -133,7 +133,8 @@ def build(machine_id: str, assembler: str, variant: str) -> None:
         [
             assembler,
             "--dialect",
-            "acme" if c["cpu"] == "6502" else "pasmo",
+            "acme" if c["cpu"] == "6502" else "pasmonext",
+            *(["--cpu", "z80"] if c["cpu"] != "6502" else []),
             "build/selected.asm",
             "-o",
             "build/demo.bin",

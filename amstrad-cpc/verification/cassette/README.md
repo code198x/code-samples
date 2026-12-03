@@ -35,7 +35,7 @@ From this directory, build with Asm198x and master with Kevin Thacker's
 The capture itself uses the bundled tape.
 
 ```sh
-asm198x --dialect pasmo press-a.asm -o press-a.bin
+asm198x --dialect pasmonext --cpu z80 press-a.asm -o press-a.bin
 2cdt -s 0 -n -F 2 -L 0x4000 -X 0x4000 -r PRESSA press-a.bin press-a.cdt
 ```
 

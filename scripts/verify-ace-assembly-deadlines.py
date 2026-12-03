@@ -197,7 +197,7 @@ def build(assembler, variant):
         [
             str(assembler),
             "--dialect",
-            "pasmo",
+            "pasmonext", "--cpu", "z80",
             "-I",
             str(F),
             "--sym",

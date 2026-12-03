@@ -69,12 +69,13 @@ def build(
         .replace('"glyphs.inc"', '"' + str(out / "kernel.inc") + '"')
     )
     (out / "selected.asm").write_text(source)
-    dialect = "pasmo" if cfg["cpu"] == "z80" else "ca65" if system == "nes" else "acme"
+    dialect = "pasmonext" if cfg["cpu"] == "z80" else "ca65" if system == "nes" else "acme"
     subprocess.run(
         [
             assembler,
             "--dialect",
             dialect,
+            *(["--cpu", "z80"] if dialect == "pasmonext" else []),
             "--sym",
             "build/selected.asm",
             "-o",

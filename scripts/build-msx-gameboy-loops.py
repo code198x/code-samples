@@ -44,7 +44,8 @@ def build(
     command = [
         str(assembler),
         "--dialect",
-        "rgbasm" if gb else "pasmo",
+        "rgbasm" if gb else "pasmonext",
+        *([] if gb else ["--cpu", "z80"]),
         "-I",
         str(folder),
         "--sym",

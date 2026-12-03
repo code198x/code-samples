@@ -41,6 +41,7 @@ def build(system: str, assembler: str, output: str = "build") -> None:
             assembler,
             "--dialect",
             cfg["dialect"],
+            *(["--cpu", "z80"] if cfg["dialect"] == "pasmonext" else []),
             *cfg["finalise"],
             str(folder / "mistakes/no-edge.asm"),
             "-o",

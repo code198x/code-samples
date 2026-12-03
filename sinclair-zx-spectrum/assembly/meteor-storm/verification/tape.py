@@ -66,7 +66,7 @@ def main():
     tape = unit / 'meteor-storm.tap'
     source = ROOT / 'checkpoints/loading-screen'
     scr = list((source / 'meteor-storm.scr').read_bytes())
-    subprocess.run([args.assembler, '--dialect', 'pasmo', '--cpu', 'z80', '--sym=' + str(out / 'program.sym'),
+    subprocess.run([args.assembler, '--dialect', 'pasmonext', '--cpu', 'z80', '--sym=' + str(out / 'program.sym'),
                     str(source / 'meteor-storm.asm'), '-o', str(out / 'program.bin')], check=True, capture_output=True)
     symbols = {m[1]: int(m[2], 16) for line in (out / 'program.sym').read_text().splitlines()
                if (m := re.match(r'(\w+) = \$(\w+)', line))}

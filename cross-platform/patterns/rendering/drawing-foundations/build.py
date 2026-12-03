@@ -63,7 +63,8 @@ def build(system: str, assembler: str, variant: str = "positive") -> tuple[dict,
     cmd = [
         assembler,
         "--dialect",
-        {"6502": "acme", "z80": "pasmo", "6809": "lwasm", "sm83": "rgbasm"}[cfg["cpu"]],
+        {"6502": "acme", "z80": "pasmonext", "6809": "lwasm", "sm83": "rgbasm"}[cfg["cpu"]],
+        *(["--cpu", "z80"] if cfg["cpu"] == "z80" else []),
         "--sym",
     ]
     if cfg["cpu"] == "sm83":

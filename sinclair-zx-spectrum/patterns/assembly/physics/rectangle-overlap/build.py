@@ -23,7 +23,7 @@ for name in ("demo", "custom", "wrong", "repaired"):
         [
             os.environ.get("ASM198X", "asm198x"),
             "--dialect",
-            "pasmo",
+            "pasmonext",
             "--cpu",
             "z80",
             "--tapbas",

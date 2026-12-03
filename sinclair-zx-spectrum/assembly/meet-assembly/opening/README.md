@@ -20,7 +20,7 @@ Target: stock 48K PAL ZX Spectrum, original Z80 instructions.
 Use [Asm198x](https://asm198x.github.io/) with its Pasmo dialect and stock Z80 target:
 
 ```sh
-asm198x --dialect pasmo --cpu z80 --tapbas first-program.asm -o first-program.tap
+asm198x --dialect pasmonext --cpu z80 --tapbas first-program.asm -o first-program.tap
 ```
 
 Or use [upstream Pasmo](https://pasmo.speccy.org/):

@@ -23,7 +23,7 @@ def run(command: list[str], cwd: Path) -> str:
 
 base = "patterns/assembly/framework/input-to-sound"
 for machine, flags in [
-    ("sinclair-zx-spectrum", ["--dialect", "pasmo", "--cpu", "z80"]),
+    ("sinclair-zx-spectrum", ["--dialect", "pasmonext", "--cpu", "z80"]),
     ("nintendo-entertainment-system", ["--dialect", "ca65"]),
     ("commodore-amiga", ["--dialect", "vasm", "--exe"]),
 ]:

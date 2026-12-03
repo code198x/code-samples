@@ -43,7 +43,7 @@ def build(
         [
             str(assembler),
             "--dialect",
-            "pasmo",
+            "pasmonext", "--cpu", "z80",
             "-I",
             str(folder),
             "--sym",

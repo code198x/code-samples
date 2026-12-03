@@ -21,7 +21,7 @@ def build_programs(assembler, output):
     """Assemble the first-dodge snapshot into output, without the emulator."""
     out = Path(output).resolve()
     out.mkdir(parents=True, exist_ok=True)
-    subprocess.run([assembler, '--dialect', 'pasmo', '--cpu', 'z80', '--sna',
+    subprocess.run([assembler, '--dialect', 'pasmonext', '--cpu', 'z80', '--sna',
                     '--sym=symbols.sym', str(SOURCE), '-o', 'program.sna'], cwd=out, check=True,
                    capture_output=True)
 

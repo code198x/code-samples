@@ -69,7 +69,7 @@ def assemble(folder: Path, source: str, assembler: str) -> dict[str, int]:
         [
             assembler,
             "--dialect",
-            "pasmo",
+            "pasmonext",
             "--cpu",
             "z80",
             "--sym=caller.sym",

@@ -55,7 +55,7 @@ def basic_lines(
             [
                 assembler,
                 "--dialect",
-                "pasmo",
+                "pasmonext", "--cpu", "z80",
                 str(folder / "verification/read-screen.asm"),
                 "-o",
                 str(binary),

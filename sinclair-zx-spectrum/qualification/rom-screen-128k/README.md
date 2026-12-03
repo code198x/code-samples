@@ -8,7 +8,7 @@ these readbacks and the actual rendered pixels before accepting completion.
 Build with Asm198x's existing BASIC+CODE tape writer:
 
 ```sh
-asm198x --dialect pasmo --cpu z80 --tapbas diagnostic.asm -o diagnostic.tap
+asm198x --dialect pasmonext --cpu z80 --tapbas diagnostic.asm -o diagnostic.tap
 ```
 
 Cold-boot the named UK PAL Spectrum 128K/7K010E with its two legitimate local

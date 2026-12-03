@@ -570,7 +570,7 @@
       "legacy": "coleco-colecovision/patterns/assembly/capabilities/input-drawing-sound",
       "input": "sample.inc",
       "sound": "sound.inc",
-      "dialect": "pasmo",
+      "dialect": "pasmonext",
       "topics": [
         "input",
         "audio"
@@ -616,7 +616,7 @@
       "legacy": "memotech-mtx/patterns/assembly/capabilities/input-drawing-sound",
       "input": "sample.inc",
       "sound": "sound.inc",
-      "dialect": "pasmo",
+      "dialect": "pasmonext",
       "topics": [
         "input",
         "audio"
@@ -737,7 +737,7 @@
       "legacy": "sega-game-gear/patterns/assembly/capabilities/input-drawing-sound",
       "input": "sample.inc",
       "sound": "sound.inc",
-      "dialect": "pasmo",
+      "dialect": "pasmonext",
       "topics": [
         "input",
         "audio"
@@ -783,7 +783,7 @@
       "legacy": "sega-master-system/patterns/assembly/capabilities/input-drawing-sound",
       "input": "sample.inc",
       "sound": "sound.inc",
-      "dialect": "pasmo",
+      "dialect": "pasmonext",
       "topics": [
         "input",
         "audio"
@@ -829,7 +829,7 @@
       "legacy": "sega-sg-1000/patterns/assembly/capabilities/input-drawing-sound",
       "input": "sample.inc",
       "sound": "sound.inc",
-      "dialect": "pasmo",
+      "dialect": "pasmonext",
       "topics": [
         "input",
         "audio"
@@ -875,7 +875,7 @@
       "legacy": "sord-m5/patterns/assembly/capabilities/input-drawing-sound",
       "input": "sample.inc",
       "sound": "sound.inc",
-      "dialect": "pasmo",
+      "dialect": "pasmonext",
       "topics": [
         "input",
         "audio",
@@ -922,7 +922,7 @@
       "legacy": "tatung-einstein/patterns/assembly/capabilities/input-drawing-sound",
       "input": "sample.inc",
       "sound": "sound.inc",
-      "dialect": "pasmo",
+      "dialect": "pasmonext",
       "topics": [
         "input",
         "audio",
