@@ -57,7 +57,8 @@ def build(
         [
             assembler,
             "--dialect",
-            "pasmonext", "--cpu", "z80" if cfg["cpu"] == "z80" else "acme",
+            "pasmonext" if cfg["cpu"] == "z80" else "acme",
+            *(["--cpu", "z80"] if cfg["cpu"] == "z80" else []),
             "--sym",
             "build/selected.asm",
             "-o",
