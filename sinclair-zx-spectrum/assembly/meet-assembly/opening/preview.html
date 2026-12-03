@@ -25,8 +25,8 @@ async function choose(){const generation=++selection;stop();const name=select.va
 select.addEventListener('change',choose);document.querySelector('#reset').onclick=()=>{source.value=original;source.dispatchEvent(new Event('input'));diagnostics.textContent=''};
 run.onclick=async()=>{run.disabled=true;diagnostics.textContent='';stop();try{
  say('Loading assembler…');if(!asm){asm=await import('/vendor/assembler/asm198x_web.js');await asm.default()}
- const bytes=asm.tape('pasmo',source.value,select.value+'.tap','tap');
- if(!bytes){diagnostics.textContent=asm.assemble('pasmo',source.value)??'Could not assemble.';say('Fix the source and try again.');return}
+ const bytes=asm.tape('pasmonext',source.value,select.value+'.tap','tap');
+ if(!bytes){diagnostics.textContent=asm.assemble('pasmonext',source.value)??'Could not assemble.';say('Fix the source and try again.');return}
  window.previewState={phase:'loading',frame:null,loadStarted:performance.now(),readyAt:0,workerTicks:[]};
  say('Loading Spectrum…');
  const {build}=await(await fetch('/emulator-build.json',{cache:'no-store'})).json();
