@@ -1,0 +1,1 @@
+Rebuild exodus and exodus.adf twice from exodus.asm with the website's Asm198x 0.0.75 and Build198x 0.4.0 pins. Verify both volumes, compare their file inventory and contents to the tracked disk, then boot both images on an A500 with Kickstart 1.3. Refresh the tracked ADF only if the game and disk contents are preserved.
