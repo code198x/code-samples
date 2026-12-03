@@ -50,7 +50,7 @@ def build(
         [
             assembler,
             "--dialect",
-            "pasmo",
+            "pasmonext", "--cpu", "z80",
             "--sym",
             "build/selected.asm",
             "-o",

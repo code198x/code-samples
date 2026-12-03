@@ -196,7 +196,7 @@ def build(name, target):
     target.mkdir(parents=True, exist_ok=True)
     source = ROOT / 'checkpoints' / name / 'meteor-storm.asm'
     for flag, extension in [('--sna', 'sna'), ('--tapbas', 'tap'), ('', 'bin')]:
-        subprocess.run([ASSEMBLER, '--dialect', 'pasmo', '--cpu', 'z80', *([flag] if flag else []),
+        subprocess.run([ASSEMBLER, '--dialect', 'pasmonext', '--cpu', 'z80', *([flag] if flag else []),
                         '--sym=symbols.sym', str(source), '-o', 'program.' + extension],
                        cwd=target, check=True, capture_output=True)
 

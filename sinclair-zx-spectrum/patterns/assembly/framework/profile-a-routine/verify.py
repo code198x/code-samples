@@ -56,7 +56,7 @@ def assemble_case(source, output, assembler):
     output.mkdir(parents=True, exist_ok=True)
     paths = {ext: output / ('program.' + ext)
              for ext in ['bin', 'sna', 'debug198x', 'sym', 'listing.json']}
-    assemble = [assembler, '--dialect', 'pasmo', '--cpu', 'z80']
+    assemble = [assembler, '--dialect', 'pasmonext', '--cpu', 'z80']
     command([*assemble, '--debug=' + relative(paths['debug198x']),
              '--sym=' + relative(paths['sym']),
              '--listing-json=' + relative(paths['listing.json']),

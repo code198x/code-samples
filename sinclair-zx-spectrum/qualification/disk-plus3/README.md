@@ -7,7 +7,7 @@ reuses the MIT [tape diagnostic](../tape-smoke/diagnostic.asm): it computes
 From this directory, with Asm198x and Build198x installed:
 
 ```sh
-asm198x --dialect pasmo --cpu z80 ../tape-smoke/diagnostic.asm -o diagnostic.bin
+asm198x --dialect pasmonext --cpu z80 ../tape-smoke/diagnostic.asm -o diagnostic.bin
 build198x plus3 --basic loader.bas --code diagnostic.bin --load-address 32768 -o diagnostic.dsk --format json
 ```
 
@@ -32,7 +32,7 @@ process exit alone is not qualification.
 `large.asm` builds 20 KiB of CODE at `$8000` using the same loader:
 
 ```sh
-asm198x --dialect pasmo --cpu z80 large.asm -o large.bin
+asm198x --dialect pasmonext --cpu z80 large.asm -o large.bin
 build198x plus3 --basic loader.bas --code large.bin --load-address 32768 -o large.dsk --format json
 ```
 
@@ -144,7 +144,7 @@ creation, disk-full errors, writes, loading the fillers or reading every sector.
 `roundtrip.asm` and `roundtrip.bas` exercise a new file on a disk with free space:
 
 ```sh
-asm198x --dialect pasmo --cpu z80 roundtrip.asm -o roundtrip.bin
+asm198x --dialect pasmonext --cpu z80 roundtrip.asm -o roundtrip.bin
 build198x plus3 --basic roundtrip.bas --code roundtrip.bin --load-address 32768 -o roundtrip.dsk --format json
 ```
 
@@ -239,7 +239,7 @@ preserves the entire live disk. The two capacity flags are mutually exclusive.
 `format.bas` reuses `roundtrip.asm` and the normal disk Loader:
 
 ```sh
-asm198x --dialect pasmo --cpu z80 roundtrip.asm -o diagnostic.bin
+asm198x --dialect pasmonext --cpu z80 roundtrip.asm -o diagnostic.bin
 build198x plus3 --basic format.bas --code diagnostic.bin --load-address 32768 -o format.dsk --format json
 ```
 
@@ -296,7 +296,7 @@ same-session reload alone cannot qualify export/reopen.
 controller commands itself, using guest IN/OUT instructions:
 
 ```sh
-asm198x --dialect pasmo --cpu z80 fdc-commands.asm -o fdc-commands.bin
+asm198x --dialect pasmonext --cpu z80 fdc-commands.asm -o fdc-commands.bin
 build198x plus3 --basic loader.bas --code fdc-commands.bin --load-address 32768 -o fdc-commands.dsk --format json
 ```
 

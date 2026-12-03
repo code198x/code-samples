@@ -53,7 +53,8 @@ def build(
         [
             str(assembler),
             "--dialect",
-            "lwasm" if system == "dragon-32" else "pasmo",
+            "lwasm" if system == "dragon-32" else "pasmonext",
+            *([] if system == "dragon-32" else ["--cpu", "z80"]),
             "-I",
             str(folder),
             "--sym",

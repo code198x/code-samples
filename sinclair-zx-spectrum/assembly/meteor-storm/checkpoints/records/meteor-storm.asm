@@ -1,6 +1,6 @@
 ; Meteor Storm checkpoint records: complete standalone program. Stock 48K PAL.
 ; Explicit state drives collision; the screen is only a view.
-; Build: asm198x --dialect pasmo --cpu z80 --tapbas meteor-storm.asm -o meteor-storm.tap
+; Build: asm198x --dialect pasmonext --cpu z80 --tapbas meteor-storm.asm -o meteor-storm.tap
  org 32768
 SHIP_Y equ 160
 SLOTS equ 20

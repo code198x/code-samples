@@ -86,9 +86,9 @@ def build(system: str, assembler: str, variant: str = "positive") -> tuple[dict,
         str(out / "kernel.inc"),
     )
     (out / "selected.asm").write_text(source)
-    dialect = {"6502": "acme", "z80": "pasmo", "6809": "lwasm"}[cfg["cpu"]]
+    dialect = {"6502": "acme", "z80": "pasmonext", "6809": "lwasm"}[cfg["cpu"]]
     subprocess.run(
-        [assembler, "--dialect", dialect, "build/selected.asm", "-o", "build/raw.bin"],
+        [assembler, "--dialect", dialect, *(["--cpu", "z80"] if dialect == "pasmonext" else []), "build/selected.asm", "-o", "build/raw.bin"],
         cwd=folder,
         check=True,
         timeout=45,

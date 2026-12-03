@@ -78,7 +78,7 @@ CONFIGS = {
         "flag": "--cart",
         "ram": 0x6000,
         "button": "fire",
-        "dialect": "pasmo",
+        "dialect": "pasmonext",
         "finalise": [],
         "model": "NTSC ColecoVision, pinned BIOS, title-skipping cartridge",
         "boot": 300,
@@ -91,7 +91,7 @@ CONFIGS = {
         "ram": 0x7000,
         "button": "space",
         "key": True,
-        "dialect": "pasmo",
+        "dialect": "pasmonext",
         "finalise": [],
         "model": "Sord M5 NTSC, monitor-started cartridge",
         "boot": 300,
@@ -105,7 +105,7 @@ CONFIGS = {
         "ram": 0xDF00,
         "button": "space",
         "key": True,
-        "dialect": "pasmo",
+        "dialect": "pasmonext",
         "finalise": [],
         "model": "MTX500 PAL, stock OS/BASIC, typed DATA/POKE loader and USR($E000)",
         "startup_kind": "stock-basic-poke-usr",
@@ -120,7 +120,7 @@ CONFIGS = {
         "ram": 0x8000,
         "button": "space",
         "key": True,
-        "dialect": "pasmo",
+        "dialect": "pasmonext",
         "finalise": [],
         "model": "Einstein TC-01 PAL, stock MOS 1.2, Ctrl-BREAK disk boot",
         "startup_kind": "stock-mos-disk-boot",
@@ -161,7 +161,7 @@ def build(system: str, assembler: str, output: Path) -> dict[str, Path]:
             ("no-wait", "    sta $02", "    nop"),
             ("no-edge", "    and $84", "    lda $84"),
         ]
-    elif cfg["dialect"] == "pasmo":
+    elif cfg["dialect"] == "pasmonext":
         mutations = [
             ("no-wait", "    call wait_frame", "    nop\n    nop\n    nop"),
             ("no-edge", "    cpl\n    and b", "    ld a,b\n    nop"),
@@ -190,6 +190,7 @@ def build(system: str, assembler: str, output: Path) -> dict[str, Path]:
                     assembler,
                     "--dialect",
                     cfg["dialect"],
+                    *(["--cpu", "z80"] if cfg["dialect"] == "pasmonext" else []),
                     *cfg["finalise"],
                     str(mutant),
                     "-o",

@@ -3,6 +3,6 @@ ASM198X ?= asm198x
 all: build/demo.rom
 build/demo.rom: demo.asm
 	mkdir -p build
-	$(ASM198X) --dialect pasmo --cpu z80 demo.asm --sym=build/demo.sym -o $@
+	$(ASM198X) --dialect pasmonext --cpu z80 demo.asm --sym=build/demo.sym -o $@
 clean:
 	rm -rf build

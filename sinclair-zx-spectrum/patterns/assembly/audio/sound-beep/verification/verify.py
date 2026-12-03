@@ -47,7 +47,7 @@ def assemble(source, output, pasmo=None):
     # Asm198x names a tape's CODE block after the output path it is given, so
     # each output is named relative to the output folder, the same anywhere.
     for flag, suffix in [('', 'bin'), ('--sna', 'sna'), ('--tapbas', 'tap')]:
-        subprocess.run([ASSEMBLER, '--dialect', 'pasmo', '--cpu', 'z80',
+        subprocess.run([ASSEMBLER, '--dialect', 'pasmonext', '--cpu', 'z80',
                         *([flag] if flag else []), '--sym=program.sym',
                         str(source.resolve()), '-o', 'program.' + suffix],
                        check=True, capture_output=True, cwd=output)

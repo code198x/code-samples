@@ -9,7 +9,7 @@ fill screen RAM with 0xAA/0x47 and write A5/5A at 0x7000 outside the loaded CODE
 Build with the family tools:
 
 ```sh
-asm198x --dialect pasmo --cpu z80 --message-format=json diagnostic.asm -o diagnostic.bin
+asm198x --dialect pasmonext --cpu z80 --message-format=json diagnostic.asm -o diagnostic.bin
 build198x plus3 --basic loader.bas --code diagnostic.bin --load-address 32768 -o diagnostic.dsk --format json
 ```
 

@@ -60,7 +60,7 @@ Each checkpoint directory contains `meteor-storm.asm` and, when required, its ow
 `assets.inc`. Build inside the chosen directory with [Asm198x](https://asm198x.github.io/):
 
 ```sh
-asm198x --dialect pasmo --cpu z80 --tapbas meteor-storm.asm -o meteor-storm.tap
+asm198x --dialect pasmonext --cpu z80 --tapbas meteor-storm.asm -o meteor-storm.tap
 emu198x-spectrum --machine spectrum_48k --tape meteor-storm.tap --autoload-tape --scale 3
 ```
 

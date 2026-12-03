@@ -85,7 +85,7 @@ def build(system: str, assembler: str, output: Path) -> dict[str, Path]:
                 [
                     assembler,
                     "--dialect",
-                    "pasmo",
+                    "pasmonext",
                     "--cpu",
                     "z80",
                     str(mutant),

@@ -61,7 +61,7 @@ def layout() -> list[list[int]]:
 
 
 def assemble(directory: Path, assembler: str, pasmo: str | None) -> dict[str, int]:
-    args = [assembler, "--dialect", "pasmo", "--cpu", "z80"]
+    args = [assembler, "--dialect", "pasmonext", "--cpu", "z80"]
     command([*args, "--sym=program.sym", "caller.asm", "-o", "program.bin"], directory)
     command([*args, "--sna", "caller.asm", "-o", "program.sna"], directory)
     if pasmo:

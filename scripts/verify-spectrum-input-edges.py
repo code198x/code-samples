@@ -112,7 +112,7 @@ def build(assembler: str, variant: str) -> tuple[Path, str]:
         [
             assembler,
             "--dialect",
-            "pasmo",
+            "pasmonext",
             "--cpu",
             "z80",
             "-I",

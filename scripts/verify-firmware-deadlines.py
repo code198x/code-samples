@@ -136,7 +136,8 @@ def arithmetic_build(system: str, assembler: str, variant: str) -> Path:
         [
             assembler,
             "--dialect",
-            "acme" if atom else "pasmo",
+            "acme" if atom else "pasmonext",
+            *([] if atom else ["--cpu", "z80"]),
             str(source),
             "-o",
             str(raw),
@@ -245,7 +246,8 @@ def public_build(system: str, assembler: str, variant: str) -> tuple[Path, int]:
         [
             assembler,
             "--dialect",
-            "acme" if atom else "pasmo",
+            "acme" if atom else "pasmonext",
+            *([] if atom else ["--cpu", "z80"]),
             str(build / "selected.asm"),
             "-o",
             str(binary),

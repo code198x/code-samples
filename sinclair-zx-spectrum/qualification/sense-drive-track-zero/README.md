@@ -21,7 +21,7 @@ Recalibrate/Seek beyond the position observations needed for this SDS case.
 Build with the existing native tools:
 
 ```sh
-asm198x --dialect pasmo --cpu z80 --message-format=json diagnostic.asm -o diagnostic.bin
+asm198x --dialect pasmonext --cpu z80 --message-format=json diagnostic.asm -o diagnostic.bin
 build198x plus3 --basic loader.bas --code diagnostic.bin --load-address 32768 -o diagnostic.dsk --format json
 ```
 

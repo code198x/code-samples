@@ -88,7 +88,8 @@ def build(c: dict, assembler: str, variant: str = "positive") -> Path:
         [
             assembler,
             "--dialect",
-            {"6502": "acme", "z80": "pasmo", "m6809": "lwasm"}[c["cpu"]],
+            {"6502": "acme", "z80": "pasmonext", "m6809": "lwasm"}[c["cpu"]],
+            *(["--cpu", "z80"] if c["cpu"] == "z80" else []),
             str(out / "selected.asm"),
             "-o",
             str(out / "raw.bin"),

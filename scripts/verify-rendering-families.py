@@ -110,7 +110,7 @@ def assemble_caller(folder: Path, source: str, assembler: str) -> None:
         [
             assembler,
             "--dialect",
-            "pasmo",
+            "pasmonext",
             "--cpu",
             "z80",
             "--sym=caller.sym",

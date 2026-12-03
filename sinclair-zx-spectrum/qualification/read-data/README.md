@@ -16,7 +16,7 @@ From this repository, with Asm198x 0.0.71 and Build198x 0.2.12 on PATH:
 
 ```sh
 mkdir -p build/read-data
-asm198x --dialect pasmo --cpu z80 --message-format=json \
+asm198x --dialect pasmonext --cpu z80 --message-format=json \
   sinclair-zx-spectrum/qualification/read-data/diagnostic.asm \
   -o build/read-data/diagnostic.bin > build/read-data/assembly.json
 build198x plus3 \

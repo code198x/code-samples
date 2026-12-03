@@ -20,7 +20,7 @@ observations. Interrupts stay disabled; reset to exit. The raw program is
 From the family workspace root, with Asm198x on PATH:
 
 ```sh
-asm198x --dialect pasmo --cpu z80 --tapbas \
+asm198x --dialect pasmonext --cpu z80 --tapbas \
   Code198x/code-samples/sinclair-zx-spectrum/qualification/paging-lock-128k/diagnostic.asm \
   -o diagnostic.tap
 python3.13 ops/qualification/run.py --recipe 128k-paging-lock \

@@ -5,7 +5,7 @@ columns and computes `$5A,$5B` at `$7000`. Those completion bytes start at zero;
 loading a file successfully is not completion. The source is MIT-licensed.
 
 ```sh
-asm198x --dialect pasmo --sna diagnostic.asm -o diagnostic.sna
+asm198x --dialect pasmonext --cpu z80 --sna diagnostic.asm -o diagnostic.sna
 ```
 
 Asm198x 0.0.63 emits a 49,179-byte 48K SNA. PasmoNext 0.1.3 independently emits

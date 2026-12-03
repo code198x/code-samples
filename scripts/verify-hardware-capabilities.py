@@ -49,7 +49,7 @@ for system, ext in [
         "flag": "--cart",
         "ram": 0xC000,
         "button": "button1",
-        "dialect": "pasmo",
+        "dialect": "pasmonext",
         "finalise": [],
         "model": "NTSC stock cartridge configuration",
     }
@@ -107,6 +107,7 @@ def build(system: str, assembler: str, out: Path) -> tuple[dict[str, Path], dict
                     assembler,
                     "--dialect",
                     cfg["dialect"],
+                    *(["--cpu", "z80"] if cfg["dialect"] == "pasmonext" else []),
                     *cfg["finalise"],
                     str(mutated),
                     "-o",

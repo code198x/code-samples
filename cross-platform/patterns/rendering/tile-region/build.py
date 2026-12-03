@@ -42,7 +42,7 @@ def build(system: str, assembler: str, variant: str = "positive") -> tuple[dict,
     )
     (out / "selected.asm").write_text(source)
     result = subprocess.run(
-        [assembler, "--dialect", "pasmo", "build/selected.asm", "-o", "build/raw.bin"],
+        [assembler, "--dialect", "pasmonext", "--cpu", "z80", "build/selected.asm", "-o", "build/raw.bin"],
         cwd=folder,
         check=False,
         capture_output=True,

@@ -11,7 +11,7 @@ def build_programs(assembler:str,output:str|Path,*sources:str)->None:
  """Assemble each source (all opening samples when none is named) to asm198x/<name>.{bin,tap} under output, without the emulator. Names are relative, so a tape's CODE block is the same in any checkout."""
  native=Path(output).resolve()/'asm198x';native.mkdir(parents=True,exist_ok=True)
  for source in [ROOT/s for s in sources] or sorted(ROOT.glob('*.asm')):
-  for flag,ext in [('--bin','bin'),('--tapbas','tap')]:subprocess.run([assembler,'--dialect','pasmo','--cpu','z80',*([flag] if ext=='tap' else []),str(source),'-o',f'{source.stem}.{ext}'],check=True,cwd=native,capture_output=True)
+  for flag,ext in [('--bin','bin'),('--tapbas','tap')]:subprocess.run([assembler,'--dialect','pasmonext','--cpu','z80',*([flag] if ext=='tap' else []),str(source),'-o',f'{source.stem}.{ext}'],check=True,cwd=native,capture_output=True)
 
 def evidence_bytes()->ModuleType:
  spec=importlib.util.spec_from_file_location('evidence_bytes',ROOT.parents[3]/'scripts/evidence_bytes.py');e=importlib.util.module_from_spec(spec);spec.loader.exec_module(e);return e

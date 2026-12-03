@@ -1,7 +1,7 @@
 # Build the checkpoint this unit's lesson runs (clocked-steering). Its source lives in
 # checkpoints/clocked-steering/; this folder exists so the site can stage the tape where the lesson looks for it.
 ASM ?= asm198x
-ASMFLAGS = --dialect pasmo --cpu z80 --tapbas
+ASMFLAGS = --dialect pasmonext --cpu z80 --tapbas
 
 all: meteor-storm.tap
 

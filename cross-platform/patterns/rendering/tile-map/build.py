@@ -23,11 +23,12 @@ def build(system: str, assembler: str) -> tuple[dict, Path]:
     out = folder / "build"
     out.mkdir(exist_ok=True)
     cpu = cfg["cpu"]
-    dialect = {"6502": "acme", "z80": "pasmo", "sm83": "rgbasm", "m68000": "vasm"}[cpu]
+    dialect = {"6502": "acme", "z80": "pasmonext", "sm83": "rgbasm", "m68000": "vasm"}[cpu]
     command = [
         assembler,
         "--dialect",
         dialect,
+        *(["--cpu", "z80"] if dialect == "pasmonext" else []),
         "--sym=build/demo.sym",
         "demo.asm",
         "-o",

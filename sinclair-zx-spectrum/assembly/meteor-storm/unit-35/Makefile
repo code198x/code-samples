@@ -5,7 +5,7 @@
 ASM ?= asm198x
 BUILD198X ?= build198x
 SRC = ../checkpoints/loading-screen
-ASMFLAGS = --dialect pasmo --cpu z80 --tap
+ASMFLAGS = --dialect pasmonext --cpu z80 --tap
 
 all: meteor-storm.tap
 

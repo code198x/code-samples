@@ -11,7 +11,7 @@ bytes or third-party assets. It requires at least 48 KiB RAM; it is **not** a
 Build with Asm198x (the filename is part of the tape header):
 
 ```sh
-asm198x --dialect pasmo --cpu z80 --tapbas diagnostic.asm -o diagnostic.tap
+asm198x --dialect pasmonext --cpu z80 --tapbas diagnostic.asm -o diagnostic.tap
 ```
 
 Boot a Spectrum 48K with its normal ROM and type `LOAD ""`, then play the tape.
