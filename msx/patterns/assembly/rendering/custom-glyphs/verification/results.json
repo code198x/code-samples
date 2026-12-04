@@ -175,7 +175,7 @@
     "fault_mismatches": 0,
     "pixel_faults": 0,
     "fixture_sha256": "93b943e909704ebe7081d06378017dbf3c6251c334c75807446059765bbbb197",
-    "emulator_sha256": "a6bc980cbfda17db144c8bc129c2a785c3ace7644f7ad30a96a05dd3088dc500",
+    "emulator_sha256": "16303f5835d3ee72f443f8308f186bd3c4ffd8f08bd3cc8e0c8f8addd7560ce2",
     "assembler_sha256": "2cf4e23aaebc4f3fb5a91c6994506cfbc03820fc51fd48cdf2eaa241d56b8ea4"
   },
   "fault": {
@@ -354,18 +354,18 @@
     "fault_mismatches": 15,
     "pixel_faults": 5,
     "fixture_sha256": "393b4b22ec09af1532f66925d43d800ed5dc5bcab3b5de8189d8209f7b0bed19",
-    "emulator_sha256": "a6bc980cbfda17db144c8bc129c2a785c3ace7644f7ad30a96a05dd3088dc500",
+    "emulator_sha256": "16303f5835d3ee72f443f8308f186bd3c4ffd8f08bd3cc8e0c8f8addd7560ce2",
     "assembler_sha256": "2cf4e23aaebc4f3fb5a91c6994506cfbc03820fc51fd48cdf2eaa241d56b8ea4"
   },
   "sources": {
     "msx/patterns/assembly/rendering/custom-glyphs/demo.asm": "f858997be1a907ec391c231a53bb36775d3338ea90df729fa70e751c62b60cd6",
-    "cross-platform/patterns/rendering/drawing-foundations/build.py": "cfbf989199992722de2966491e0d97e7b962e5b7dfbc28d336f822f6f0ad93f2",
+    "cross-platform/patterns/rendering/drawing-foundations/build.py": "ceda2c60cbf5eceb31934f916eb8b1dd33f611a339509e94b2c8e3c40618a473",
     "cross-platform/patterns/rendering/drawing-foundations/systems.json": "f4b2925432b450701ac0f1ac484c8c3bed46ad1d111e8b2abfa055030c53ec7e",
-    "scripts/verify-drawing-foundations.py": "514e90fd52c12db2de0250b793122e2933fc78b3d78d37280929ce44578f61f2",
-    "scripts/verify-game-loops.py": "d0a779f5e3722d2c66af9372dee556bb9900bbed9d81298b16aa75b20056ec3b",
+    "scripts/verify-drawing-foundations.py": "e3cca98c414dfb8a4b2af09733fa2a0f35b25dbdf8335e30252fa3602b68fa21",
+    "scripts/verify-game-loops.py": "02d3658b6fce60f0437e8231ff59f1acefea1b756c31a7936b513d9c887e474d",
     "scripts/verify-tilemaps.py": "3c75a51614dea1b93d7612e2c510d59f6c20aa5ff2422469bcc777f310b00361",
-    "scripts/check-drawing-foundations.py": "28232108802302350e0a0eca9a1f0d2303c19ffecfcb6468ceeb097485a734b7",
-    "cross-platform/patterns/rendering/drawing-foundations/toolchain.json": "a93022104e97dff80ef02e6db062140acd1e05711414efb4254a040403826ff3",
+    "scripts/check-drawing-foundations.py": "689eedae7c40c6111730a89f148964da81f39f639f38ea4df328eacbddc66e0d",
+    "cross-platform/patterns/rendering/drawing-foundations/toolchain.json": "a31ac2400280bdcee546a99bf7727b36ef88cb51f5d22f77d2b59953ad80b6ed",
     "msx/patterns/assembly/rendering/custom-glyphs/glyphs.inc": "bb7eea6ec18c814694a8380d81c99f93bfc7bd0986aba8a9639bb883235ab816"
   },
   "artifacts": {

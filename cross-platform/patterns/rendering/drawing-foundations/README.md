@@ -192,6 +192,8 @@ copy a new run only after reviewing it. Every selected mode is executed separate
 The Game Boy observer uses an empty firmware directory for repeatable skipped
 boot. After a native `NoFrame` stop, it makes bounded additional frame requests
 until the caller's mailbox reports ready.
+The MSX observer selects the NTSC Sony HB-10 and keeps the bulk upload
+source in its 16 KB RAM above the VRAM readback area.
 Memory is checked after each request, including isolated rejected requests; later
 accepted draws cannot conceal damage. Bitmap checks cover all eight bit phases,
 set/clear/XOR/read, spans, outlined/filled and one-pixel boxes, full extents,
