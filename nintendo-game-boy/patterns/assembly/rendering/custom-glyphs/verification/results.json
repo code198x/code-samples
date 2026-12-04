@@ -180,7 +180,7 @@
     "fault_mismatches": 0,
     "pixel_faults": 0,
     "fixture_sha256": "a73dc1a07e208336b66651445f22fcb29f3f7c2fabb79bee43600eebd2ef5c6f",
-    "emulator_sha256": "92ea4a574ce3bcec9b2902c7822366e4eabded89443caccae95e69fa90395a5e",
+    "emulator_sha256": "4e78afe449b71f0f54f00da105434583a13d153c5b71a824eca99beb32b51c4b",
     "assembler_sha256": "2cf4e23aaebc4f3fb5a91c6994506cfbc03820fc51fd48cdf2eaa241d56b8ea4"
   },
   "fault": {
@@ -364,18 +364,18 @@
     "fault_mismatches": 15,
     "pixel_faults": 5,
     "fixture_sha256": "7642eae50baad1a2ebb587f6a8bf27d2049c93d1a458d861e14d8c73ae1131d1",
-    "emulator_sha256": "92ea4a574ce3bcec9b2902c7822366e4eabded89443caccae95e69fa90395a5e",
+    "emulator_sha256": "4e78afe449b71f0f54f00da105434583a13d153c5b71a824eca99beb32b51c4b",
     "assembler_sha256": "2cf4e23aaebc4f3fb5a91c6994506cfbc03820fc51fd48cdf2eaa241d56b8ea4"
   },
   "sources": {
     "nintendo-game-boy/patterns/assembly/rendering/custom-glyphs/demo.asm": "c6822d459b33668ea333a7531de48eb032e65d3fbda5219f0208b38591b6c823",
-    "cross-platform/patterns/rendering/drawing-foundations/build.py": "cfbf989199992722de2966491e0d97e7b962e5b7dfbc28d336f822f6f0ad93f2",
+    "cross-platform/patterns/rendering/drawing-foundations/build.py": "ceda2c60cbf5eceb31934f916eb8b1dd33f611a339509e94b2c8e3c40618a473",
     "cross-platform/patterns/rendering/drawing-foundations/systems.json": "f4b2925432b450701ac0f1ac484c8c3bed46ad1d111e8b2abfa055030c53ec7e",
-    "scripts/verify-drawing-foundations.py": "514e90fd52c12db2de0250b793122e2933fc78b3d78d37280929ce44578f61f2",
-    "scripts/verify-game-loops.py": "d0a779f5e3722d2c66af9372dee556bb9900bbed9d81298b16aa75b20056ec3b",
+    "scripts/verify-drawing-foundations.py": "1e6118765ef46f8d9250d5d16a779bf32ceb3e15d34c51073edb3d9307173ba6",
+    "scripts/verify-game-loops.py": "02d3658b6fce60f0437e8231ff59f1acefea1b756c31a7936b513d9c887e474d",
     "scripts/verify-tilemaps.py": "3c75a51614dea1b93d7612e2c510d59f6c20aa5ff2422469bcc777f310b00361",
-    "scripts/check-drawing-foundations.py": "28232108802302350e0a0eca9a1f0d2303c19ffecfcb6468ceeb097485a734b7",
-    "cross-platform/patterns/rendering/drawing-foundations/toolchain.json": "a93022104e97dff80ef02e6db062140acd1e05711414efb4254a040403826ff3",
+    "scripts/check-drawing-foundations.py": "689eedae7c40c6111730a89f148964da81f39f639f38ea4df328eacbddc66e0d",
+    "cross-platform/patterns/rendering/drawing-foundations/toolchain.json": "d0768bfbfdf8d81a5b6cbfb419a98f7fd08dfdebff0c8d0d439eae65846d939d",
     "nintendo-game-boy/patterns/assembly/rendering/custom-glyphs/glyphs.inc": "5bb1c2e2be2fcc9c060f55a88e25e88582c81c06fe90a039954e66f2e0638b03"
   },
   "artifacts": {
