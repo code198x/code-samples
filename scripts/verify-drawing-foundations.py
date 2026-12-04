@@ -386,7 +386,8 @@ def glyph_run(m, c: dict, out: Path, variant: str) -> dict:
         cases += [("install", 128, 1, 0, 0), ("select", 0, 0, 128, 0)]
     # Long transfers exercise byte counter rollover and the last legal slot.
     bulk_count = 128 if slots == 128 else 255
-    bulk_src = 0x1700 if slots == 128 else 0x8000 if ident == "msx" else 0xD000
+    # The 16 KB MSX keeps the bulk source above the VRAM readback and small source.
+    bulk_src = 0x1700 if slots == 128 else 0xF400 if ident == "msx" else 0xD000
     bulk = bytes((i * 17 + 3) & 255 for i in range(bulk_count * bpg))
     write(m, bulk_src, bulk)
     cases += [("bulk", 0, bulk_count, 0, 0)]
@@ -521,7 +522,9 @@ def verify(c: dict, args) -> None:
     for variant in ["positive", "fault"]:
         _, image = B.build(c["machine_id"], args.assembler, variant)
         cmd = [str(args.native / c["binary"]), "--mcp", "--" + c["kind"], str(image)]
-        if c["machine_id"] == "commodore-vic-20":
+        if c["machine_id"] == "msx":
+            cmd += ["--model", "sony-hb-10"]
+        elif c["machine_id"] == "commodore-vic-20":
             cmd += [
                 "--basic",
                 str(image.parent / "basic.rom"),
