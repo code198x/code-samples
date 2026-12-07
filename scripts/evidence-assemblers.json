@@ -194,6 +194,31 @@
       }
     }
   },
+  "asm198x-v0.0.92": {
+    "source_commit": "901007b32cc8620bb233dbb5bc8a2f48824e7cab",
+    "targets": {
+      "aarch64-apple-darwin": {
+        "archive": "asm198x-aarch64-apple-darwin.tar.xz",
+        "archive_sha256": "58389a7e479d128686dafcc17e6b1079bd659f4a62dc15e35d78e44271931a54",
+        "executable_sha256": "bbc62078d771b7ce05feee4c60a434ee29c5c137d4eb061f6175cf346883e15e"
+      },
+      "x86_64-apple-darwin": {
+        "archive": "asm198x-x86_64-apple-darwin.tar.xz",
+        "archive_sha256": "51fadc11c581da0fa7236304ae8454440b594ea6dbfcd3e619985f06739316b3",
+        "executable_sha256": "b645a3241173f7948a8964bcf4bb8872c75a2110ead3f67a5cf7ea3d04056a3a"
+      },
+      "x86_64-unknown-linux-gnu": {
+        "archive": "asm198x-x86_64-unknown-linux-gnu.tar.xz",
+        "archive_sha256": "658b37b1dd1a5dde460b5f16642155ece59b9187a9fab130e07300e9ea002296",
+        "executable_sha256": "311588c4d7732f71f8b35bed70e8d13ea15d15d50ea82d5b8da1127dba6d6364"
+      },
+      "aarch64-unknown-linux-gnu": {
+        "archive": "asm198x-aarch64-unknown-linux-gnu.tar.xz",
+        "archive_sha256": "c9f8c17beb192302896d83a303396c7395703d2d6505ef78b9007d1cc8008f40",
+        "executable_sha256": "e4077b843527ef5fa33d38ea3c5cadf8eb720a24f8cfaa624bd562897095b0d4"
+      }
+    }
+  },
   "asm198x-v0.0.94": {
     "source_commit": "454d089bd2c2c61aac5cf0c63e58e813e3c7b9a8",
     "targets": {

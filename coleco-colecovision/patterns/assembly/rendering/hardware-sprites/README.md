@@ -55,9 +55,11 @@ lists. The deliberately wrong-colour and wrong-quadrant diagnostics also
 complete, and the independent observer rejects their VRAM and frames
 (21 and 22 memory faults, 5 pixel faults each).
 
-The retained run used the local Emu198x 0.48.8 ColecoVision build (source
-ab0d94edd) and Asm198x 0.0.90 (source eb4192ef). See the shared contract for
-source manuals, tool identities, timing limits, alternative implementations
-and repeat commands. Evidence applies to this selected emulator/mode; no
-original-hardware, stock-OS-loader, concurrent-interrupt or frame-budget
-claim is made.
+The retained run used the released Emu198x 0.51.1 ColecoVision build and
+Asm198x 0.0.92. `scripts/check-tms-sprites.py` rechecks the retained record
+without an emulator: it rebuilds each variant from the pinned assembler
+release and re-judges every retained frame against the model replay. See the
+shared contract for source manuals, tool identities, timing limits,
+alternative implementations and repeat commands. Evidence applies to this
+selected emulator/mode; no original-hardware, stock-OS-loader,
+concurrent-interrupt or frame-budget claim is made.
