@@ -1,0 +1,42 @@
+[
+  {
+    "tool": "emu198x-colecovision",
+    "tag": "local build, source ab0d94edd (v0.48.8-4)",
+    "url": "https://github.com/emu198x/emu198x",
+    "binary_sha256": "ccc58ebb9fb9ae9d886fa19f7490a8ec600d2587b928cd0ce613bfb36a558420",
+    "source_lock": {
+      "schema_version": 1,
+      "kind": "producer-source-lock",
+      "signed": false,
+      "source_commit": "ab0d94edd",
+      "package": "emu198x-colecovision",
+      "version": "0.48.8",
+      "build": {
+        "job": "local",
+        "command": ["cargo", "build", "--release", "-p", "emu198x-colecovision"]
+      },
+      "executable_sha256": "ccc58ebb9fb9ae9d886fa19f7490a8ec600d2587b928cd0ce613bfb36a558420",
+      "compiled_dependency_graph": "local cargo registry state; not reproduced bit-for-bit by this lock"
+    }
+  },
+  {
+    "tool": "asm198x",
+    "tag": "local build, source eb4192ef (asm198x-v0.0.90-3)",
+    "url": "https://github.com/asm198x/asm198x",
+    "binary_sha256": "bb61f30fc502c8dc5706e3c11e99462b3bd4cdca2f8ceb849f43b3839dfa69ae",
+    "source_lock": {
+      "schema_version": 1,
+      "kind": "producer-source-lock",
+      "signed": false,
+      "source_commit": "eb4192ef",
+      "package": "asm198x",
+      "version": "0.0.90",
+      "build": {
+        "job": "local",
+        "command": ["cargo", "build", "--release"]
+      },
+      "executable_sha256": "bb61f30fc502c8dc5706e3c11e99462b3bd4cdca2f8ceb849f43b3839dfa69ae",
+      "compiled_dependency_graph": "local cargo registry state; not reproduced bit-for-bit by this lock"
+    }
+  }
+]

@@ -1,0 +1,125 @@
+{
+  "machine_id": "coleco-colecovision",
+  "variants": {
+    "positive": {
+      "fixture_sha256": "994aad1a96ad644c3ff873a950d93bcf5caa0ec49daa64c73d634122ece08b90",
+      "emulator_sha256": "ccc58ebb9fb9ae9d886fa19f7490a8ec600d2587b928cd0ce613bfb36a558420",
+      "assembler_sha256": "bb61f30fc502c8dc5706e3c11e99462b3bd4cdca2f8ceb849f43b3839dfa69ae",
+      "source_address": 25216,
+      "kernel_bytes": 365,
+      "captures": [
+        {
+          "index": 3,
+          "capture": "positive-3.png"
+        },
+        {
+          "index": 7,
+          "capture": "positive-7.png"
+        },
+        {
+          "index": 15,
+          "capture": "positive-15.png"
+        },
+        {
+          "index": 19,
+          "capture": "positive-19.png"
+        },
+        {
+          "index": 21,
+          "capture": "positive-21.png"
+        }
+      ],
+      "memory_faults": 0,
+      "pixel_faults": 0
+    },
+    "wrong-colour": {
+      "fixture_sha256": "1917ba76d65d4e6ac18f58a96fcd7dee1c770025e04b44be79fd1ff4b56589c4",
+      "emulator_sha256": "ccc58ebb9fb9ae9d886fa19f7490a8ec600d2587b928cd0ce613bfb36a558420",
+      "assembler_sha256": "bb61f30fc502c8dc5706e3c11e99462b3bd4cdca2f8ceb849f43b3839dfa69ae",
+      "source_address": 25216,
+      "kernel_bytes": 365,
+      "captures": [
+        {
+          "index": 3,
+          "capture": "wrong-colour-3.png"
+        },
+        {
+          "index": 7,
+          "capture": "wrong-colour-7.png"
+        },
+        {
+          "index": 15,
+          "capture": "wrong-colour-15.png"
+        },
+        {
+          "index": 19,
+          "capture": "wrong-colour-19.png"
+        },
+        {
+          "index": 21,
+          "capture": "wrong-colour-21.png"
+        }
+      ],
+      "memory_faults": 21,
+      "pixel_faults": 5
+    },
+    "wrong-quadrant": {
+      "fixture_sha256": "79f7b54c1ac9085dc2ec82065c21b34c8eb94413664fb5862b8b9bc39145501a",
+      "emulator_sha256": "ccc58ebb9fb9ae9d886fa19f7490a8ec600d2587b928cd0ce613bfb36a558420",
+      "assembler_sha256": "bb61f30fc502c8dc5706e3c11e99462b3bd4cdca2f8ceb849f43b3839dfa69ae",
+      "source_address": 25216,
+      "kernel_bytes": 365,
+      "captures": [
+        {
+          "index": 3,
+          "capture": "wrong-quadrant-3.png"
+        },
+        {
+          "index": 7,
+          "capture": "wrong-quadrant-7.png"
+        },
+        {
+          "index": 15,
+          "capture": "wrong-quadrant-15.png"
+        },
+        {
+          "index": 19,
+          "capture": "wrong-quadrant-19.png"
+        },
+        {
+          "index": 21,
+          "capture": "wrong-quadrant-21.png"
+        }
+      ],
+      "memory_faults": 22,
+      "pixel_faults": 5
+    }
+  },
+  "sources": {
+    "cross-platform/patterns/rendering/tms-sprites/systems.json": "4c30e544d7eea5c6eda339cc68d1e9021911b128411a209089884472b3a9361f",
+    "cross-platform/patterns/rendering/tms-sprites/build.py": "2f3c38f5ef5e005c637e3e819618165166716350d17c474a496b29c7f0e8afed",
+    "cross-platform/patterns/rendering/tms-sprites/model.py": "8f98da08665661aef137f7d9d09f176c2b58fcb53d168691ede0f31f3c8c80d2",
+    "cross-platform/patterns/rendering/tms-sprites/sprites.inc": "249923752a8146bfcfa7928880e3b67a7d67f2194ec62aa9dc146ad001e14f34",
+    "coleco-colecovision/patterns/assembly/rendering/hardware-sprites/demo.asm": "a651a9e1d53b688d766810ef8ff7b1fb3af9015179bdc05f17a23667e64c6783",
+    "scripts/verify-tms-sprites.py": "8ff331e4b9fb703b8bc2fe26cceb805f4741f2485c0808f10642b353037540bd",
+    "scripts/verify-game-loops.py": "02d3658b6fce60f0437e8231ff59f1acefea1b756c31a7936b513d9c887e474d",
+    "scripts/verify-tilemaps.py": "3c75a51614dea1b93d7612e2c510d59f6c20aa5ff2422469bcc777f310b00361"
+  },
+  "artifacts": {
+    "wrong-colour-21.png": "20d4b18d8d0bdacc49d5301875319b3456fd78def91bc2dea9a4cc339759c031",
+    "wrong-quadrant-19.png": "d45ab77ea3e6bba5c52b15170b682c96f84265e60e93f7d78a05dc4033e0a908",
+    "wrong-quadrant-21.png": "b51975e56fd873c32400f2dd8625ec1b5c7875d81028995b792232e051a93f42",
+    "wrong-colour-19.png": "67aabe6ad3a58480ae463aa3d68f32e20db247e9d264a1d9c9bc6092bfdbcac6",
+    "positive-7.png": "10b57ce6f2ae89392e3079d870e51073eace33295b237295b92c937ae9ff0e85",
+    "wrong-colour-7.png": "b9de26882aedc3eae95608dffe382a934583bcee8a938ecc2d0243f8a4427870",
+    "wrong-colour-3.png": "b9381a5a6e2ea43863fcea71512fc98dd7c42caf52f6d9e65d682397bacdcf8b",
+    "positive-15.png": "f5c84cebfc1499247e479a1e263282a0fbccab11798724970f929066313a5694",
+    "positive-3.png": "e100e90dc5e67267093202e2e2d58476c7f73249f4c7e7cafd729deb6673002c",
+    "positive-19.png": "36272f524bb4f7d151d184a6ed7dc6704c3b20228a14f63c053bd993f01cd1fd",
+    "positive-21.png": "a35312c437143a96b0ee26969248e3f509b05118b4d27f5d69cf7b291be1962e",
+    "wrong-colour-15.png": "b9de26882aedc3eae95608dffe382a934583bcee8a938ecc2d0243f8a4427870",
+    "wrong-quadrant-7.png": "f8cb1079a023ea06d2914c412d7a93f688e0cc6b6d2ab9da35bab9a3ec8d678e",
+    "wrong-quadrant-3.png": "cd703589e6ce654610f3569bfc4f1b6944e77e7373c0aa8bceacb4ce8165ada0",
+    "wrong-quadrant-15.png": "eef0e07a4df4b018d4aca15107cb0562b5a83c0a34beea8b1d1d177de0154efd"
+  }
+}
