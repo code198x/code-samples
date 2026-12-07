@@ -1,0 +1,22 @@
+[
+  {
+    "machine_id": "coleco-colecovision",
+    "folder": "coleco-colecovision",
+    "binary": "emu198x-colecovision",
+    "data_port": 190,
+    "control_port": 191,
+    "read_port": 190,
+    "ram": 24576,
+    "stack": 25584,
+    "kind": "bios",
+    "size": 8192,
+    "mode": "tms",
+    "command": 25128,
+    "dump_address": 25132,
+    "buffer": 24576,
+    "context": 25088,
+    "sat_base": 6912,
+    "spg_base": 14336,
+    "cpu": "z80"
+  }
+]
