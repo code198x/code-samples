@@ -1,42 +1,76 @@
 [
   {
     "tool": "emu198x-colecovision",
-    "tag": "local build, source ab0d94edd (v0.48.8-4)",
-    "url": "https://github.com/emu198x/emu198x",
-    "binary_sha256": "ccc58ebb9fb9ae9d886fa19f7490a8ec600d2587b928cd0ce613bfb36a558420",
+    "tag": "v0.51.1",
+    "archive": "emu198x-colecovision-aarch64-apple-darwin.tar.gz",
+    "url": "https://github.com/emu198x/emu198x/releases/download/v0.51.1/emu198x-colecovision-aarch64-apple-darwin.tar.gz",
+    "archive_sha256": "f7b9587f37940bdf9437a64c5a3ec15f80fc3bd343eab6e245885232910786fa",
+    "binary_sha256": "ec842ff9e41efc0483247d580c7125b45f25cad74286e63b7502a7f92d3f1741",
     "source_lock": {
       "schema_version": 1,
       "kind": "producer-source-lock",
       "signed": false,
-      "source_commit": "ab0d94edd",
+      "source_commit": "5d66a6a6cf9f49d5cf4ecca8c49eb0017cb37604",
+      "committed_lock_sha256": "d4894abd244d52a129e35197d7dddd589b5ff667e60dbc4528772d887ec09d7d",
+      "before_lock_sha256": "d4894abd244d52a129e35197d7dddd589b5ff667e60dbc4528772d887ec09d7d",
+      "after_lock_sha256": "d4894abd244d52a129e35197d7dddd589b5ff667e60dbc4528772d887ec09d7d",
       "package": "emu198x-colecovision",
-      "version": "0.48.8",
+      "version": "0.51.1",
+      "archive": "emu198x-colecovision-aarch64-apple-darwin.tar.gz",
+      "target": "aarch64-apple-darwin",
+      "archive_sha256": "f7b9587f37940bdf9437a64c5a3ec15f80fc3bd343eab6e245885232910786fa",
+      "executable_sha256": "ec842ff9e41efc0483247d580c7125b45f25cad74286e63b7502a7f92d3f1741",
       "build": {
-        "job": "local",
-        "command": ["cargo", "build", "--release", "-p", "emu198x-colecovision"]
+        "job": "build-local-artifacts",
+        "run_id": "47390951194",
+        "run_attempt": "1"
       },
-      "executable_sha256": "ccc58ebb9fb9ae9d886fa19f7490a8ec600d2587b928cd0ce613bfb36a558420",
-      "compiled_dependency_graph": "local cargo registry state; not reproduced bit-for-bit by this lock"
+      "command": [
+        "dist",
+        "build",
+        "--tag=v0.51.1",
+        "--print=linkage",
+        "--output-format=json",
+        "--artifacts=local",
+        "--target=aarch64-apple-darwin"
+      ],
+      "compiled_dependency_graph": "unknown"
     }
   },
   {
     "tool": "asm198x",
-    "tag": "local build, source eb4192ef (asm198x-v0.0.90-3)",
-    "url": "https://github.com/asm198x/asm198x",
-    "binary_sha256": "bb61f30fc502c8dc5706e3c11e99462b3bd4cdca2f8ceb849f43b3839dfa69ae",
+    "tag": "asm198x-v0.0.92",
+    "url": "https://github.com/asm198x/asm198x/releases/download/asm198x-v0.0.92/asm198x-aarch64-apple-darwin.tar.xz",
+    "archive_sha256": "58389a7e479d128686dafcc17e6b1079bd659f4a62dc15e35d78e44271931a54",
+    "binary_sha256": "bbc62078d771b7ce05feee4c60a434ee29c5c137d4eb061f6175cf346883e15e",
     "source_lock": {
       "schema_version": 1,
       "kind": "producer-source-lock",
       "signed": false,
-      "source_commit": "eb4192ef",
-      "package": "asm198x",
-      "version": "0.0.90",
+      "source_commit": "901007b32cc8620bb233dbb5bc8a2f48824e7cab",
+      "committed_lock_sha256": "7f096a516b2bde01a9885d8437c63cba3485fdc21e9c9d3feae4ea8c15edddf3",
+      "before_lock_sha256": "7f096a516b2bde01a9885d8437c63cba3485fdc21e9c9d3feae4ea8c15edddf3",
+      "after_lock_sha256": "7f096a516b2bde01a9885d8437c63cba3485fdc21e9c9d3feae4ea8c15edddf3",
+      "target": "aarch64-apple-darwin",
+      "archive": "asm198x-aarch64-apple-darwin.tar.xz",
+      "archive_sha256": "58389a7e479d128686dafcc17e6b1079bd659f4a62dc15e35d78e44271931a54",
+      "executable_sha256": "bbc62078d771b7ce05feee4c60a434ee29c5c137d4eb061f6175cf346883e15e",
+      "version": "0.0.92",
       "build": {
-        "job": "local",
-        "command": ["cargo", "build", "--release"]
+        "job": "build-local-artifacts",
+        "run_id": "47635695162",
+        "run_attempt": "1"
       },
-      "executable_sha256": "bb61f30fc502c8dc5706e3c11e99462b3bd4cdca2f8ceb849f43b3839dfa69ae",
-      "compiled_dependency_graph": "local cargo registry state; not reproduced bit-for-bit by this lock"
+      "command": [
+        "dist",
+        "build",
+        "--tag=asm198x-v0.0.92",
+        "--print=linkage",
+        "--output-format=json",
+        "--artifacts=local",
+        "--target=aarch64-apple-darwin"
+      ],
+      "compiled_dependency_graph": "unknown"
     }
   }
 ]

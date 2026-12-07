@@ -3,8 +3,8 @@
   "variants": {
     "positive": {
       "fixture_sha256": "994aad1a96ad644c3ff873a950d93bcf5caa0ec49daa64c73d634122ece08b90",
-      "emulator_sha256": "ccc58ebb9fb9ae9d886fa19f7490a8ec600d2587b928cd0ce613bfb36a558420",
-      "assembler_sha256": "bb61f30fc502c8dc5706e3c11e99462b3bd4cdca2f8ceb849f43b3839dfa69ae",
+      "emulator_sha256": "ec842ff9e41efc0483247d580c7125b45f25cad74286e63b7502a7f92d3f1741",
+      "assembler_sha256": "bbc62078d771b7ce05feee4c60a434ee29c5c137d4eb061f6175cf346883e15e",
       "source_address": 25216,
       "kernel_bytes": 365,
       "captures": [
@@ -34,8 +34,8 @@
     },
     "wrong-colour": {
       "fixture_sha256": "1917ba76d65d4e6ac18f58a96fcd7dee1c770025e04b44be79fd1ff4b56589c4",
-      "emulator_sha256": "ccc58ebb9fb9ae9d886fa19f7490a8ec600d2587b928cd0ce613bfb36a558420",
-      "assembler_sha256": "bb61f30fc502c8dc5706e3c11e99462b3bd4cdca2f8ceb849f43b3839dfa69ae",
+      "emulator_sha256": "ec842ff9e41efc0483247d580c7125b45f25cad74286e63b7502a7f92d3f1741",
+      "assembler_sha256": "bbc62078d771b7ce05feee4c60a434ee29c5c137d4eb061f6175cf346883e15e",
       "source_address": 25216,
       "kernel_bytes": 365,
       "captures": [
@@ -65,8 +65,8 @@
     },
     "wrong-quadrant": {
       "fixture_sha256": "79f7b54c1ac9085dc2ec82065c21b34c8eb94413664fb5862b8b9bc39145501a",
-      "emulator_sha256": "ccc58ebb9fb9ae9d886fa19f7490a8ec600d2587b928cd0ce613bfb36a558420",
-      "assembler_sha256": "bb61f30fc502c8dc5706e3c11e99462b3bd4cdca2f8ceb849f43b3839dfa69ae",
+      "emulator_sha256": "ec842ff9e41efc0483247d580c7125b45f25cad74286e63b7502a7f92d3f1741",
+      "assembler_sha256": "bbc62078d771b7ce05feee4c60a434ee29c5c137d4eb061f6175cf346883e15e",
       "source_address": 25216,
       "kernel_bytes": 365,
       "captures": [
@@ -100,8 +100,9 @@
     "cross-platform/patterns/rendering/tms-sprites/build.py": "2f3c38f5ef5e005c637e3e819618165166716350d17c474a496b29c7f0e8afed",
     "cross-platform/patterns/rendering/tms-sprites/model.py": "8f98da08665661aef137f7d9d09f176c2b58fcb53d168691ede0f31f3c8c80d2",
     "cross-platform/patterns/rendering/tms-sprites/sprites.inc": "249923752a8146bfcfa7928880e3b67a7d67f2194ec62aa9dc146ad001e14f34",
+    "cross-platform/patterns/rendering/tms-sprites/toolchain.json": "030718e4b7bd1dc6590c7ad430cf07714f5226e57e69daa9d3cb8096028476d0",
     "coleco-colecovision/patterns/assembly/rendering/hardware-sprites/demo.asm": "a651a9e1d53b688d766810ef8ff7b1fb3af9015179bdc05f17a23667e64c6783",
-    "scripts/verify-tms-sprites.py": "8ff331e4b9fb703b8bc2fe26cceb805f4741f2485c0808f10642b353037540bd",
+    "scripts/verify-tms-sprites.py": "748325bd22d7fa0ab6269bfb5216977c616af91f02a18692de4ea66abf1fc4e9",
     "scripts/verify-game-loops.py": "02d3658b6fce60f0437e8231ff59f1acefea1b756c31a7936b513d9c887e474d",
     "scripts/verify-tilemaps.py": "3c75a51614dea1b93d7612e2c510d59f6c20aa5ff2422469bcc777f310b00361"
   },

@@ -122,10 +122,15 @@ Build with `make` in a machine's folder, or run:
 python3 scripts/verify-tms-sprites.py --native /path/to/tools --assembler /path/to/asm198x --system coleco-colecovision
 ```
 
-`toolchain.json` pins the local Emu198x 0.48.8 ColecoVision build (source
-ab0d94edd) and Asm198x 0.0.90 (source eb4192ef) by binary hash with
-producer-source locks. The fixture is MIT licensed, with original glyphs and
-no manufacturer firmware.
+`toolchain.json` pins the released Emu198x 0.51.1 and Asm198x 0.0.92
+ColecoVision/assembler binaries by hash with producer-source locks. The fixture
+is MIT licensed, with original glyphs and no manufacturer firmware.
+
+The retained record is checked independently by
+`scripts/check-tms-sprites.py`: it rebuilds each variant's fixture from the
+pinned assembler release, replays the model's case list to each capture point
+and re-judges every retained frame, so a stale or forged record fails without
+an emulator.
 
 The original caller executes 24 calls: blank, both pattern uploads, fourteen
 placements (including overlapping entries, a left-edge sprite, an early-clock

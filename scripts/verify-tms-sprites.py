@@ -41,7 +41,7 @@ CAPTURES = [3, 7, 15, 19, 21]
 
 
 def paths() -> list[Path]:
-    return [S / n for n in ["systems.json", "build.py", "model.py", "sprites.inc"]] + [
+    return [S / n for n in ["systems.json", "build.py", "model.py", "sprites.inc", "toolchain.json"]] + [
         ROOT / "coleco-colecovision/patterns/assembly/rendering/hardware-sprites/demo.asm",
     ] + [
         ROOT / "scripts" / n
