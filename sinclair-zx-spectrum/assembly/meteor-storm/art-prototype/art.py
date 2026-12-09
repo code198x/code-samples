@@ -110,6 +110,10 @@ SIZES = [
     (4, 'rock_large', frame(meteor(24, 16, 1), 0), 16, 16, 150),
 ]
 STAR_KIND = 2
+# The ship is a triangle, so it has two boxes. The nose box is narrower by
+# NOSE_INSET on each side. The wing box is full width and starts WING_DROP lower.
+NOSE_INSET = 5
+WING_DROP = 6
 
 
 def course():
@@ -140,14 +144,16 @@ def build():
     out.append('meteor_events:')
     for x, speed, delay, drift, kind in COURSE:
         out.append(' defb ' + ','.join(map(str, [x, speed, delay, drift & 255, kind])))
-    boxes = {kind: (reach, top) for kind, _, _, _, reach, top in SIZES}
-    boxes[STAR_KIND] = (16, 154)
+    boxes = {kind: (reach, top, reach - NOSE_INSET, top + WING_DROP) for kind, _, _, _, reach, top in SIZES}
+    # A star is collected by one generous box: its nose box is as wide as its wing box.
+    boxes[STAR_KIND] = (16, 154, 16, 154)
     pictures = {kind: (name + '_sprites', rows) for kind, name, _, rows, _, _ in SIZES}
     pictures[STAR_KIND] = ('star_sprites', 12)
-    out.append('; For each kind, 1 to 4: reach across, and the lowest y that can touch the ship.')
+    out.append('; For each kind, 1 to 4: reach across, the lowest y that can touch the ship,')
+    out.append('; the reach of the narrower nose box, and the y where the full-width wing box starts.')
     out.append('kind_boxes:')
     for kind in range(1, 5):
-        out.append(' defb %d,%d' % boxes[kind])
+        out.append(' defb %d,%d,%d,%d' % boxes[kind])
     out.append('; For each kind: its picture, the rows to draw, and a spare byte.')
     out.append('kind_pictures:')
     for kind in range(1, 5):

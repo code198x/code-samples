@@ -1,7 +1,7 @@
 """Compare three collision tests for the ship against each rock size, at every offset.
 
-The tests are a plain box round each picture, the inset box the game uses, and a
-pixel test. For each rock size the script counts the offsets where the tests
+The tests are a plain box round each picture, the two boxes the game uses for the
+ship (a narrow one for its nose and a wide one for its wings), and a pixel test. For each rock size the script counts the offsets where the tests
 disagree, and writes a map of them. It reads the same pictures and boxes the
 game is built from.
 
@@ -68,7 +68,8 @@ def main():
                 touching = any((x + dx, y + dy) in ship for x, y in rock)
                 plain = (rock_box[0] + dx <= ship_box[2] and rock_box[2] + dx >= ship_box[0]
                          and rock_box[1] + dy <= ship_box[3] and rock_box[3] + dy >= ship_box[1])
-                game = abs(dx) < reach and top <= SHIP_Y + dy < SHIP_BOTTOM
+                game = (abs(dx) < reach and top <= SHIP_Y + dy < SHIP_BOTTOM
+                        and (abs(dx) < reach - look.NOSE_INSET or SHIP_Y + dy >= top + look.WING_DROP))
                 counts['total'] += 1
                 counts['pixel'] += touching
                 counts['plain'] += plain

@@ -894,12 +894,13 @@ meteor_events:
  defb 142,2,10,0,2
  defb 16,5,6,0,4
  defb 194,2,9,0,4
-; For each kind, 1 to 4: reach across, and the lowest y that can touch the ship.
+; For each kind, 1 to 4: reach across, the lowest y that can touch the ship,
+; the reach of the narrower nose box, and the y where the full-width wing box starts.
 kind_boxes:
- defb 12,154
- defb 16,154
- defb 9,157
- defb 16,150
+ defb 12,154,7,160
+ defb 16,154,16,154
+ defb 9,157,4,163
+ defb 16,150,11,156
 ; For each kind: its picture, the rows to draw, and a spare byte.
 kind_pictures:
  defw rock_medium_sprites
