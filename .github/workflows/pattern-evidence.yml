@@ -471,38 +471,32 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.14'
-      - name: Download and verify pinned release archives
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/pattern-tools"
-          cd "$RUNNER_TEMP/pattern-tools"
-          asm_archive=asm198x-x86_64-unknown-linux-gnu.tar.xz
-          emu_archive=emu198x-nes-x86_64-unknown-linux-gnu.tar.gz
-          curl --fail --silent --show-error --location --max-time 45 \
-            "https://github.com/asm198x/asm198x/releases/download/$ASM198X_TAG/$asm_archive" -o "$asm_archive"
-          curl --fail --silent --show-error --location --max-time 45 \
-            "https://github.com/emu198x/emu198x/releases/download/$EMU198X_TAG/$emu_archive" -o "$emu_archive"
-          printf '%s  %s\n' "$ASM198X_ARCHIVE_SHA256" "$asm_archive" | sha256sum --check --strict
-          printf '%s  %s\n' "$EMU198X_ARCHIVE_SHA256" "$emu_archive" | sha256sum --check --strict
-          # The same checksum command must reject a deliberately wrong digest.
-          if printf '%064d  %s\n' 0 "$asm_archive" | sha256sum --check --status; then
-            echo 'Checksum control accepted an incorrect digest' >&2
-            exit 1
-          fi
-          tar -xJf "$asm_archive"
-          tar -xzf "$emu_archive"
-          mkdir -p bin
-          install -m 755 asm198x-x86_64-unknown-linux-gnu/asm198x bin/asm198x
-          install -m 755 emu198x-nes-x86_64-unknown-linux-gnu/emu198x-nes bin/emu198x-nes
-          echo "$RUNNER_TEMP/pattern-tools/bin" >> "$GITHUB_PATH"
+      # Each action downloads its release archive, holds it to the digest
+      # below and puts the tool on the PATH. Each action's own CI proves it
+      # refuses a wrong digest ("Hold a release to a digest").
+      - name: Install the pinned Asm198x release
+        uses: asm198x/setup-asm198x@v1
+        with:
+          version: ${{ env.ASM198X_TAG }}
+          sha256: ${{ env.ASM198X_ARCHIVE_SHA256 }}
+      # The NES has no boot ROM, so no ROMs are staged.
+      - name: Install the pinned NES emulator release
+        id: emu
+        uses: emu198x/setup-emu198x@v1
+        with:
+          machines: nes
+          version: ${{ env.EMU198X_TAG }}
+          sha256: nes=${{ env.EMU198X_ARCHIVE_SHA256 }}
       - name: Execute OAM packing and camera-wrap controls
-        run: python scripts/verify-nes-rendering.py --emulator "$RUNNER_TEMP/pattern-tools/bin/emu198x-nes" --output "$RUNNER_TEMP/pattern-evidence/nes-rendering"
+        env:
+          EMU198X_BIN: ${{ steps.emu.outputs.path }}
+        run: python scripts/verify-nes-rendering.py --emulator "$EMU198X_BIN/emu198x-nes" --output "$RUNNER_TEMP/pattern-evidence/nes-rendering"
       - name: Execute seven pulse-audio cases and WAV-header controls
         env:
           # Names the emulator by its release when it cannot report a version.
           GITHUB_TOKEN: ${{ github.token }}
-        run: python nintendo-entertainment-system/patterns/assembly/audio/square-wave/verification/verify.py --emulator "$RUNNER_TEMP/pattern-tools/bin/emu198x-nes" --output "$RUNNER_TEMP/pattern-evidence/nes"
+          EMU198X_BIN: ${{ steps.emu.outputs.path }}
+        run: python nintendo-entertainment-system/patterns/assembly/audio/square-wave/verification/verify.py --emulator "$EMU198X_BIN/emu198x-nes" --output "$RUNNER_TEMP/pattern-evidence/nes"
       - name: Record the released tool combination and host
         shell: bash
         run: |
@@ -525,7 +519,7 @@ jobs:
               "python": platform.python_version(),
               "release_tags": {"asm198x": os.environ["ASM198X_TAG"], "emu198x-nes": os.environ["EMU198X_TAG"]},
               "linux_archive_sha256": {"asm198x": os.environ["ASM198X_ARCHIVE_SHA256"], "emu198x-nes": os.environ["EMU198X_ARCHIVE_SHA256"]},
-              "incorrect_checksum_rejected": True,
+              "checksum_enforced_by": {"asm198x": "asm198x/setup-asm198x@v1", "emu198x-nes": "emu198x/setup-emu198x@v1"},
               "limits": "This Ubuntu x86-64 released pair and NTSC NROM/rendering-off pulse-1 fixture only; no PAL/Dendy, other mapper, hardware, listening or family-wide version-set qualification."
           }
           path = Path(os.environ["RUNNER_TEMP"]) / "pattern-evidence/nes-release-inputs.json"
