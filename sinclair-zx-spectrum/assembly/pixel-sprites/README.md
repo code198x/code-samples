@@ -15,7 +15,7 @@ Each stage has five complete programs:
 |---|---|
 | `carry-a-pixel` | A one-pixel shift into a three-pixel shift |
 | `eight-positions` | Half a table of shifted copies into all eight |
-| `screen-address` | A sloping line broken into three, into one unbroken line, by adding the missing part of the address |
+| `screen-address` | A sloping line that comes out broken, into one that crosses the screen, by adding one move |
 | `find-a-pixel` | Every star drawn on one pixel, into each at its own place, by loading its column and row |
 | `draw-the-ship` | Three ships that snap to the nearest byte, to each drawn with the copy that fits its column |
 | `flip-to-move` | A ship that smears as it moves, into one that moves cleanly, by flipping it off before each move |

@@ -185,7 +185,7 @@ STAGES = {
     'eight-positions': (eight_positions, {'start': 'copy 4', 'answer': None, 'other': None,
                                           'wrong-repeated': 'copy 5', 'wrong-one-too-many': 'copy 0'}),
     'screen-address': (screen_address, {'start': 'rows 64 to 191', 'answer': None, 'other': None,
-                                        'wrong-two-shifts': 'rows 64 to 191', 'wrong-one-bit': 'rows 64 to 127'}),
+                                        'wrong-four-places': 'rows 64 to 191', 'wrong-back-left': 'rows 64 to 191'}),
     'find-a-pixel': (find_a_pixel, {'start': 'stars are not lit', 'answer': None, 'other': None,
                                     'wrong-swapped': 'stars are not lit', 'wrong-first-star': 'stars are not lit'}),
     'draw-the-ship': (draw_the_ship, {'start': 'column 77 is at column 72', 'answer': None, 'other': None,
