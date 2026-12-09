@@ -14,24 +14,26 @@ The finished layer-4 game (`checkpoints/finished`) with the look from the [art b
 
 ## What changed in play
 
-- **Rocks come in three sizes,** each with its own hit box. Of the course's 100 rocks, 49 are medium, 25 small and 26 large. A rock touches the ship when it is within 9, 12 or 16 pixels across, by size.
+- **Rocks come in three sizes,** each with its own hit box. Of the course's 100 rocks, 49 are medium, 25 small and 26 large. A rock touches the ship's wings when it is within 9, 12 or 16 pixels across, by size, and its nose when five pixels nearer.
 - **Every rock that falls past the ship scores 10.** A lost flight now scores for how far it got.
 
 The course's positions, speeds and timing are the finished game's.
 
 `verification/fly.py` finds a safe route from a model that knows each size's hit box, steers along it with ordinary key presses, and requires the ship to finish alive at normal speed and while boosting. It does not prove that each box matches its picture.
 
-`verification/boxes.py` does that comparison. For each rock size it runs three tests at every offset between rock and ship: a plain box round each picture, the game's inset box, and a pixel test. It counts where they disagree and writes a map.
+`verification/boxes.py` does that comparison. For each rock size it runs three tests at every offset between rock and ship: a plain box round each picture, the game's own test, and a pixel test. It counts where they disagree and writes a map.
 
-| Rock | Offsets the game calls a hit | Hits where no pixel touches | Pixels touch and the game says miss |
+The ship is a triangle, so one rectangle fits it badly. With a single box, about one hit in thirteen landed where no pixel touched, always beside the nose. The owner chose on 9 December 2026 to give the ship two boxes: a narrow one for the nose and a full-width one, starting six pixels lower, for the wings.
+
+| Rock | Hits where no pixel touches, one box | With two boxes | Pixels touch and the game says miss |
 |---|---|---|---|
-| Small | 255 | 20 | 97 |
-| Medium | 414 | 28 | 134 |
-| Large | 682 | 55 | 134 |
+| Small | 20 of 255 | 0 of 195 | 137 |
+| Medium | 28 of 414 | 1 of 354 | 167 |
+| Large | 55 of 682 | 7 of 622 | 146 |
 
-About one hit in thirteen is unfair: the game says hit and no pixel touches. They all sit in the same place, beside the ship's nose, because the ship is a triangle and its box is a rectangle. The misses are forgiving and are deliberate.
+The misses are forgiving and deliberate. A star is still collected by one generous box.
 
-A second, narrower box for the nose removes almost all the unfair hits: 0 for small rocks, 1 for medium and 7 for large, with a few more grazes let through. The game has not been changed; that is the owner's decision.
+The comparison is made from the same pictures and box numbers the program is built from. It does not run the program, so it does not prove the assembly applies them correctly; the flight check shows only that a safe route still exists.
 
 ## Build and check
 

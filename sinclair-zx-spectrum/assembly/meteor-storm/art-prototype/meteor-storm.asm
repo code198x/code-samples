@@ -281,10 +281,11 @@ drift_done:
  ld (ix+1),a
  cp 174
  jp nc,advance_meteors_passed
- ; Each kind has its own box: how low it must be, and how near across.
+ ; Each kind has its own boxes: how low it must be, and how near across.
  ld d,a
  ld a,(ix+2)
  dec a
+ add a,a
  add a,a
  ld l,a
  ld h,0
@@ -308,6 +309,17 @@ drift_done:
 advance_meteors_absolute:
  cp (hl)
  jp nc,advance_meteors_skip
+ ; The ship is a triangle. Near its middle the narrow nose box decides;
+ ; further out, the rock must be low enough to reach the wings.
+ inc hl
+ inc hl
+ cp (hl)
+ jr c,advance_meteors_touch
+ inc hl
+ ld a,d
+ cp (hl)
+ jp c,advance_meteors_skip
+advance_meteors_touch:
  ld a,(ix+2)
  cp 2
  jr nz,meteor_contact
