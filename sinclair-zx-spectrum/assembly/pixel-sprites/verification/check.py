@@ -152,7 +152,8 @@ def flip_to_move(machine):
     lost = sorted(wanted - points - ship)
     if lost:
         column, row = lost[0]
-        return f'{len(lost)} of the stars are gone; the first was at column {column}, row {row}'
+        some = '1 of the stars is gone; it' if len(lost) == 1 else f'{len(lost)} of the stars are gone; the first'
+        return f'{some} was at column {column}, row {row}'
     stray = sorted(points - wanted, key=lambda p: (p[1], p[0]))
     if stray:
         column, row = stray[0]
@@ -170,8 +171,8 @@ STAGES = {
                                     'wrong-top-third': 'stars are not lit', 'wrong-whole-byte': 'not a star'}),
     'draw-the-ship': (draw_the_ship, {'start': 'column 0, not', 'answer': None, 'other': None,
                                       'wrong-copy-zero': 'column 112', 'wrong-one-row': 'not all there'}),
-    'flip-to-move': (flip_to_move, {'start': 'stars are gone', 'answer': None, 'other': None,
-                                    'wrong-trail': 'trail', 'wrong-cleared': 'stars are gone'}),
+    'flip-to-move': (flip_to_move, {'start': 'gone', 'answer': None, 'other': None,
+                                    'wrong-trail': 'trail', 'wrong-cleared': 'gone'}),
 }
 
 
