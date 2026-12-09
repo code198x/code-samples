@@ -84,6 +84,21 @@ def eight_positions(machine):
     return None
 
 
+def screen_address(machine):
+    machine.frames(5)
+    points = lit(machine.bytes(0x4000, 6144))
+    line = {(row, row) for row in range(192)}
+    missing = sorted(row for _, row in line - points)
+    if missing:
+        return (f'rows {missing[0]} to {missing[-1]} of the line are not where they belong: '
+                f'{len(missing)} of its 192 pixels are missing')
+    stray = sorted(points - line, key=lambda p: (p[1], p[0]))
+    if stray:
+        column, row = stray[0]
+        return f'a pixel is lit that is not on the line, at column {column}, row {row}'
+    return None
+
+
 def find_a_pixel(machine):
     machine.frames(5)
     points = lit(machine.bytes(0x4000, 6144))
@@ -169,6 +184,8 @@ STAGES = {
                                       'wrong-lost-pixels': 'were lost', 'wrong-left': 'three pixels right'}),
     'eight-positions': (eight_positions, {'start': 'copy 4', 'answer': None, 'other': None,
                                           'wrong-repeated': 'copy 5', 'wrong-one-too-many': 'copy 0'}),
+    'screen-address': (screen_address, {'start': 'rows 64 to 191', 'answer': None, 'other': None,
+                                        'wrong-two-shifts': 'rows 64 to 191', 'wrong-one-bit': 'rows 64 to 127'}),
     'find-a-pixel': (find_a_pixel, {'start': 'stars are not lit', 'answer': None, 'other': None,
                                     'wrong-top-third': 'stars are not lit', 'wrong-whole-byte': 'not a star'}),
     'draw-the-ship': (draw_the_ship, {'start': 'column 77 is at column 72', 'answer': None, 'other': None,
