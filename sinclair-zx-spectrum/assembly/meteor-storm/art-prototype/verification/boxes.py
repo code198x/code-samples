@@ -58,8 +58,14 @@ def main():
     ship = pixels(look.frame(look.SHIP, 4))
     ship_box = bounds(ship)
     print('size         offsets  pixels  plain-box  game-box  unfair  graze')
-    for kind, name, rows, _, reach, top in look.SIZES:
+    things = [(kind, name, rows) for kind, name, rows, _, _, _ in look.SIZES] + [(look.STAR_KIND, 'star', look.STAR)]
+    for kind, name, rows in things:
+        reach, top, nose, wing = look.BOXES[kind]
         rock = pixels(rows)
+        if kind == look.STAR_KIND:
+            # A star is a thin cross. Judge its pickup by the square it sits in.
+            left, upper, right, lower = bounds(rock)
+            rock = {(x, y) for x in range(left, right + 1) for y in range(upper, lower + 1)}
         rock_box = bounds(rock)
         grid, counts = [], dict(pixel=0, plain=0, game=0, unfair=0, graze=0, total=0)
         for dy in range(-20, 17):                 # the rock's top, measured from the ship's top
@@ -69,7 +75,7 @@ def main():
                 plain = (rock_box[0] + dx <= ship_box[2] and rock_box[2] + dx >= ship_box[0]
                          and rock_box[1] + dy <= ship_box[3] and rock_box[3] + dy >= ship_box[1])
                 game = (abs(dx) < reach and top <= SHIP_Y + dy < SHIP_BOTTOM
-                        and (abs(dx) < reach - look.NOSE_INSET or SHIP_Y + dy >= top + look.WING_DROP))
+                        and (abs(dx) < nose or SHIP_Y + dy >= wing))
                 counts['total'] += 1
                 counts['pixel'] += touching
                 counts['plain'] += plain

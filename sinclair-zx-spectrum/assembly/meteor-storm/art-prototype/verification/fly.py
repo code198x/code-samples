@@ -54,7 +54,7 @@ def route(look):
                 x = max(8, min(224, old + action))
                 if all(abs(x - ox) >= boxes[kind][0] + 6 or not boxes[kind][1] - 8 <= oy < 174
                        for ox, oy, kind in objects if kind != look.STAR_KIND):
-                    bonus = sum(abs(x - sx) < 12 and 156 <= sy < 169
+                    bonus = sum(abs(x - sx) < 6 and 156 <= sy < 169
                                 for sx, sy, kind in objects if kind == look.STAR_KIND)
                     candidate = (reward + bonus, path + [x])
                     if x not in following or candidate[0] > following[x][0]:
