@@ -16,9 +16,13 @@ Each stage has five complete programs:
 | `carry-a-pixel` | A one-pixel shift into a three-pixel shift |
 | `eight-positions` | Half a table of shifted copies into all eight |
 | `screen-address` | A sloping line broken into three, into one unbroken line, by adding the missing part of the address |
-| `find-a-pixel` | One lit star into the whole field |
+| `find-a-pixel` | Every star drawn on one pixel, into each at its own place, by loading its column and row |
 | `draw-the-ship` | Three ships that snap to the nearest byte, to each drawn with the copy that fits its column |
-| `flip-to-move` | Writing the ship's bytes into flipping its pixels, with a remove before each move |
+| `flip-to-move` | A ship that smears as it moves, into one that moves cleanly, by flipping it off before each move |
+
+## Companion files
+
+A stage's program holds only the part the stage is about. Finished routines are in `lib/`, and each program includes the ones it uses: `helpers.inc` (clear the screen, show two bytes large), `address.inc` (`pixel_address` and `next_row`), `plot.inc`, `starfield.inc` (`draw_stars`) and `flip.inc` (the `draw_ship` that flips pixels). `ship.inc` and `stars.inc` hold the data.
 
 ## Check
 
