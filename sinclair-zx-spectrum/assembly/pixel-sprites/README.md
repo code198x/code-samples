@@ -16,7 +16,7 @@ Each stage has five complete programs:
 | `carry-a-pixel` | A one-pixel shift into a three-pixel shift |
 | `eight-positions` | Half a table of shifted copies into all eight |
 | `find-a-pixel` | One lit star into the whole field |
-| `draw-the-ship` | The ship from column 0 to column 116 |
+| `draw-the-ship` | Three ships that snap to the nearest byte, to each drawn with the copy that fits its column |
 | `flip-to-move` | Writing the ship's bytes into flipping its pixels, with a remove before each move |
 
 ## Check

@@ -100,18 +100,20 @@ def find_a_pixel(machine):
 def draw_the_ship(machine):
     machine.frames(5)
     points = lit(machine.bytes(0x4000, 6144))
-    ship = ship_at(art.SHIP_START)
-    missing = sorted(ship - points, key=lambda p: (p[1], p[0]))
-    if missing:
-        for x in range(0, 233):
-            if x != art.SHIP_START and ship_at(x) <= points | STARS:
-                return f'the ship is at column {x}, not column {art.SHIP_START}'
-        rows = sorted({row - art.SHIP_Y for _, row in missing})
-        return f'the ship is not all there at column {art.SHIP_START}: rows {rows[0]} to {rows[-1]} of it differ'
-    stray = sorted(points - ship - STARS, key=lambda p: (p[1], p[0]))
+    ships = set()
+    for wanted in art.SHIP_COLUMNS:
+        ship = ship_at(wanted)
+        ships |= ship
+        if ship <= points:
+            continue
+        for x in range(wanted - 7, wanted + 8):
+            if x != wanted and ship_at(x) <= points | STARS:
+                return f'the ship meant for column {wanted} is at column {x}'
+        return f'the ship meant for column {wanted} is not all there'
+    stray = sorted(points - ships - STARS, key=lambda p: (p[1], p[0]))
     if stray:
         column, row = stray[0]
-        return f'a pixel is lit that is not the ship or a star, at column {column}, row {row}'
+        return f'a pixel is lit that is not a ship or a star, at column {column}, row {row}'
     return None
 
 
@@ -169,8 +171,9 @@ STAGES = {
                                           'wrong-repeated': 'copy 5', 'wrong-one-too-many': 'copy 0'}),
     'find-a-pixel': (find_a_pixel, {'start': 'stars are not lit', 'answer': None, 'other': None,
                                     'wrong-top-third': 'stars are not lit', 'wrong-whole-byte': 'not a star'}),
-    'draw-the-ship': (draw_the_ship, {'start': 'column 0, not', 'answer': None, 'other': None,
-                                      'wrong-copy-zero': 'column 112', 'wrong-one-row': 'not all there'}),
+    'draw-the-ship': (draw_the_ship, {'start': 'column 77 is at column 72', 'answer': None, 'other': None,
+                                      'wrong-no-mask': 'not all there',
+                                      'wrong-and-three': 'column 77 is at column 73'}),
     'flip-to-move': (flip_to_move, {'start': 'gone', 'answer': None, 'other': None,
                                     'wrong-trail': 'trail', 'wrong-cleared': 'gone'}),
 }
