@@ -13,6 +13,8 @@ spec.loader.exec_module(look)
 SHIP = look.frame(look.SHIP, 4)          # sixteen rows, each 24 pixels wide
 SHIP_Y = 160
 SHIP_START = 116
+# Stage 4 draws three ships. Their columns' last three bits differ, and no star sits in their bytes.
+SHIP_COLUMNS = (77, 116, 187)
 WING = 0b11111101                        # the left half of the ship's widest row
 
 
