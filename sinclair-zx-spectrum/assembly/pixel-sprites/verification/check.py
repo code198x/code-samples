@@ -187,12 +187,12 @@ STAGES = {
     'screen-address': (screen_address, {'start': 'rows 64 to 191', 'answer': None, 'other': None,
                                         'wrong-two-shifts': 'rows 64 to 191', 'wrong-one-bit': 'rows 64 to 127'}),
     'find-a-pixel': (find_a_pixel, {'start': 'stars are not lit', 'answer': None, 'other': None,
-                                    'wrong-top-third': 'stars are not lit', 'wrong-whole-byte': 'not a star'}),
+                                    'wrong-swapped': 'stars are not lit', 'wrong-first-star': 'stars are not lit'}),
     'draw-the-ship': (draw_the_ship, {'start': 'column 77 is at column 72', 'answer': None, 'other': None,
                                       'wrong-no-mask': 'not all there',
                                       'wrong-and-three': 'column 77 is at column 73'}),
-    'flip-to-move': (flip_to_move, {'start': 'gone', 'answer': None, 'other': None,
-                                    'wrong-trail': 'trail', 'wrong-cleared': 'gone'}),
+    'flip-to-move': (flip_to_move, {'start': 'trail', 'answer': None, 'other': None,
+                                    'wrong-after-move': 'did not follow', 'wrong-fixed-place': 'trail'}),
 }
 
 
