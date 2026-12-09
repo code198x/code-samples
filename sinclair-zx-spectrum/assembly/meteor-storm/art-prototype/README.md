@@ -19,7 +19,19 @@ The finished layer-4 game (`checkpoints/finished`) with the look from the [art b
 
 The course's positions, speeds and timing are the finished game's.
 
-`verification/fly.py` finds a safe route from a model that knows each size's hit box, steers along it with ordinary key presses, and requires the ship to finish alive at normal speed and while boosting. It does not yet prove that each box matches its picture: a box smaller than its rock would pass.
+`verification/fly.py` finds a safe route from a model that knows each size's hit box, steers along it with ordinary key presses, and requires the ship to finish alive at normal speed and while boosting. It does not prove that each box matches its picture.
+
+`verification/boxes.py` does that comparison. For each rock size it runs three tests at every offset between rock and ship: a plain box round each picture, the game's inset box, and a pixel test. It counts where they disagree and writes a map.
+
+| Rock | Offsets the game calls a hit | Hits where no pixel touches | Pixels touch and the game says miss |
+|---|---|---|---|
+| Small | 255 | 20 | 97 |
+| Medium | 414 | 28 | 134 |
+| Large | 682 | 55 | 134 |
+
+About one hit in thirteen is unfair: the game says hit and no pixel touches. They all sit in the same place, beside the ship's nose, because the ship is a triangle and its box is a rectangle. The misses are forgiving and are deliberate.
+
+A second, narrower box for the nose removes almost all the unfair hits: 0 for small rocks, 1 for medium and 7 for large, with a few more grazes let through. The game has not been changed; that is the owner's decision.
 
 ## Build and check
 
