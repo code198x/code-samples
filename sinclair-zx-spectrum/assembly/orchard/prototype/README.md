@@ -37,6 +37,9 @@ The target is stock PAL 48K hardware. Code starts at 32768.
 - The result screen shows the fruit banked and stolen as numbers. The game
   itself would not.
 - Fruit turn black in the ground row, and nothing is measured for flicker.
+- The magpie drops through the last 20 frames of its warning, so the dive can
+  be seen. The brief has it simply land.
+- Round 2 has no rotten apples. Every apple is good.
 
 ## Scripted play
 
@@ -54,9 +57,9 @@ Run on 9 December 2026 with Emu198x-Spectrum and Asm198x release builds of
 | Player | Banked | Caught | Bruised | Stolen | Dives | Trips |
 |---|---|---|---|---|---|---|
 | Stays put | 0 | 1 | 14 | 0 | 0 | 0 |
-| Holds for six, ignores the magpie | 18 | 16 | 0 | 0 | 4 | 3 |
-| Holds for six, side-steps shadows | 18 | 16 | 0 | 0 | 4 | 3 |
-| Holds for six, runs from shadows | 15 | 13 | 3 | 0 | 5 | 3 |
+| Holds for six, side-steps shadows | 18 | 16 | 0 | 0 | 3 | 3 |
+| Holds for six, ignores the magpie | 14 | 15 | 1 | 3 | 5 | 2 |
+| Holds for six, runs from shadows | 14 | 13 | 3 | 1 | 5 | 2 |
 | Banks at five | 14 | 14 | 2 | 0 | 2 | 3 |
 | Banks at four | 13 | 13 | 3 | 0 | 2 | 4 |
 | Banks at three | 12 | 12 | 4 | 0 | 0 | 4 |
@@ -64,15 +67,19 @@ Run on 9 December 2026 with Emu198x-Spectrum and Asm198x release builds of
 
 What the runs show:
 
-- **The magpie never hits a player who is simply playing.** The shadow marks
-  where the basket was. Forty frames later the basket has left for the next
-  apple. A player who ignores the magpie banks the most the round allows.
-- **Reacting to the magpie costs fruit.** Running from each shadow loses three
-  apples that ignoring it would have caught.
+- **Side-stepping beats everything.** A heavy basket that waits at the left
+  edge of an apple's catch range, and shifts right when a shadow falls, banks
+  the most the round allows and is never hit.
+- **Whether ignoring the magpie is safe depends on its timing.** In the first
+  build the magpie stood on the ground for 12 frames, and a player who ignored
+  it banked 18 with nothing stolen. With 30 frames, so the landing can be seen,
+  its dives fall at different moments and the same player loses three apples.
+- **Running from each shadow is no better than ignoring it.** It gives up three
+  catches to save two apples.
 - **Holding for six beats every earlier bank.** The table's quiet moments come
   after the sixth and twelfth apples, so only that player gets a free trip.
 - **The dive itself works.** A basket that sits still under the shadow loses an
   apple each time.
 
-These are the stress pass's finding B1, measured. They rest on one table and on
+These bear out the stress pass's finding B1: holding for six, with a side-step, is the best play. They rest on one table and on
 players with no reaction time. Whether a person feels hunted is for native play.

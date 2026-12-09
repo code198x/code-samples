@@ -13,13 +13,15 @@ SHAKE_FRAMES equ 25
 BANK_HOLD equ 25
 HOP_FRAMES equ 3
 SHADOW_FRAMES equ 40
-LANDED_FRAMES equ 12
+LANDED_FRAMES equ 30
+DIVE_FRAMES equ 20 ; the last frames of the warning, spent in the air
 REST_FRAMES equ 50
 BRUISE_LIMIT equ 5
 
 A_SKY equ 42 ; paper cyan, ink red
 A_TOP equ 40 ; paper cyan, ink black
 A_TREE equ 98 ; bright, paper green, ink red
+A_TREE_BIRD equ 96 ; bright, paper green, ink black
 A_EARTH equ 32 ; paper green, ink black
 A_SHADOW equ 7 ; paper black, ink white
 A_CART equ 48 ; paper yellow, ink black
@@ -57,7 +59,7 @@ new_round:
  xor a
  ld (first),a
  ld b,8
- ld c,9
+ ld c,2
  ld de,t_title
  call print
  ld b,10
@@ -416,13 +418,16 @@ magpie_step:
  dec (hl)
  ret nz
 mg_to_sleep:
+ call magpie_erase
  xor a
  ld (mstate),a
+ ld (mrow),a
  jp magpie_draw
 mg_sleep:
  ld a,(count)
  cp WAKE_AT
  ret c
+ call magpie_erase
  ld a,1
  ld (mstate),a
  ld a,HOP_FRAMES
@@ -483,7 +488,20 @@ mg_shadow:
 mg_shadow_wait:
  ld hl,mtimer
  dec (hl)
- ret nz
+ jr z,mg_land
+ ld a,(hl)
+ cp DIVE_FRAMES+1
+ ret nc
+ ; in the air: one row down each frame, to reach the ground as the timer ends
+ push af
+ call magpie_erase
+ pop af
+ ld b,a
+ ld a,DIVE_FRAMES+1
+ sub b
+ ld (mrow),a
+ jp magpie_draw
+mg_land:
  ; the magpie lands: only this frame counts
  ld hl,dives
  inc (hl)
@@ -512,6 +530,8 @@ mg_hit:
  ld (dirty),a
 mg_no_hit:
  call magpie_erase
+ ld a,21
+ ld (mrow),a
  ld a,3
  ld (mstate),a
  ld a,LANDED_FRAMES
@@ -522,6 +542,8 @@ mg_landed:
  dec (hl)
  ret nz
  call magpie_erase
+ xor a
+ ld (mrow),a
  ld a,A_EARTH
  call shadow_set
  ld a,4
@@ -530,30 +552,81 @@ mg_landed:
  ld (mtimer),a
  jp magpie_draw
 
-; The magpie's cell: the earth row when landed, else the treetop.
-magpie_cell:
- ld b,0
- ld a,(mstate)
- cp 3
- jr nz,mc_top
- ld b,21
-mc_top:
+; The magpie is XORed onto the screen at row (mrow), column (mcol), in black.
+; magpie_erase takes it off again and gives the cell its colour back.
+magpie_erase:
+ ld a,(mvis)
+ or a
+ ret z
+ xor a
+ ld (mvis),a
+ call magpie_xor
+ ; restore the cell's colour: tree, sky, or leave the other rows alone
+ ld a,(mrow)
+ or a
+ ret z
+ cp 20
+ ret nc
+ ld d,A_TREE
+ cp 7
+ jr c,me_set
+ ld d,A_SKY
+me_set:
+ ld b,a
  ld a,(mcol)
  ld c,a
+ call attraddr
+ ld (hl),d
  ret
-magpie_erase:
- call magpie_cell
- ld de,g_blank
- jp draw_cell
 magpie_draw:
- call magpie_cell
- ld de,g_magpie
+ ld hl,g_asleep
  ld a,(mstate)
  or a
- jr nz,md_go
- ld de,g_asleep
-md_go:
- jp draw_cell
+ jr z,md_glyph
+ ld hl,g_magpie
+ cp 2
+ jr nz,md_glyph
+ ld a,(mrow)
+ or a
+ jr z,md_glyph
+ ld hl,g_dive
+md_glyph:
+ ld (mglyph),hl
+ ld a,1
+ ld (mvis),a
+ call magpie_xor
+ ld a,(mrow)
+ or a
+ ret z
+ cp 20
+ ret nc
+ ld d,A_TREE_BIRD
+ cp 7
+ jr c,md_set
+ ld d,A_TOP
+md_set:
+ ld b,a
+ ld a,(mcol)
+ ld c,a
+ call attraddr
+ ld (hl),d
+ ret
+magpie_xor:
+ ld a,(mrow)
+ ld b,a
+ ld a,(mcol)
+ ld c,a
+ call celladdr
+ ld de,(mglyph)
+ ld b,8
+mx_line:
+ ld a,(de)
+ xor (hl)
+ ld (hl),a
+ inc de
+ inc h
+ djnz mx_line
+ ret
 
 ; Colour the two shadow cells of the earth row with A.
 shadow_set:
@@ -587,10 +660,7 @@ check_loss:
  ld a,A_EARTH
  call shadow_set
 cl_magpie:
- call magpie_erase
- xor a
- ld (mstate),a
- call magpie_draw
+ call mg_to_sleep
  call draw_basket
  ld a,BASKET_START
  ld (bx),a
@@ -755,6 +825,16 @@ is_cart:
  ld d,32
  ld a,A_TALLY
  call fill_cells
+ ld b,22
+ ld c,5
+ ld d,CAPACITY
+ ld a,2 ; the basket's fruit in red
+ call fill_cells
+ ld b,22
+ ld c,14
+ ld d,BRUISE_LIMIT
+ ld a,6 ; bruises in yellow
+ call fill_cells
  ; hang the round's apples
  ld hl,table
  ld a,DROPS
@@ -830,19 +910,26 @@ draw_tallies:
  ld b,22
  ld c,14
  call tally_run
- ; crates: one cell each, a pixel row for each fruit banked
+ ; crates: every other cell of the bottom row. An empty crate is an open box;
+ ; each fruit banked fills one more pixel row, and a full crate turns bright.
  ld a,(banked)
  ld c,0
 dt_crate:
  push af
  push bc
  cp 9
+ jr c,dt_capped
+ ld a,8
+dt_capped:
+ ld e,a ; fruit in this crate, 0-8
+ inc a
+ cp 9
  jr c,dt_rows
  ld a,8
 dt_rows:
- ld b,a ; filled rows, from the bottom
+ ld b,a ; filled rows from the bottom: the base, then one for each fruit
  ld hl,crate_buf+7
- ld c,8
+ ld d,8
 dt_fill:
  ld a,b
  or a
@@ -854,11 +941,21 @@ dt_empty:
  ld (hl),$81
 dt_next:
  dec hl
- dec c
+ dec d
  jr nz,dt_fill
  pop bc
  push bc
  ld b,23
+ push de
+ call attraddr
+ pop de
+ ld a,e
+ cp 8
+ ld a,6 ; yellow
+ jr nz,dt_colour
+ ld a,70 ; bright yellow when full
+dt_colour:
+ ld (hl),a
  ld de,crate_buf
  call draw_cell
  pop bc
@@ -868,9 +965,10 @@ dt_next:
  xor a
 dt_more:
  inc c
+ inc c
  ld d,a
  ld a,c
- cp 4
+ cp 8
  ld a,d
  jr nz,dt_crate
  ; a red border says the basket is full
@@ -1022,6 +1120,7 @@ g_apple_l: defb $10,$20,$78,$FC,$FC,$FC,$FC,$78
 g_apple_r: defb $04,$08,$1E,$3F,$3F,$3F,$3F,$1E
 g_magpie: defb $18,$3C,$6F,$3C,$7E,$FE,$24,$24
 g_asleep: defb $00,$00,$3C,$7E,$FF,$FF,$7E,$00
+g_dive: defb $81,$C3,$E7,$FF,$7E,$3C,$18,$18
 g_dot: defb $00,$00,$00,$18,$18,$00,$00,$00
 g_cross: defb $00,$42,$24,$18,$18,$24,$42,$00
 g_icon: defb $00,$81,$FF,$7E,$7E,$3C,$3C,$00
@@ -1029,7 +1128,7 @@ g_basket:
  defb $80,$01, $80,$01, $FF,$FF, $7F,$FE
  defb $6A,$AE, $3F,$FC, $35,$5C, $1F,$F8
 
-t_title: defb "ORCHARD: TREE 2",0
+t_title: defb "ORCHARD: TREE 2, APPLES ONLY",0
 t_keys: defb "O LEFT, P RIGHT",0
 t_goal: defb "FILL THE BASKET, TIP IT IN",0
 t_magpie: defb "FOUR APPLES WAKE THE MAGPIE",0
@@ -1061,6 +1160,9 @@ fruit0: defb 0,0,0,0
 fruit1: defb 0,0,0,0
 mstate: defb 0
 mcol: defb 0
+mrow: defb 0
+mvis: defb 0
+mglyph: defw 0
 mtimer: defb 0
 scol: defb 0
 ; counts for the harness and the playtest record
