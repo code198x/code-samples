@@ -1,5 +1,6 @@
 ; Meteor Storm art prototype: the finished layer-4 game with a new look. Stock 48K PAL.
-; Play is unchanged: the same course, speeds and hit boxes as checkpoint 13.
+; The course and speeds are checkpoint 13's. Rocks come in three sizes, each
+; with its own hit box, and every rock that falls past the ship scores.
 ; Explicit state drives collision; the screen is only a view.
 ; Build: asm198x --dialect pasmonext --cpu z80 --tapbas meteor-storm.asm -o meteor-storm.tap
  org 32768
@@ -279,12 +280,25 @@ drift_done:
  add a,(ix+3)
  ld (ix+1),a
  cp 174
- jr nc,advance_meteors_remove
- ; Inset rectangles: meteor y+2..9, ship y+3..13.
- cp 154
+ jp nc,advance_meteors_passed
+ ; Each kind has its own box: how low it must be, and how near across.
+ ld d,a
+ ld a,(ix+2)
+ dec a
+ add a,a
+ ld l,a
+ ld h,0
+ push de
+ ld de,kind_boxes
+ add hl,de
+ pop de
+ inc hl
+ ld a,d
+ cp (hl)
  jp c,advance_meteors_skip
  cp 172
  jp nc,advance_meteors_skip
+ dec hl
  ld a,(ship_x)
  ld c,a
  ld a,(ix+0)
@@ -292,7 +306,7 @@ drift_done:
  jr nc,advance_meteors_absolute
  neg
 advance_meteors_absolute:
- cp 16
+ cp (hl)
  jp nc,advance_meteors_skip
  ld a,(ix+2)
  cp 2
@@ -302,6 +316,15 @@ advance_meteors_absolute:
  ld c,a
  ld a,(score)
  add a,c
+ ld (score),a
+ jr advance_meteors_remove
+advance_meteors_passed:
+ ; A rock that falls past the ship is worth a point. A star is not.
+ ld a,(ix+2)
+ cp 2
+ jr z,advance_meteors_remove
+ ld a,(score)
+ inc a
  ld (score),a
  jr advance_meteors_remove
 meteor_contact:
@@ -408,13 +431,22 @@ spawn_found:
 
  ; XOR removes exactly the old sprite, preserving overlapping objects.
 draw_meteor:
- ld hl,meteor_sprites
+ push de
  ld a,(ix+2)
- cp 2
- jr nz,draw_object
- ld hl,star_sprites
-draw_object:
- ld a,12
+ dec a
+ add a,a
+ add a,a
+ ld l,a
+ ld h,0
+ ld de,kind_pictures
+ add hl,de
+ ld e,(hl)
+ inc hl
+ ld d,(hl)
+ inc hl
+ ld a,(hl)
+ ex de,hl
+ pop de
  jp draw_sprite
 
 erase_ship:
@@ -629,7 +661,7 @@ hud_track_rows:
  jr hud_track
 
 ; D=y, E=x. Four-byte rows include horizontal pixel offset.
-; Ship 24x16, meteors 24x12; x is bounded to 8..224. A is row count.
+; Ship 24x16, rocks up to 24x16; x is bounded to 8..224. A is row count.
 draw_sprite:
  ld (sprite_height),a
  push de
@@ -1078,8 +1110,8 @@ release_keys:
 title_goal: defb "DODGE ROCKS. ONE HIT ENDS IT",0
 title_keys: defb "O LEFT       P RIGHT",0
 title_hint: defb "HOLD SPACE: DOUBLE SPEED",0
-title_hull: defb "STARS: 10 / BOOST: 20",0
-title_bonus: defb "FASTER FINISH = MORE POINTS",0
+title_hull: defb "ROCK PASSED: 10  STAR: 10",0
+title_bonus: defb "BOOST DOUBLES STARS",0
 bonus_text: defb "FINISH BONUS "
 bonus_digits: defb "0000",0
 title_start: defb "SPACE TO LAUNCH",0

@@ -12,11 +12,14 @@ The finished layer-4 game (`checkpoints/finished`) with the look from the [art b
 - A title with the name in large letters.
 - No key strip along the bottom.
 
-## What did not change
+## What changed in play
 
-Play. The course, the speeds, the hit boxes and the scoring are the finished game's. `verification/fly.py` proves it: it steers along the safe route the finished game is checked with, using ordinary key presses, and the ship finishes alive at normal speed and while boosting.
+- **Rocks come in three sizes,** each with its own hit box. Of the course's 100 rocks, 49 are medium, 25 small and 26 large. A rock touches the ship when it is within 9, 12 or 16 pixels across, by size.
+- **Every rock that falls past the ship scores 10.** A lost flight now scores for how far it got.
 
-Meteors are still one size. Three sizes, each with its own hit box, change the course and come next.
+The course's positions, speeds and timing are the finished game's.
+
+`verification/fly.py` finds a safe route from a model that knows each size's hit box, steers along it with ordinary key presses, and requires the ship to finish alive at normal speed and while boosting. It does not yet prove that each box matches its picture: a box smaller than its rock would pass.
 
 ## Build and check
 
