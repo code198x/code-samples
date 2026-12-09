@@ -1,4 +1,4 @@
-; A sprite at any pixel, stage 3: find a pixel in memory.
+; A sprite at any pixel, stage 4: find a pixel in memory.
 ; Wrong: the address ignores which third of the screen the row is in.
  org 32768
 start:

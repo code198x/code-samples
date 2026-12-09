@@ -1,4 +1,4 @@
-; A sprite at any pixel, stage 4: draw the whole ship.
+; A sprite at any pixel, stage 5: draw the whole ship.
 ; Wrong: only two bits are kept, so the copy number never passes 3.
  org 32768
 SHIP_ROW equ 160

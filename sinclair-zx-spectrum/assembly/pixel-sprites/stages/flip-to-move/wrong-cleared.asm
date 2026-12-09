@@ -1,4 +1,4 @@
-; A sprite at any pixel, stage 5: flip pixels to move.
+; A sprite at any pixel, stage 6: flip pixels to move.
 ; Wrong: the ship is removed by clearing its bytes, which takes the stars with it.
  org 32768
 SHIP_ROW equ 160
