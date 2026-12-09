@@ -898,7 +898,7 @@ meteor_events:
 ; the reach of the narrower nose box, and the y where the full-width wing box starts.
 kind_boxes:
  defb 12,154,7,160
- defb 16,154,16,154
+ defb 12,152,6,162
  defb 9,157,4,163
  defb 16,150,11,156
 ; For each kind: its picture, the rows to draw, and a spare byte.

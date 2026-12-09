@@ -31,7 +31,9 @@ The ship is a triangle, so one rectangle fits it badly. With a single box, about
 | Medium | 28 of 414 | 1 of 354 | 167 |
 | Large | 55 of 682 | 7 of 622 | 146 |
 
-The misses are forgiving and deliberate. A star is still collected by one generous box.
+The misses are forgiving and deliberate.
+
+Stars had the opposite fault. One wide box collected a star before the ship reached it: 190 of its 558 pickup offsets had the star's square clear of the ship. The owner noticed this in play on 9 December 2026. A star now uses the same two-box shape, sized so that only 2 of 340 pickup offsets are clear of the ship.
 
 The comparison is made from the same pictures and box numbers the program is built from. It does not run the program, so it does not prove the assembly applies them correctly; the flight check shows only that a safe route still exists.
 
