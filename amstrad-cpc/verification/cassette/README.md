@@ -28,7 +28,7 @@ website checkout.
 
 `press-a.asm` uses `TXT OUTPUT` at `&BB5A` to print characters and
 `KM WAIT CHAR` at `&BB06` to wait for a key. See the firmware jump block in Bruckmann, Englisch, Gerits and Steigers,
-*The Anatomy of the CPC's*, vol. 1 (Data Becker, 1985), and in Bruckmann,
+*The Anatomy of the CPC's* (First Publishing, 1986; a Data Becker book), and in Bruckmann,
 Englisch and Gerits, *CPC 464 Intern* (Data Becker, 1985).
 
 From this directory, build with Asm198x and master with Kevin Thacker's

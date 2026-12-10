@@ -426,7 +426,7 @@ def run_spectrum(manifest, capture_dir, unit_dir, image_dir, emu, keep_build):
             # {"autoload": N}. Mastering a .tap FROM a .asm is no longer done
             # here: that was the last Docker consumer, and if tape mastering
             # returns it is a Build198x/Asm198x seam question rather than a
-            # reason to keep an image (the umbrella's decision *Code198x's dev workflow migrates onto Emu198x + Asm198x* (private)).
+            # reason to keep an image (the 198x family's decision *Code198x's dev workflow migrates onto Emu198x + Asm198x* (private)).
             program = program_ref
             if not program.exists():
                 sys.exit(f"No program to run: {program}")
