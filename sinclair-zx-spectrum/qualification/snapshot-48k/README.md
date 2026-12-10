@@ -22,7 +22,7 @@ embedding firmware-derived RAM. A legitimate local ROM is still required by
 the runtime configuration; do not package it with this fixture.
 
 Run the full native-format, restoration and fresh-execution checks from the
-[umbrella qualification runner](https://github.com/stevehill1981/198x/tree/main/ops/qualification):
+umbrella qualification runner (private):
 
 ```sh
 python3.13 ops/qualification/snapshot.py --rom "$SPECTRUM_ROM"

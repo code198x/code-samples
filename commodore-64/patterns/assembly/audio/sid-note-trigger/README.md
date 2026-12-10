@@ -56,6 +56,5 @@ before the note. None of these has been measured on original hardware.
 Listening is a separate human check.
 
 Hardware sources: MOS Technology, *6581 Sound Interface Device (SID)* data
-sheet (register descriptions, gate behaviour, Table 2 envelope rates), in
-`reference/by-topic/sid-6581/mos-6581-datasheet.txt`; Commodore, *Commodore
+sheet (register descriptions, gate behaviour, Table 2 envelope rates); Commodore, *Commodore
 64 Programmer's Reference Guide* (1983), PAL system frequency 0.98525 MHz.

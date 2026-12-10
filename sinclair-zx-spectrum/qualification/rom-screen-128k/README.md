@@ -46,7 +46,7 @@ section 1.3, printed page 6: bit 3 selects display page 5/7, bit 4 selects ROM
 both selectors set; it does not test lock with either selector clear, reset,
 other firmware/models, paging-port aliases or timing accuracy.
 
-The umbrella's `ops/qualification/run.py --recipe 128k-rom-screen` supplies the
+The umbrella's `128k-rom-screen` qualification recipe (unpublished) supplies the
 reviewed recipe, instruction/frame and host limits, pixel assertions, independent
 Pasmo/MAME comparison and machine-readable evidence. `--omit-paging-lock`
 changes only `$3F` to `$1F`: loading should succeed, but qualification must fail.
