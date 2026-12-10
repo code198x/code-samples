@@ -47,4 +47,4 @@ printed page 6: bits 0–2 select RAM and bit 5 prevents further register access
 This fixture tests RAM selection lock on one named configuration. It does not
 qualify reset clearing, ROM or shadow-screen lock effects, timing, full RAM
 integrity, alternate port decoding, expansions, other ROMs or other models.
-Broader coverage remains the umbrella's issue #67 (private).
+Broader coverage remains private 198x issue #67.

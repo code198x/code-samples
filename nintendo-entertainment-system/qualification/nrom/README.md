@@ -32,7 +32,7 @@ Rendering and interrupts start disabled; two vblanks precede PPU writes.
 Tile 1 supplies alternating low-bitplane pixels; the palette selects black
 and white. No input, save state, injected memory or external graphics are used.
 
-The umbrella qualification runner owns bounded automation and evidence,
+The 198x family qualification runner owns bounded automation and evidence,
 kept in the project's own qualification records (unpublished).
 It checks native layout before reset, observes the CPU reach the reset entry,
 and then checks execution, RAM and rendered pixels. FCEUX is an independent
@@ -40,4 +40,4 @@ execution consumer; ca65/ld65 is an independent assembly consumer.
 
 This fixture does not qualify PAL/Dendy timing, mapper switching, cartridge
 RAM, controllers, audio, expansions or hardware revisions. Those remain in
-the umbrella's NES programme (issue #68, private).
+the 198x family's NES programme (issue #68, private).

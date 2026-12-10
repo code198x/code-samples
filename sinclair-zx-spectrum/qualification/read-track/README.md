@@ -23,7 +23,7 @@ result and `$7017` the subsequent Sense Drive Status. Payload is captured at
 `$a000`, bounded below `$e000`. Polling is bounded by the runner's emulated-frame
 and host limits; send/receive helpers also have finite polling counters.
 
-From the umbrella checkout, use the read-track guest script in its qualification runner (unpublished) with
+From a checkout of the private 198x family repository, use the read-track guest script in its qualification runner (unpublished) with
 explicit released tool manifest and local English v4.0 firmware. Its README and
 retained evidence document exact commands, versions, expectations and reference
 observations. These are regression expectations for the current sector-image
