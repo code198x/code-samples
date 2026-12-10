@@ -10,7 +10,7 @@ The external runner checks the actual payload, status, CHRN and byte counts.
 This is a fixture for a named PAL +3 configuration, not a claim that every
 Spectrum or every Read Data behaviour is qualified. The operation's component,
 native-state and release evidence is tracked in
-[umbrella #231](https://github.com/stevehill1981/198x/issues/231).
+umbrella issue #231 (private).
 
 From this repository, with Asm198x 0.0.71 and Build198x 0.2.12 on PATH:
 

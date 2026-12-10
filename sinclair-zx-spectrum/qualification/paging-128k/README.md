@@ -39,6 +39,6 @@ This tests one byte per bank on the explicitly named configuration. It does
 not test full RAM integrity, contention timing, paging lock, alternate port
 decoding, shadow screens, ROM selection, AY audio, other ROMs or other models.
 
-References in the family workspace: `reference/by-system/sinclair-zx-spectrum/128k-memory-paging.md`
-(Memory Map; Port 0x7FFD), checked against Fuse `machines/spec128.c`.
-Broader coverage remains [198x #67](https://github.com/stevehill1981/198x/issues/67).
+Sources: the Amstrad ZX Spectrum +3 manual (memory paging) and Chris Smith,
+*The ZX Spectrum ULA* (ZX Design and Media, 2010), checked against Fuse `machines/spec128.c`.
+Broader coverage remains the umbrella's issue #67 (private).
