@@ -71,8 +71,10 @@ What the record shows, as emulator observations:
 - In contended memory the writes spread from 64 to 197 T-states apart and the
   pitch falls from 427.2 Hz to about 345 Hz.
 - The unbalanced step puts 113 T-states between two OUTs and lowers the
-  pitch to about 425.9 Hz. Because 113 is not a multiple of 8, about half of
-  the steps are followed by an I/O contention delay of 5 or 6 T-states.
+  pitch to about 425.9 Hz. Because 113 is not a multiple of 8, each step
+  moves the writes to a new place in the ULA's 8 T-state pattern; 23 writes
+  in each full note meet an I/O contention delay of 5 or 6 T-states, against
+  at most one in the balanced version.
 
 Emu198x writes 881 audio samples for each 69,888 T-state frame into a WAV
 labelled 44,100 Hz, so frequencies read from the WAV are 0.047% lower than the
