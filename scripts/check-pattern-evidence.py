@@ -48,6 +48,7 @@ LOCAL_BINDINGS = {
     "c64-sid-note-trigger": 0,
     "c64-sid-hard-restart": 0,
     "spectrum-sound-beep": 0,
+    "spectrum-beeper-duty-cycle": 0,
     "spectrum-profile-a-routine": 0,
     "nes-tempo-ticker": 0,
     "nes-sfx-over-music": 0,

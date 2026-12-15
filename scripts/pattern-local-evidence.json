@@ -118,5 +118,17 @@
     "{output}"
    ]
   }
+ },
+ {
+  "name": "spectrum-beeper-duty-cycle",
+  "record": "sinclair-zx-spectrum/patterns/assembly/audio/beeper-duty-cycle/verification/evidence/results.json",
+  "bindings": [],
+  "recorder": {
+   "script": "sinclair-zx-spectrum/patterns/assembly/audio/beeper-duty-cycle/verification/verify.py",
+   "args": [
+    "{asm198x}",
+    "{output}"
+   ]
+  }
  }
 ]
