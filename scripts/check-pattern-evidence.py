@@ -46,6 +46,7 @@ LOCAL_BINDINGS = {
     "c64-raster-splits": 0,
     "c64-sprite-multiplexing": 0,
     "c64-sid-note-trigger": 0,
+    "c64-sid-hard-restart": 0,
     "spectrum-sound-beep": 0,
     "spectrum-profile-a-routine": 0,
 }

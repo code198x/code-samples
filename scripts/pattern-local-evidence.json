@@ -72,6 +72,18 @@
   }
  },
  {
+  "name": "c64-sid-hard-restart",
+  "record": "commodore-64/patterns/assembly/audio/sid-hard-restart/verification/evidence/results.json",
+  "bindings": [],
+  "recorder": {
+   "script": "commodore-64/patterns/assembly/audio/sid-hard-restart/verification/verify.py",
+   "args": [
+    "{asm198x}",
+    "{output}"
+   ]
+  }
+ },
+ {
   "name": "spectrum-sound-beep",
   "record": "sinclair-zx-spectrum/patterns/assembly/audio/sound-beep/verification/evidence/results.json",
   "bindings": [],
