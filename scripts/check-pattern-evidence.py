@@ -50,6 +50,7 @@ LOCAL_BINDINGS = {
     "spectrum-sound-beep": 0,
     "spectrum-profile-a-routine": 0,
     "nes-tempo-ticker": 0,
+    "nes-sfx-over-music": 0,
 }
 
 # Curriculum unit recorders (`*/assembly/*/verification/*.py`).

@@ -536,6 +536,54 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+  nes-sfx-over-music:
+    name: NES sound effects over music (released tools)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      ASM198X_TAG: asm198x-v0.0.94
+      EMU198X_TAG: v0.54.0
+      ASM198X_ARCHIVE_SHA256: 'e6d32f6efbc27c8999b530e5a9e09933bc335eca2b244cb2dd3e3028cac1eaa4'
+      EMU198X_ARCHIVE_SHA256: 'd82f2c56ffbbf1773f1a70860046afabea53c78d5f8cf41a3c8eeb8072f38ee9'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.14'
+      - name: Install the pinned Asm198x release
+        uses: asm198x/setup-asm198x@v1
+        with:
+          version: ${{ env.ASM198X_TAG }}
+          sha256: ${{ env.ASM198X_ARCHIVE_SHA256 }}
+      # The NES has no boot ROM, so no ROMs are staged.
+      - name: Install the pinned NES emulator release
+        id: emu
+        uses: emu198x/setup-emu198x@v1
+        with:
+          machines: nes
+          version: ${{ env.EMU198X_TAG }}
+          sha256: nes=${{ env.EMU198X_ARCHIVE_SHA256 }}
+      # Runs the demo, the custom variant and both mistakes against a
+      # no-press reference, then requires the retained record's observations.
+      - name: Trace four programs' APU writes and reproduce the record
+        env:
+          EMU198X_BIN: ${{ steps.emu.outputs.path }}
+        run: |
+          python nintendo-entertainment-system/patterns/assembly/audio/sfx-over-music/verification/verify.py \
+            --emulator "$EMU198X_BIN/emu198x-nes" \
+            --output "$RUNNER_TEMP/sfx-over-music/build" \
+            --record "$RUNNER_TEMP/sfx-over-music/record" \
+            --compare nintendo-entertainment-system/patterns/assembly/audio/sfx-over-music/verification/evidence/results.json
+      - uses: actions/upload-artifact@v7
+        if: success()
+        with:
+          name: pattern-nes-sfx-over-music
+          path: |
+            ${{ runner.temp }}/sfx-over-music/record/results.json
+            ${{ runner.temp }}/sfx-over-music/record/trace.csv
+          if-no-files-found: error
+          retention-days: 14
+
   dragon-ace-command-loops:
     name: Retained Dragon and Ace language probes
     runs-on: ubuntu-latest

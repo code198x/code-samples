@@ -106,5 +106,17 @@
     "{output}"
    ]
   }
+ },
+ {
+  "name": "nes-sfx-over-music",
+  "record": "nintendo-entertainment-system/patterns/assembly/audio/sfx-over-music/verification/evidence/results.json",
+  "bindings": [],
+  "recorder": {
+   "script": "nintendo-entertainment-system/patterns/assembly/audio/sfx-over-music/verification/verify.py",
+   "args": [
+    "{asm198x}",
+    "{output}"
+   ]
+  }
  }
 ]
