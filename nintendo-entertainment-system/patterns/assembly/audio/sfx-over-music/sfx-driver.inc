@@ -52,7 +52,7 @@ last_hi:    .res CHANNELS   ; last value written to $4003/$4007/$400B
 
 .segment "CODE"
 
-; --- Once, after reset and before the first sound_frame --------------------
+; --- Once, after reset and before the first sound_frame. Changes X. --------
 sound_init:
     lda #%00000111          ; pulse 1, pulse 2 and triangle on
     sta $4015
@@ -73,7 +73,7 @@ sound_init:
     bpl @channels
     rts
 
-; --- Start the song's three music streams -----------------------------------
+; --- Start the song's three music streams. Changes X. -----------------------
 ; song_streams (in the song data) holds one header address per music stream.
 music_start:
     ldx #0
