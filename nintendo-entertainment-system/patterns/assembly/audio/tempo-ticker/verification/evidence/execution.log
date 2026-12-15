@@ -1,0 +1,6 @@
+PASS demo $39 rows [5, 4, 5, 4, 5, 4, 5, 4, 5, 4, 5, 4] effect [2, 2, 2, 2, 2, 2, 2, 2]
+PASS whole-frame $40 rows [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4] effect [2, 2, 2, 2, 2, 2, 2, 2]
+PASS custom $33 rows [6, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5] effect [2, 2, 2, 2, 2, 2, 2, 2]
+PASS wrong $39 rows [5, 4, 5, 4, 5, 4, 5, 4, 5, 4, 5, 4] effect [3, 5, 4, 4, 5, 4, 5, 4]
+PASS effect lasts {'demo': 16, 'whole-frame': 16, 'custom': 16, 'wrong': 34}
+PASS negative control rejected WAV duration 5.926917s differs from emulated 6.040149s by more than 2 ms
