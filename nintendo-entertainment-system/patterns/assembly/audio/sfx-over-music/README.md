@@ -26,12 +26,13 @@ first frame after the effect ends.
 - `mistakes/`: the two deliberately wrong `sound_frame` routines. Do not copy
   them into a game.
 
-The driver owns pulse 1, pulse 2 and the triangle (`$4000`-`$400B`) and
-writes `$4015` and both sweep registers once in `sound_init`. It leaves noise,
-DMC and the frame counter to the caller. Call `sound_init` and `music_start`
+The driver owns pulse 1, pulse 2 and the triangle (`$4000`-`$400B`).
+`sound_init` writes `$07` to `$4015`, which also switches noise and DMC off,
+and `$08` to both sweep registers. After that the driver leaves noise, DMC
+and the frame counter to the caller. Call `sound_init` and `music_start`
 once, then `sound_frame` once a frame. Call `sfx_play` (A = effect number)
-between frames, never while `sound_frame` runs. Every routine changes A, Y
-and the flags; `sfx_play` and `sound_frame` also change X. State takes 3
+between frames, never while `sound_frame` runs. All four change A, X, Y and
+the flags. State takes 3
 zero-page bytes and 56 bytes of BSS.
 
 ## Run the executable check
