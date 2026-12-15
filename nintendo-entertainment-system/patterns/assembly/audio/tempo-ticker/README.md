@@ -81,6 +81,11 @@ Emu198x's default NTSC model.
 `ticker_step` is 8 bytes and 20 cycles through its RTS, 26 with the JSR,
 by the assembler's listing.
 
+In this demonstration the carry happens to be clear whenever `ticker_step`
+is called: with the `CLC` deleted, `demo.nes` matched the model on all 360
+frames. The `CLC` stays so the routine does not depend on its caller's
+flags.
+
 As a separate cross-check, cc65's ca65 and ld65 V2.19, linking with the NROM
 `nes.cfg` the Dash units use, built all four programs byte for byte the same
 as Asm198x did. That comparison was run by hand once; CI does not repeat it.
@@ -94,9 +99,9 @@ nobody has listened to the captures as part of this check.
 
 ## Source
 
-The technique follows MetalSlime's "Nerdy Nights Sound: Part 6: Tempo,
+The technique follows MetalSlime's "Nerdy Nights Sound, Part 6: Tempo,
 Note Lengths, Buffering and Rests", posted on the NintendoAge forums in
-October 2009 and collected at <https://nerdy-nights.nes.science/>. This code
+2009 and collected at <https://nerdy-nights.nes.science/>. This code
 is written for Code198x and does not copy that tutorial's code.
 
 Hardware sources: NESdev Wiki, [APU Pulse](https://www.nesdev.org/wiki/APU_Pulse),
