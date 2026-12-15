@@ -82,5 +82,17 @@
     "{output}"
    ]
   }
+ },
+ {
+  "name": "nes-tempo-ticker",
+  "record": "nintendo-entertainment-system/patterns/assembly/audio/tempo-ticker/verification/evidence/results.json",
+  "bindings": [],
+  "recorder": {
+   "script": "nintendo-entertainment-system/patterns/assembly/audio/tempo-ticker/verification/verify.py",
+   "args": [
+    "{asm198x}",
+    "{output}"
+   ]
+  }
  }
 ]

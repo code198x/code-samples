@@ -48,6 +48,7 @@ LOCAL_BINDINGS = {
     "c64-sid-note-trigger": 0,
     "spectrum-sound-beep": 0,
     "spectrum-profile-a-routine": 0,
+    "nes-tempo-ticker": 0,
 }
 
 # Curriculum unit recorders (`*/assembly/*/verification/*.py`).
@@ -261,7 +262,7 @@ def main() -> int:
         "--parser", action="store_true", help="Check the three adventure-parser records"
     )
     parser.add_argument(
-        "--local", action="store_true", help="Check the seven pattern-local records"
+        "--local", action="store_true", help="Check the pattern-local records"
     )
     parser.add_argument(
         "--curriculum", action="store_true", help="Check the curriculum unit records"
