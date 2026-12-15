@@ -47,7 +47,6 @@ tick:
     inc log_pos
     dec timer
     lda timer
-    lda timer
     bne tick
     inc note
     lda note

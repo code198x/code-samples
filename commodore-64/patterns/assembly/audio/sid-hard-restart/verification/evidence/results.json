@@ -4,7 +4,7 @@
   "sources": {
     "demo.asm": "f51f150e22857013c30b3917d7974cc7caad1c1148c0756e81065a8a0e28e337",
     "mistakes/gate-off-only.asm": "9ae19e6f0cb9fc02207dad18d793798035c863c68c1863e5b6f613f35f38637a",
-    "mistakes/regate-in-place.asm": "bc1ed3a0a47f9229e0ca1f59cb865402eab73485cb533b57105cf8feb5fa6f99"
+    "mistakes/regate-in-place.asm": "a7d7cee3523f1e9348a096bce0869728a268566167e7d0f2c7d1a80a3243773f"
   },
   "includes": {
     "hard-restart.inc": "b6489da739df3074d6d4bd7bae9b577d385f08f45bf088a6f2de9ced253d3af0"
@@ -1574,8 +1574,8 @@
       "lowest_level_in_tune": 0.005
     },
     "regate-in-place": {
-      "prg_sha256": "118998a250e79cfddb7eb33c93bb878f876f92cf7622b247ad8113b4af0696b8",
-      "wav_sha256": "ebbb582e81ee9cef252f820fa344d6d03261aed845ca9b9de4349e055be2609a",
+      "prg_sha256": "7ef13f9ac137a5122502a5d579728235a4373b7cbae4d1968b14fbd39374807d",
+      "wav_sha256": "c549e7dd09be73aa16034fa1e578db04ba121f3b3f405ca16f472d21cb91226c",
       "env3_per_frame": [
         255,
         255,
@@ -2150,7 +2150,7 @@
     "ownership/ownership.prg": "08efee51c6c6315682bf66afbf7cebc2c682ebb6248d95f22aae6280844884fc",
     "probe/probe.prg": "cb6840502e0ed41bc0d86e5ab062c42ad5e926e8534886655e08b1cff9ed5c77",
     "demo/demo.prg": "533d932bb299b68f0230d48388823e3109e47357854fd84e8e241661157903da",
-    "regate-in-place/regate-in-place.prg": "118998a250e79cfddb7eb33c93bb878f876f92cf7622b247ad8113b4af0696b8",
+    "regate-in-place/regate-in-place.prg": "7ef13f9ac137a5122502a5d579728235a4373b7cbae4d1968b14fbd39374807d",
     "gate-off-only/gate-off-only.prg": "28082faa9c66f0047e96882bc9fac9132e8bf54a74a0fc20ac929316d2b66050",
     "pluck/pluck.prg": "9d3eb6c6cb35840644a40a36dad9feaf7b42b2cc9d0d59423ba4e14f924ccd4e",
     "pluck-lead1/pluck-lead1.prg": "53e5521f469a5cca0343e36b8819c691aabe8d0e7954c5ad7870e4e08ea22f98"
