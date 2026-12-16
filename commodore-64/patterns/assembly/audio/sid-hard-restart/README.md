@@ -54,7 +54,7 @@ through the ROM with a typed `RUN` and:
 
 The retained [results](verification/evidence/results.json) give source,
 program, audio and tool hashes and the measured values. They came from
-the Asm198x 0.0.94 and Emu198x 0.54.0 releases (aarch64-apple-darwin),
+the Asm198x 0.0.94 and Emu198x 0.55.0 releases (aarch64-apple-darwin),
 model `pal`: a breadbin C64 with the 6581 SID. CI rebuilds the seven
 programs with the pinned assembler and compares their bytes. All three
 maintained programs also assemble byte for byte the same with ACME 0.97.
@@ -64,25 +64,41 @@ Measured on that configuration:
 - With the hard restart, ENV3 read 0 on the last two frames of every note.
   The next attack started at once and reached peak within 2,190 cycles.
   The audio has a silent gap before each of the 15 later notes.
-- Re-gated in place, ENV3 read $FF on every frame: no note had a new
-  attack, and the audio has no gap.
+- Re-gated in place, every second note went silent: ENV3 read 0 from the
+  second frame of notes 2, 4, 6 and so on to 16. The other eight held $FF.
+  In the probe the envelope fell from $FF to 0 33.1 ms after the gate was
+  set, and stayed there. With sustain 14 it never read below $EE.
 - With the gate cleared early but the envelope kept, ENV3 had fallen only
   to $9B before each note. In the probe the attack began 33.0 ms after the
-  gate was set; in the demo, 14 of 15 later notes were still at $9B a
+  gate was set; in the tune, all 15 later notes were still at $9B a
   frame after it. The emulator's rate counter had to wrap before the
   attack rate took effect.
 - With decay 9 and sustain 4, the two-frame lead still reached 0 before
   every note, but on all 16 notes ENV3 had not started to fall one frame
-  after `hr_gate_off`. With a one-frame lead, ENV3 read $6D-$81 on the
+  after `hr_gate_off`. With a one-frame lead, ENV3 read $75-$81 on the
   frame before each note.
 
-Emulator gap, not a hardware claim: Martin Walker's *Citadel* diary
-(*Zzap!64* issue 41, September 1988) reports that an effect retriggered in
-quick succession with sustain 15 could go completely silent, and that
-sustain 14 or lower avoided it. reSID's envelope model describes the
-envelope counter flipping from $FF to $00 and freezing there after a
-release-then-attack at $FF. Emu198x 0.54.0 does not model that flip: here
-ENV3 stayed at $FF. So this check does not test the sustain-15 silence.
+The silent notes match a fault reported in 1988. Martin Walker's *Citadel*
+diary (*Zzap!64* issue 41, September 1988) says an effect retriggered in
+quick succession with sustain 15 could occasionally go completely silent,
+and that sustain 14 or lower avoided it. reSID's envelope model describes
+the envelope counter flipping from $FF to $00 and freezing there after a
+release-then-attack at $FF. Emu198x models that flip from 0.55.0; under
+0.54.0 ENV3 stayed at $FF and no note went silent.
+
+The flip depends on the cycle the gate clears, and Emu198x 0.55.0 doesn't
+model that part (emu198x/emu198x#2769): it silences a note at any timing.
+VICE 3.10 (x64sc, reSID 6581) doesn't. In a separate check, one VICE run of
+each program gave the same ENV3 log for `demo.prg` and `gate-off-only.prg`,
+but in `regate-in-place.prg` note 8 survived, so notes 2, 4, 6, 9, 11, 13
+and 15 went silent. With five more cycles before each gate change, VICE
+silenced none of the 16. Those runs aren't part of `verify.py`.
+
+The three programs turn interrupts off. With the KERNAL's timer interrupt
+left on, `wait_frame` sometimes missed raster line 255 and a note lasted
+nine frames. `env_log` can't show that, so the recorder checks the length of
+the demo's audio.
+
 Nobody has listened to the recordings as part of this check, and none of
 this has been measured on original hardware.
 
