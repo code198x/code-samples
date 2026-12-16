@@ -439,19 +439,19 @@ def check_probe(emulator, output):
     assert gate['frame_samples'][-1] == 0xff, gate['frame_samples']
     print(f"PASS gate off only: ENV3 was ${gate['env3_before_note']:02X} before the note; "
           f"the attack began {gate['ms_before_change']} ms after the gate", flush=True)
-    # Re-gated in place: the envelope never leaves the sustain level.
-    for name, level in (('regate15', 0xff), ('regate14', 0xee)):
-        case = cases[name]
-        assert min(case['fast_samples'] + case['frame_samples']) >= level, name
-        assert case['frame_samples'][-1] == level, (name, case['frame_samples'])
-    print('PASS re-gated in place: ENV3 stayed at or above the sustain level '
-          '($FF with sustain 15, $EE with sustain 14)', flush=True)
-    # Emulator observation, not a page claim: reSID documents the envelope
-    # counter flipping from $FF to $00 and freezing after a release-attack
-    # pair at $FF. This emulator does not model that, so sustain 15 shows no
-    # silence here. Recorded so a later release can be compared.
-    print(f"NOTE sustain 15 re-gated in place: lowest ENV3 "
-          f"${min(cases['regate15']['fast_samples']):02X}", flush=True)
+    # Re-gated in place at sustain 15: the attack carries the envelope past
+    # $FF to 0, where it stays. Sustain 14 never reads below its own level.
+    silent = cases['regate15']
+    assert silent['env3_before_note'] == 0xff, silent['env3_before_note']
+    assert silent['polls_before_change'] > 0, silent['polls_before_change']
+    assert silent['fast_samples'] == [0] * 256, silent['fast_samples']
+    assert silent['frame_samples'] == [0] * 10, silent['frame_samples']
+    kept = cases['regate14']
+    assert min(kept['fast_samples'] + kept['frame_samples']) >= 0xee, kept
+    assert kept['frame_samples'][-1] == 0xee, kept['frame_samples']
+    print(f"PASS re-gated in place: with sustain 15, ENV3 fell from $FF to 0 "
+          f"{silent['ms_before_change']} ms after the gate and stayed there; with "
+          f"sustain 14 it never read below $EE", flush=True)
     return {'source_sha256': sha(source), 'prg_sha256': sha(prg), 'cases': cases}
 
 
@@ -510,13 +510,28 @@ def check_programs(emulator, output):
         gap = [demo[i] for i in frames[NOTE_FRAMES - HR_LEAD:]]
         assert held == [0xff] * len(held) and gap == [0] * HR_LEAD, (frames, demo)
     assert result['demo']['silent_gaps_in_tune'] == NOTES - 1, result['demo']
+    # env_log counts the player's frames, not the machine's. If wait_frame
+    # misses one, only the length of the tune shows it.
+    frames_heard = NOTES * NOTE_FRAMES - HR_LEAD
+    expected_ms = frames_heard * FRAME_CYCLES / PAL_HZ * 1000
+    assert abs(result['demo']['tune_ms'] - expected_ms) < 15, (result['demo'], expected_ms)
     print(f"PASS demo: ENV3 read 0 on the last {HR_LEAD} frames of all {NOTES} notes; "
-          f"the audio has {NOTES - 1} silent gaps between them", flush=True)
+          f"the audio has {NOTES - 1} silent gaps between them and lasts "
+          f"{result['demo']['tune_ms']} ms ({frames_heard} frames)", flush=True)
+    # Re-gated in place, every second note goes silent. The first frame of a
+    # note can still read the level before it, so judge each note by the rest.
     regate = result['regate-in-place']
-    assert regate['env3_per_frame'] == [0xff] * (NOTES * NOTE_FRAMES), regate['env3_per_frame']
-    assert regate['silent_gaps_in_tune'] == 0, regate
-    print(f"PASS re-gate in place: ENV3 read $FF on every frame; no silent gap; "
-          f"lowest level {regate['lowest_level_in_tune']} of the loudest", flush=True)
+    log = regate['env3_per_frame']
+    rest = [{log[i] for i in frames[1:]} for frames in notes]
+    silent = [number for number, values in enumerate(rest, 1) if values == {0}]
+    full = [number for number, values in enumerate(rest, 1) if values == {0xff}]
+    regate['silent_notes'] = silent
+    assert silent == list(range(2, NOTES + 1, 2)), log
+    assert full == list(range(1, NOTES, 2)), log
+    # The last silent note comes after the last loud one, outside the tune.
+    assert regate['silent_gaps_in_tune'] == len(silent) - 1, regate
+    print(f"PASS re-gate in place: ENV3 read 0 from the second frame of notes {silent}; "
+          f"the other {len(full)} held $FF", flush=True)
     gate = result['gate-off-only']
     log = gate['env3_per_frame']
     starts = [log[frames[0]] for frames in notes[1:]]
@@ -582,8 +597,8 @@ def main():
         'ownership': check_ownership(args.emulator, out / 'ownership'),
         'probe': check_probe(args.emulator, out / 'probe'),
         'limits': 'Emulator observations; no original-hardware measurement or listening '
-                  'claim. Emu198x does not model the $FF-to-$00 envelope flip that reSID '
-                  'documents, so the sustain-15 silence reported in 1988 is not tested here.',
+                  'claim. The sustain-15 silence follows the $FF-to-$00 envelope flip that '
+                  'reSID documents, as this emulator models it.',
         'status': 'passed',
     }
     report['runs'] = check_programs(args.emulator, out)

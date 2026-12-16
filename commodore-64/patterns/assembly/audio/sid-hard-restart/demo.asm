@@ -18,6 +18,7 @@ HR_LEAD     = 2                     ; frames of hard restart before a note
 TUNE_LENGTH = 16
 
 start:
+    sei                             ; a KERNAL interrupt could hide line 255
     lda #$0f                        ; volume 15, no filter, voice 3 audible
     sta $d418
     lda #$20                        ; sawtooth
