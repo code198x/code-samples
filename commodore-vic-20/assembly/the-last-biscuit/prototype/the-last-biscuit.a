@@ -1,0 +1,1557 @@
+; The Last Biscuit: one-table prototype for an unexpanded VIC-20, as an 8 KB
+; cartridge. Eyes go to whoever is talking. Nobody may see you reach.
+!source "art/constants.a"
+SCR = $1000
+COL = $9400
+CHR = $1400
+WALL = $b8                      ; pale cyan wall, black border
+CLOTH = $18                     ; white tablecloth
+PALTOP = 38                     ; where the picture starts, in pairs of lines
+NTSCTOP = 25
+TABLETOP = 12*4                 ; the table starts 12 rows down, the border 23
+TABLEEND = 23*4+1
+HMAX = 44                       ; hand: 0 at rest, HMAX at the biscuit
+SAFE = 6                        ; this far out, nobody minds
+; where a guest looks
+LEFT = 0
+RIGHT = 1
+DOWN = 2                        ; at you, your hand and the biscuit
+UP = 3
+SHUT = 4
+NOONE = 255
+YOU = 3
+
+ptr = $02
+dst = $04
+tmp = $06
+tmp2 = $07
+seed = $08                      ; 2 bytes
+frame = $0a
+mode = $0b                      ; 0 title, 1 tea, 2 a pause with words, 3 over
+mtime = $0c
+after = $0d                     ; what follows the pause: 1 go on, 2 next tea, 3 over
+joy = $0e
+ojoy = $0f
+hit = $10                       ; newly pressed
+hand = $11
+ohand = $12
+vhand = $13                     ; the vicar's reach, 0 to 8
+ovhand = $14
+vtime = $15
+speaker = $16
+phase = $17                     ; 0 you're asking, 1 they answer, 2 they're running out
+stime = $18
+quiet = $19
+seen = $1a
+excuses = $1b
+tea = $1c
+half = $1d
+look = $20                      ; 3 each
+brow = $23
+gtime = $26
+gstate = $29                    ; 0 listening, 1 about to look round, 2 looking
+olook = $2c
+fresh = $2f                     ; how much a guest still has to say
+asked = $32
+mouth = $35
+omouth = $38
+sylt = $3b
+fxp = $3c                       ; 2 bytes
+fxt = $3e
+line = $3f
+col = $40
+late = $41
+vol = $42
+g = $43
+grabbed = $44
+dirtyt = $45
+tcol = $46
+still = $47
+split = $4a                     ; where those fall on this machine
+bottom = $4b
+last = $4c                      ; who was asked last
+again = $4d                     ; 1: the same person, twice running
+total = $4e                     ; how long this answer will be
+crept = $48
+moved = $49                     ; frames since the hand last moved, counting down
+ODD = 80                        ; how long a still hand can be looked at
+
+* = $a000
+ !word start
+ !word start
+ !byte $41,$30,$c3,$c2,$cd      ; "A0CBM": a cartridge
+start
+ sei
+ cld
+ ldx #$ff
+ txs
+ lda #$7f                       ; no interrupts: the raster keeps time
+ sta $911e
+ sta $912e
+ lda #0
+ sta $9113
+ tax
+clear
+ sta $00,x
+ sta SCR,x
+ sta SCR+$100,x
+ inx
+ bne clear
+ lda #$a7
+ sta seed
+ sta seed+1
+ ldx #15
+vicregs
+ lda regs,x
+ sta $9000,x
+ dex
+ bpl vicregs
+ ; American machines draw fewer lines: does the raster ever pass 131?
+ lda #PALTOP+TABLETOP
+ sta split
+ lda #PALTOP+TABLEEND
+ sta bottom
+ ldx #0
+ ldy #16                        ; a little over a frame
+whichtv
+ lda $9004
+ cmp #135
+ bcs european
+ inx
+ bne whichtv
+ dey
+ bne whichtv
+ lda #5
+ sta $9000
+ lda #NTSCTOP
+ sta $9001
+ lda #NTSCTOP+TABLETOP
+ sta split
+ lda #NTSCTOP+TABLEEND
+ sta bottom
+european
+ ; fixed characters and letters
+ lda #<fixed
+ sta ptr
+ lda #>fixed
+ sta ptr+1
+ lda #<CHR
+ sta dst
+ lda #>CHR
+ sta dst+1
+ ldx #6
+ ldy #0
+copychars
+ lda (ptr),y
+ sta (dst),y
+ iny
+ bne copychars
+ inc ptr+1
+ inc dst+1
+ dex
+ bne copychars
+ jsr table
+ jsr title
+loop
+ lda $9004                      ; did we miss the table?
+ cmp split
+ bcc intime
+ cmp bottom
+ bcs intime
+ inc late
+intime
+ lda $9004
+ cmp split
+ bcc intime
+ cmp bottom
+ bcs intime
+ lda #CLOTH
+ sta $900f
+atbottom
+ lda $9004
+ cmp bottom
+ bcc atbottom
+ lda #WALL
+ sta $900f
+ inc frame
+ lda frame
+ and #1
+ sta half
+ jsr faces
+ jsr drawhand
+ jsr drawvicar
+ jsr sound
+ jsr input
+ lda mode
+ beq attitle
+ cmp #1
+ beq atea
+ cmp #2
+ beq apause
+ jsr mind                       ; over: wait for a press
+ lda mtime
+ beq overkey
+ dec mtime
+ jmp loop
+overkey
+ lda hit
+ beq tologo
+ jsr title
+tologo
+ jmp loop
+attitle
+ jsr mind
+ lda hit
+ and #$20
+ beq tologo
+ lda frame
+ eor seed
+ sta seed
+ lda #3
+ sta excuses
+ lda #1
+ sta tea
+ jsr newtea
+ jmp loop
+atea
+ jsr ask
+ jsr reach
+ jsr talk
+ jsr mind
+ jsr vicar
+ jsr watch
+ jmp loop
+apause
+ jsr pullback
+ lda mtime
+ beq pausedone
+ dec mtime
+ lda mtime
+ cmp #90                        ; halfway through, your excuse
+ bne tologo
+ jsr secondhalf
+ jmp loop
+pausedone
+ lda after
+ cmp #2
+ beq nexttea
+ cmp #3
+ beq isover
+ lda #1                         ; the conversation picks up again
+ sta mode
+ lda #NOONE
+ sta speaker
+ jsr cleartext
+ jsr resetgaze
+ jsr hushed
+ jmp loop
+nexttea
+ lda tea
+ cmp #9
+ bcs sametea
+ inc tea
+sametea
+ jsr newtea
+ jmp loop
+isover
+ lda #3
+ sta mode
+ lda #60
+ sta mtime
+ jmp loop
+
+regs !byte 12,PALTOP,22,46,0,$cd,0,0,0,0,0,0,0,0,$9f,WALL
+
+random                          ; A = random; keeps X and Y
+ lda seed+1
+ lsr
+ rol seed
+ bcc random1
+ eor #$b4
+random1
+ sta seed+1
+ eor seed
+ rts
+
+; ---------------------------------------------------------------- setting the table
+table
+ ldx #0                         ; colours: hi-res black everywhere, then the rest
+table1
+ lda #0
+ sta COL,x
+ sta COL+$100,x
+ inx
+ bne table1
+ ldx #21
+ lda #EDGECH
+edge
+ sta SCR+12*22,x
+ pha
+ lda #8
+ sta COL+12*22,x
+ pla
+ dex
+ bpl edge
+ ; three faces
+ ldx #0
+face
+ lda facel,x
+ sta ptr
+ lda faceh,x
+ sta ptr+1
+ lda #<(SCR+3*22)
+ clc
+ adc faceat,x
+ sta dst
+ lda #>(SCR+3*22)
+ sta dst+1
+ jsr block79
+ lda fcoll,x
+ sta ptr
+ lda fcolh,x
+ sta ptr+1
+ lda #<(COL+3*22)
+ clc
+ adc faceat,x
+ sta dst
+ lda #>(COL+3*22)
+ sta dst+1
+ jsr block79
+ inx
+ cpx #3
+ bne face
+ ; plate colours, cups, the hand's cells
+ ldx #14
+platecols
+ ldy plateat,x
+ lda platecol,x
+ sta COL+13*22,y
+ dex
+ bpl platecols
+ lda cup
+ sta SCR+14*22+3
+ sta SCR+18*22+17
+ lda cup+1
+ sta SCR+14*22+4
+ sta SCR+18*22+18
+ lda cup+2
+ sta SCR+15*22+3
+ sta SCR+19*22+17
+ lda cup+3
+ sta SCR+15*22+4
+ sta SCR+19*22+18
+ lda #$0e
+ sta COL+14*22+3
+ sta COL+14*22+4
+ sta COL+15*22+3
+ sta COL+15*22+4
+ sta COL+18*22+17
+ sta COL+18*22+18
+ sta COL+19*22+17
+ sta COL+19*22+18
+ lda #<(SCR+16*22+9)
+ sta dst
+ lda #>(SCR+16*22+9)
+ sta dst+1
+ lda #HANDCH
+ sta tmp
+ ldx #7
+handcells
+ ldy #0
+ lda tmp
+ sta (dst),y
+ iny
+ clc
+ adc #7
+ sta (dst),y
+ iny
+ adc #7
+ sta (dst),y
+ lda dst+1                      ; its colour cell is $8400 higher
+ pha
+ clc
+ adc #$84
+ sta dst+1
+ lda #$0a
+ ldy #2
+handcol
+ sta (dst),y
+ dey
+ bpl handcol
+ pla
+ sta dst+1
+ inc tmp
+ lda dst
+ clc
+ adc #22
+ sta dst
+ bcc handrow
+ inc dst+1
+handrow
+ dex
+ bne handcells
+ ldx #8                         ; the vicar's side of the table
+vcols
+ lda #$0a
+ sta COL+13*22+13,x
+ sta COL+14*22+13,x
+ dex
+ bpl vcols
+ rts
+block79                         ; 7 wide, 9 high, from ptr to dst; keeps X
+ txa
+ pha
+ ldx #9
+block1
+ ldy #6
+block2
+ lda (ptr),y
+ sta (dst),y
+ dey
+ bpl block2
+ lda ptr
+ clc
+ adc #7
+ sta ptr
+ bcc block3
+ inc ptr+1
+block3
+ lda dst
+ clc
+ adc #22
+ sta dst
+ bcc block4
+ inc dst+1
+block4
+ dex
+ bne block1
+ pla
+ tax
+ rts
+facel !byte <face0,<face1,<face2
+faceh !byte >face0,>face1,>face2
+fcoll !byte <facecol0,<facecol1,<facecol2
+fcolh !byte >facecol0,>facecol1,>facecol2
+faceat !byte 0,8,15
+plateat !byte 8,9,10,11,12, 30,31,32,33,34, 52,53,54,55,56
+putplate                        ; carry set: with its biscuit
+ ldx #14
+putplate1
+ ldy plateat,x
+ bcs putplate2
+ lda noplate,x
+ jmp putplate3
+putplate2
+ lda plate,x
+putplate3
+ sta SCR+13*22,y
+ dex
+ bpl putplate1
+ rts
+
+title
+ lda #0
+ sta mode
+ sta hand
+ sta vhand
+ sta grabbed
+ sta excuses
+ lda #NOONE
+ sta speaker
+ jsr resetgaze
+ sec
+ jsr putplate
+ jsr clearstatus
+ jsr cleartext
+ lda #t_title-texts
+ jmp say
+newtea
+ lda #1
+ sta mode
+ lda #0
+ sta hand
+ sta vhand
+ sta grabbed
+ sta seen
+ sta crept
+ inc crept
+ sta asked
+ sta asked+1
+ sta asked+2
+ lda #NOONE
+ sta last
+ lda #3
+ sta fresh
+ sta fresh+1
+ sta fresh+2
+ lda #NOONE
+ sta speaker
+ jsr hushed
+ lda #24
+ sta quiet
+ lda #70
+ sta vtime
+ jsr resetgaze
+ jsr hushed
+ sec
+ jsr putplate
+ jsr status
+ ldx #0
+ stx tcol
+ lda #t_begin-texts
+ jmp say
+resetgaze
+ ldx #2
+resetgaze1
+ lda idlelook,x
+ sta look,x
+ lda #0
+ sta brow,x
+ sta gstate,x
+ sta mouth,x
+ lda #NOONE
+ sta olook,x
+ sta omouth,x
+ jsr random
+ and #31
+ clc
+ adc #30
+ sta gtime,x
+ dex
+ bpl resetgaze1
+ lda #NOONE
+ sta ohand
+ sta ovhand
+ rts
+idlelook !byte UP,RIGHT,UP
+
+; ---------------------------------------------------------------- words
+cleartext
+ ldx #43
+ lda #0
+cleartext1
+ sta SCR,x
+ dex
+ bpl cleartext1
+ rts
+say                             ; A = which text; two lines, colour in tcol
+ tax
+ lda texts,x
+ sta ptr
+ lda texts+1,x
+ sta ptr+1
+ ldx #43
+ lda tcol
+saycol
+ sta COL,x
+ dex
+ bpl saycol
+ ldy #0
+say1
+ lda (ptr),y
+ cmp #32
+ bne say2
+ lda #0
+ beq say3
+say2
+ jsr letter
+say3
+ sta SCR,y
+ iny
+ cpy #44
+ bne say1
+ rts
+letter                          ; A = ASCII to character
+ cmp #65
+ bcs letter_az
+ cmp #48
+ bcc letter_mark
+ cmp #58
+ bcc letter_09
+letter_mark
+ ldx #5
+letter1
+ cmp marks,x
+ beq letter2
+ dex
+ bpl letter1
+ lda #0
+ rts
+letter2
+ txa
+ clc
+ adc #FONTCH+27
+ rts
+letter_az
+ sec
+ sbc #64-FONTCH
+ rts
+letter_09
+ sec
+ sbc #48-FONTCH-33
+ rts
+marks !text ".,!?'-"
+status
+ ldx #6
+status1
+ lda w_excuse,x
+ jsr letterx
+ sta SCR+21*22,x
+ lda w_tea,x
+ jsr letterx
+ sta SCR+21*22+15,x
+ dex
+ bpl status1
+ lda excuses
+ clc
+ adc #FONTCH+33
+ sta SCR+22*22+3
+ lda tea
+ clc
+ adc #FONTCH+33
+ sta SCR+22*22+18
+ rts
+letterx
+ cmp #32
+ bne letterx1
+ lda #0
+ rts
+letterx1
+ stx tmp
+ jsr letter
+ ldx tmp
+ rts
+clearstatus
+ ldx #6
+ lda #0
+clearstatus1
+ sta SCR+21*22,x
+ sta SCR+21*22+15,x
+ dex
+ bpl clearstatus1
+ sta SCR+22*22+3
+ sta SCR+22*22+18
+ rts
+w_excuse !text "EXCUSES"
+w_tea !text "  TEA  "
+
+; ---------------------------------------------------------------- you
+input
+ lda joy
+ sta ojoy
+ lda $9111                      ; up 4, down 8, left 16, fire 32
+ eor #$ff
+ and #$3c
+ sta joy
+ lda #$7f
+ sta $9122
+ lda $9120
+ bmi input1
+ lda joy
+ ora #$80                       ; right
+ sta joy
+input1
+ lda #$ff
+ sta $9122
+ lda ojoy
+ eor #$ff
+ and joy
+ sta hit
+ rts
+ask                             ; left asks Gran, fire asks your aunt, right asks the vicar
+ lda speaker
+ cmp #NOONE
+ beq askfree
+ lda phase                      ; you can't ask while you're already asking
+ beq asked0
+askfree
+ ldx #0
+ lda hit
+ and #$10
+ bne doask
+ inx
+ lda hit
+ and #$20
+ bne doask
+ inx
+ lda hit
+ and #$80
+ bne doask
+asked0
+ rts
+doask
+ stx speaker
+ lda #0
+ sta phase
+ lda #18
+ sta stime
+ lda #0
+ cpx last
+ bne another
+ lda #1                         ; the same question, then
+ bne repeated
+another
+ inc asked,x
+repeated
+ sta again
+ stx last
+ cpx #2                         ; ask the vicar, and he sits back
+ bne doask1
+ lda #0
+ sta vhand
+ lda #60
+ sta vtime
+doask1
+ ldy #2                         ; everybody looks at you while you speak
+doask2
+ lda #DOWN
+ sta look,y
+ lda #0
+ sta brow,y
+ sta gstate,y
+ sta mouth,y
+ dey
+ bpl doask2
+ lda #2                         ; your words are in red
+ sta tcol
+ txa
+ asl
+ asl
+ asl
+ sta tmp
+ lda asked,x
+ and #3
+ asl
+ ora tmp
+ clc
+ adc #t_ask-texts
+ jmp say
+
+reach                           ; up creeps, down or letting go does not give it back
+ lda joy
+ and #8
+ bne pullback
+ lda joy
+ and #4
+ beq reach0
+ lda speaker
+ cmp #NOONE
+ beq reach1
+ lda phase
+ beq reach0                     ; not while you're talking
+reach1
+ dec crept
+ bne reach0
+ lda #6
+ sta crept
+ inc hand
+ lda #4
+ sta moved
+ lda hand
+ cmp #HMAX
+ bcc reach0
+ jmp take
+reach0
+ rts
+pullback
+ lda hand
+ sec
+ sbc #2
+ bcs pullback1
+ lda #0
+pullback1
+ cmp hand
+ beq pullback2
+ sta hand
+ lda #4
+ sta moved
+pullback2
+ rts
+take
+ lda #1
+ sta grabbed
+ clc
+ jsr putplate
+ lda #RIGHT                     ; and everyone looks at the vicar
+ sta look
+ sta look+1
+ lda #DOWN
+ sta look+2
+ lda #1
+ sta brow
+ sta brow+1
+ sta brow+2
+ lda #0
+ sta mouth
+ sta mouth+1
+ sta vhand
+ lda #3
+ sta mouth+2
+ lda #2
+ sta mode
+ sta after
+ lda #200
+ sta mtime
+ lda #NOONE
+ sta speaker
+ lda #<fx_crunch
+ ldy #>fx_crunch
+ jsr playfx
+ ldx #5
+ stx tcol
+ lda #t_gone-texts
+ jmp say
+
+; ---------------------------------------------------------------- conversation
+talk
+ lda half
+ bne talk0
+ ldx speaker
+ cpx #NOONE
+ beq silence
+ dec stime
+ bne talk0
+ lda phase
+ beq answer
+ cmp #1
+ beq runout
+ lda #NOONE                     ; finished
+ sta speaker
+ jsr hushed
+ lda #0
+ sta mouth,x
+ sta brow,x
+ jmp cleartext
+hushed                          ; a short silence, then heads turn one by one
+ lda #14
+ sta quiet
+ lda #0
+ sta still
+ ldy #2
+hushed1
+ jsr random
+ and #15
+ clc
+ adc #4
+ sta gtime,y
+ lda #0
+ sta gstate,y
+ dey
+ bpl hushed1
+ rts
+talk0
+ rts
+silence                         ; nobody talking: one by one, they look at the biscuit
+ lda quiet
+ beq stillness
+ dec quiet
+ rts
+stillness                       ; nobody can bear it for long
+ inc still
+ lda still
+ cmp #110
+ bcc talk0
+ ldx #0
+ stx still
+ lda #1
+ sta fresh
+ stx speaker
+ stx last
+ stx again
+ jmp answer
+runout
+ lda #2
+ sta phase
+ lda #14
+ sta stime
+ lda #1
+ sta brow,x
+ rts
+answer
+ lda #1
+ sta phase
+ jsr length
+ ldy again
+ beq notagain
+ lda #26
+notagain
+ sta stime
+ sta total
+ lda fresh,x                    ; they have less to say each time you ask
+ beq answer1
+ dec fresh,x
+answer1
+ ldy #2                         ; and the others have thought of something
+answer2
+ cpy speaker
+ beq answer3
+ lda fresh,y
+ cmp #3
+ bcs answer3
+ clc
+ adc #1
+ sta fresh,y
+answer3
+ lda #0
+ sta gstate,y
+ jsr random
+ and #63
+ clc
+ adc #35
+ sta gtime,y
+ dey
+ bpl answer2
+ ldy #2                         ; eyes go to whoever is talking
+answer4
+ cpy speaker
+ beq answer5
+ lda again                      ; unless you're being strange
+ beq answer8
+ lda #DOWN
+ bne answer6
+answer8
+ lda #LEFT
+ cpy speaker
+ bcs answer6
+ lda #RIGHT
+answer6
+ sta look,y
+answer5
+ dey
+ bpl answer4
+ lda voicecol,x
+ sta tcol
+ lda again
+ beq answer7
+ lda #t_again-texts
+ jmp say
+answer7
+ txa
+ asl
+ asl
+ asl
+ sta tmp
+ lda asked,x
+ and #3
+ asl
+ ora tmp
+ clc
+ adc #t_reply-texts
+ jmp say
+voicecol !byte 4,0,6
+length                          ; A = how long guest X will go on
+ cpx #1
+ bne length1
+ lda asked+1                    ; your aunt is short with you, until it's gossip
+ and #3
+ cmp #3
+ beq gossip
+ lda #28
+ rts
+gossip
+ lda #150
+ rts
+length1
+ txa
+ asl
+ asl
+ ora fresh,x
+ tay
+ lda lengths,y
+ rts
+lengths !byte 24,45,85,125, 0,0,0,0, 24,45,70,90
+
+; ---------------------------------------------------------------- where everyone looks
+mind
+ lda half
+ bne mind0
+ ldx #2
+mind1
+ stx g
+ jsr onemind
+ ldx g
+ dex
+ bpl mind1
+mind0
+ rts
+onemind
+ cpx speaker
+ bne listener
+ lda phase                      ; the speaker looks at you, then loses themselves in it
+ beq mind0
+ cmp #2
+ beq speakend
+ lda again
+ bne mind0
+ lda total
+ sec
+ sbc stime
+ cmp #3
+ bcc mind0
+ lda dreamy,x
+ sta look,x
+ rts
+speakend
+ lda stime
+ cmp #4
+ bcs mind0
+ lda #DOWN
+ sta look,x
+ rts
+dreamy !byte SHUT,UP,UP
+listener
+ lda speaker
+ cmp #NOONE
+ bne glance
+ lda quiet                      ; silence falls
+ bne mind0
+ lda gstate,x
+ cmp #2
+ beq mind0
+ dec gtime,x
+ bne mind0
+ lda gstate,x
+ bne quietlook
+ lda #1
+ sta gstate,x
+ sta brow,x
+ lda #12
+ sta gtime,x
+ rts
+quietlook
+ lda #2
+ sta gstate,x
+ lda #DOWN
+ sta look,x
+ lda mode                       ; on the title they lose interest again
+ bne mind0
+ lda #60
+ sta quiet
+ lda #0
+ sta gstate,x
+ lda #50
+ sta gtime,x
+ rts
+glance
+ lda phase
+ beq mind0
+ dec gtime,x
+ bne mind2
+ lda gstate,x
+ beq aboutto
+ cmp #1
+ beq lookround
+ lda #0                         ; back to the conversation
+ sta gstate,x
+ sta brow,x
+ jsr random
+ and #63
+ clc
+ adc #50
+ sec
+ sbc tea
+ sbc tea
+ sbc tea
+ sta gtime,x
+ lda #LEFT
+ cpx speaker
+ bcs glance1
+ lda #RIGHT
+glance1
+ sta look,x
+mind2
+ rts
+aboutto                         ; a raised eyebrow is your warning
+ lda #1
+ sta gstate,x
+ sta brow,x
+ lda #14                        ; less of one at each new tea
+ sec
+ sbc tea
+ sta gtime,x
+ rts
+lookround
+ lda #2
+ sta gstate,x
+ lda #DOWN
+ sta look,x
+ lda #18
+ sta gtime,x
+ rts
+
+; ---------------------------------------------------------------- the vicar wants it too
+vicar
+ lda half
+ bne vicar0
+ lda speaker
+ cmp #2
+ beq vicar0
+ lda look                       ; he stops while anyone might notice
+ cmp #DOWN
+ beq vicar0
+ lda look+1
+ cmp #DOWN
+ beq vicar0
+ dec vtime
+ bne vicar0
+ lda #38
+ sec
+ sbc tea
+ sbc tea
+ sbc tea
+ sta vtime
+ inc vhand
+ lda #<fx_creep
+ ldy #>fx_creep
+ jsr playfx
+ lda vhand
+ cmp #8
+ bcc vicar0
+ clc                            ; he has it
+ jsr putplate
+ lda #0
+ sta vhand
+ lda #RIGHT
+ sta look
+ sta look+1
+ lda #SHUT
+ sta look+2
+ lda #2
+ sta mouth+2
+ sta mode
+ lda #3
+ sta after
+ lda #200
+ sta mtime
+ lda #<fx_crunch
+ ldy #>fx_crunch
+ jsr playfx
+ ldx #6
+ stx tcol
+ lda #t_vicar-texts
+ jsr say
+vicar0
+ rts
+
+; ---------------------------------------------------------------- has anyone seen?
+watch
+ lda mode
+ cmp #1
+ bne watch0
+ lda hand
+ cmp #SAFE
+ bcc unseen
+ ldx #2
+watch1
+ lda look,x
+ cmp #DOWN
+ beq watched
+ dex
+ bpl watch1
+unseen                          ; suspicion fades
+ lda seen
+ beq watch0
+ dec seen
+watch0
+ lda moved
+ beq watch2
+ dec moved
+watch2
+ rts
+watched
+ lda #1                         ; a still hand only looks odd after a while
+ ldy moved
+ beq watched1
+ lda #12                        ; a moving one is caught
+watched1
+ clc
+ adc seen
+ sta seen
+ cmp #ODD/2
+ bcc watch0
+ ldy #3                         ; oh?
+ sty mouth,x
+ cmp #ODD
+ bcc watch0
+ ldx #2                         ; everybody turns
+caught1
+ lda #DOWN
+ sta look,x
+ lda #1
+ sta brow,x
+ lda #0
+ sta mouth,x
+ dex
+ bpl caught1
+ lda #0
+ sta seen
+ sta vhand
+ lda #NOONE
+ sta speaker
+ lda #2
+ sta mode
+ lda #180
+ sta mtime
+ lda #1
+ sta after
+ dec excuses
+ bne caught2
+ lda #3
+ sta after
+caught2
+ jsr status
+ lda #<fx_caught
+ ldy #>fx_caught
+ jsr playfx
+ lda #4
+ sta tcol
+ lda excuses
+ asl
+ clc
+ adc #t_caught-texts
+ jmp say
+secondhalf
+ lda #2
+ sta tcol
+ lda after
+ cmp #2
+ beq blame
+ lda vhand
+ lda after
+ cmp #3
+ bne excuse
+ lda excuses                    ; the vicar's win has no second half
+ bne secondhalf0
+excuse
+ lda excuses
+ asl
+ clc
+ adc #t_excuse-texts
+ jmp say
+blame
+ lda #4
+ sta tcol
+ lda #<fx_win
+ ldy #>fx_win
+ jsr playfx
+ lda #t_blame-texts
+ jmp say
+secondhalf0
+ rts
+
+; ---------------------------------------------------------------- drawing
+faces                           ; redraw one guest's eyes and mouth if they've changed
+ ldx #2
+faces1
+ lda brow,x
+ asl
+ asl
+ clc
+ adc brow,x                     ; brow x 5 + look
+ adc look,x
+ cmp olook,x
+ beq faces2
+ sta olook,x
+ stx g
+ jsr drawEyes
+ ldx g
+faces2
+ lda mouth,x
+ cmp omouth,x
+ beq faces3
+ sta omouth,x
+ stx g
+ jsr drawMouth
+ ldx g
+faces3
+ dex
+ bpl faces1
+ rts
+drawEyes                        ; A = pose, X = guest: 48 bytes
+ tay
+ lda eyeposel,y
+ sta ptr
+ lda eyeposeh,y
+ sta ptr+1
+ lda eyechl,x
+ sta dst
+ lda eyechh,x
+ sta dst+1
+ ldy #47
+ bne copydown
+drawMouth
+ tay
+ lda mouthl,y
+ sta ptr
+ lda mouthh,y
+ sta ptr+1
+ lda mouthchl,x
+ sta dst
+ lda mouthchh,x
+ sta dst+1
+ ldy #23
+copydown
+ lda (ptr),y
+ sta (dst),y
+ dey
+ bpl copydown
+ rts
+eyeposel !byte <eyes,<(eyes+48),<(eyes+96),<(eyes+144),<(eyes+192),<(eyes+240),<(eyes+288),<(eyes+336),<(eyes+384),<(eyes+432)
+eyeposeh !byte >eyes,>(eyes+48),>(eyes+96),>(eyes+144),>(eyes+192),>(eyes+240),>(eyes+288),>(eyes+336),>(eyes+384),>(eyes+432)
+eyechl !byte <(CHR+EYECH*8),<(CHR+EYECH*8+48),<(CHR+EYECH*8+96)
+eyechh !byte >(CHR+EYECH*8),>(CHR+EYECH*8+48),>(CHR+EYECH*8+96)
+mouthl !byte <mouths,<(mouths+24),<(mouths+48),<(mouths+72)
+mouthh !byte >mouths,>(mouths+24),>(mouths+48),>(mouths+72)
+mouthchl !byte <(CHR+MOUTHCH*8),<(CHR+MOUTHCH*8+24),<(CHR+MOUTHCH*8+48)
+mouthchh !byte >(CHR+MOUTHCH*8),>(CHR+MOUTHCH*8+24),>(CHR+MOUTHCH*8+48)
+HANDRAM = CHR+HANDCH*8
+drawhand                        ; three columns of 56 lines, slid down by HMAX - hand
+ lda hand
+ cmp ohand
+ beq drawhand0
+ sta ohand
+ lda #HMAX
+ sec
+ sbc hand
+ tax                            ; X = first line that shows the hand
+ beq drawhand3
+ ldy #0
+drawhand1
+ lda #0
+ sta HANDRAM,y
+ sta HANDRAM+56,y
+ sta HANDRAM+112,y
+ iny
+ dex
+ bne drawhand1
+ jmp drawhand4
+drawhand3
+ ldy #0
+drawhand4
+ lda hand_art,x
+ sta HANDRAM,y
+ lda hand_art+56,x
+ sta HANDRAM+56,y
+ lda hand_art+112,x
+ sta HANDRAM+112,y
+ inx
+ iny
+ cpy #56
+ bne drawhand4
+drawhand0
+ rts
+drawvicar
+ lda vhand
+ cmp ovhand
+ beq drawhand0
+ sta ovhand
+ ldx #8                         ; clear his side
+drawvicar1
+ lda #0
+ sta SCR+13*22+13,x
+ sta SCR+14*22+13,x
+ dex
+ bpl drawvicar1
+ lda #8
+ sec
+ sbc vhand
+ tax                            ; first cell of his fingers
+ ldy #0
+drawvicar2
+ cpx #9
+ bcs drawhand0
+ lda vhand_top,y
+ sta SCR+13*22+13,x
+ lda vhand_low,y
+ sta SCR+14*22+13,x
+ inx
+ cpy #3
+ beq drawvicar2
+ iny
+ bne drawvicar2
+
+; ---------------------------------------------------------------- sound
+playfx
+ sta fxp
+ sty fxp+1
+ lda #0
+ sta fxt
+ rts
+sound
+ lda fxp+1
+ beq voices
+ lda fxt
+ beq sound1
+ dec fxt
+ rts
+sound1
+ ldy #0                         ; frames, voice, pitch
+ lda #0
+ sta $900a
+ sta $900b
+ sta $900c
+ sta $900d
+ lda (fxp),y
+ bne sound2
+ sta fxp+1
+ rts
+sound2
+ sta fxt
+ iny
+ lda (fxp),y
+ tax
+ iny
+ lda (fxp),y
+ sta $900a,x
+ lda fxp
+ clc
+ adc #3
+ sta fxp
+ bcc sound3
+ inc fxp+1
+sound3
+ rts
+voices                          ; everyone talks in their own squeak
+ ldx speaker
+ cpx #NOONE
+ beq hush
+ lda sylt
+ beq syllable
+ dec sylt
+ rts
+syllable
+ jsr random
+ and #3
+ clc
+ adc #4
+ sta sylt
+ lda #0
+ sta $900a
+ sta $900b
+ sta $900c
+ lda phase
+ beq yourvoice
+ jsr random
+ and #3
+ cmp #3
+ bne syllable1
+ lda #0
+syllable1
+ sta mouth,x
+ beq hush1
+ jsr random
+ and voicewide,x
+ clc
+ adc voicelow,x
+ ldy voicech,x
+ sta $900a,y
+hush1
+ rts
+yourvoice
+ jsr random
+ and #15
+ ora #$d0
+ sta $900b
+ rts
+hush
+ lda #0
+ sta $900a
+ sta $900b
+ sta $900c
+ sta $900d
+ rts
+voicech !byte 2,1,0
+voicelow !byte 205,200,178
+voicewide !byte 31,7,15
+fx_creep !byte 2,3,200, 0
+fx_crunch !byte 5,3,180, 4,0,0, 5,3,190, 4,0,0, 7,3,170, 0
+fx_caught !byte 6,1,220, 6,1,200, 16,1,180, 0
+fx_win !byte 5,2,215, 5,2,223, 5,2,228, 12,2,235, 0
+
+; ---------------------------------------------------------------- words: two lines of 22
+texts
+t_title !word x_title
+t_begin !word x_begin
+t_gone !word x_gone
+t_blame !word x_blame
+t_vicar !word x_vicar
+t_again !word x_again
+t_caught !word x_have,x_c2,x_c1
+t_excuse !word x_no,x_e2,x_e1
+t_ask !word x_ag0,x_ag1,x_ag2,x_ag3,x_aa0,x_aa1,x_aa2,x_aa3,x_av0,x_av1,x_av2,x_av3
+t_reply !word x_rg0,x_rg1,x_rg2,x_rg3,x_ra0,x_ra1,x_ra2,x_ra3,x_rv0,x_rv1,x_rv2,x_rv3
+;                 1234567890123456789012
+x_title !text    "   THE LAST BISCUIT   "
+        !text    "      PRESS FIRE      "
+x_begin !text    "ONE LEFT. DON'T LET   "
+        !text    "ANYONE SEE YOU WANT IT"
+x_gone !text     "WHERE DID THAT LAST   "
+       !text     "BISCUIT GO?           "
+x_blame !text    "VICAR!                "
+        !text    "                      "
+x_vicar !text    "FORGIVE ME.           "
+        !text    "I AM ONLY HUMAN.      "
+x_again !text    "BUT YOU'VE ONLY JUST  "
+        !text    "ASKED ME.             "
+x_have !text     "OH, DO HAVE IT, DEAR. "
+       !text     "                      "
+x_c1 !text       "WHAT ARE YOU DOING?   "
+     !text       "                      "
+x_c2 !text       "YOU'RE DOING IT AGAIN."
+     !text       "                      "
+x_no !text       "NO, NO. I COULDN'T.   "
+     !text       "                      "
+x_e1 !text       "THERE WAS A FLY.      "
+     !text       "                      "
+x_e2 !text       "I WAS ADMIRING YOUR   "
+     !text       "PLATE.                "
+x_ag1 !text      "HOW'S YOUR KNEE, GRAN?"
+      !text      "                      "
+x_rg1 !text      "OOH! WELL. IT STARTED "
+      !text      "ON A TUESDAY..        "
+x_ag2 !text      "DID YOU HAVE BISCUITS "
+      !text      "IN YOUR DAY?          "
+x_rg2 !text      "ONE A YEAR. WE SHARED "
+      !text      "IT WITH THE HORSE.    "
+x_ag3 !text      "WHAT ABOUT THE GOOSE? "
+      !text      "                      "
+x_rg3 !text      "IT LOOKED AT ME, AND I"
+      !text      "LOOKED AT IT..        "
+x_ag0 !text      "IS THAT A NEW HAT?    "
+      !text      "                      "
+x_rg0 !text      "THIS IS MY HAIR, DEAR."
+      !text      "I GREW IT MYSELF.     "
+x_aa1 !text      "ARE YOU WELL, AUNTIE? "
+      !text      "                      "
+x_ra1 !text      "YES.                  "
+      !text      "                      "
+x_aa2 !text      "LOVELY WEATHER.       "
+      !text      "                      "
+x_ra2 !text      "IS IT.                "
+      !text      "                      "
+x_aa3 !text      "HEARD ANY NEWS?       "
+      !text      "                      "
+x_ra3 !text      "I DON'T GOSSIP. BUT   "
+      !text      "HER AT NUMBER NINE..  "
+x_aa0 !text      "WARM IN HERE.         "
+      !text      "                      "
+x_ra0 !text      "THEN TAKE YOUR COAT   "
+      !text      "OFF.                  "
+x_av1 !text      "HOW'S THE ROOF, VICAR?"
+      !text      "                      "
+x_rv1 !text      "THERE IS NO ROOF. WE  "
+      !text      "CALL IT AN OPEN DAY.  "
+x_av2 !text      "GOOD TURNOUT ON       "
+      !text      "SUNDAY?               "
+x_rv2 !text      "TWO. ONE WAS A PIGEON."
+      !text      "IT STAYED FOR TEA.    "
+x_av3 !text      "WRITING A SERMON?     "
+      !text      "                      "
+x_rv3 !text      "YES. ON GREED. IT'S..."
+      !text      "I'VE LOST MY PLACE.   "
+x_av0 !text      "MORE TEA, VICAR?      "
+      !text      "                      "
+x_rv0 !text      "I SHOULDN'T. I HAVE   "
+      !text      "HAD ELEVEN.           "
+!source "art/art.a"
+!fill $c000-*,255

@@ -1,0 +1,13 @@
+; The least a VIC-20 needs to start a cartridge: a stand-in for Commodore's own
+; start-up ROM, so the checks can run without it. A real machine doesn't need it.
+* = $e000
+reset
+ sei
+ cld
+ ldx #$ff
+ txs
+ jmp ($a000)
+nothing
+ rti
+!fill $fffa-*,0
+ !word nothing, reset, nothing
