@@ -46,7 +46,9 @@ through the ROM with a typed `RUN` and:
   and that X and Y survive;
 - samples ENV3 ($D41C) every 15 cycles around a note start, with the
   screen blanked, for a two-frame and a one-frame hard restart, the
-  gate-off-only mistake, and sustain 15 and 14 re-gated in place;
+  gate-off-only mistake, and sustain 14 re-gated in place;
+- re-gates a sustain-15 note in place in nine programs, each clearing the
+  gate one cycle later than the last, and checks which notes go silent;
 - runs the demo, both mistakes and two edits of the demo (a plucked
   instrument, and the same with a one-frame lead), reads the ENV3 level
   each one logs per frame, and captures and measures their audio;
@@ -54,8 +56,8 @@ through the ROM with a typed `RUN` and:
 
 The retained [results](verification/evidence/results.json) give source,
 program, audio and tool hashes and the measured values. They came from
-the Asm198x 0.0.94 and Emu198x 0.55.0 releases (aarch64-apple-darwin),
-model `pal`: a breadbin C64 with the 6581 SID. CI rebuilds the seven
+the Asm198x 0.0.94 and Emu198x 0.57.0 releases (aarch64-apple-darwin),
+model `pal`: a breadbin C64 with the 6581 SID. CI rebuilds the sixteen
 programs with the pinned assembler and compares their bytes. All three
 maintained programs also assemble byte for byte the same with ACME 0.97.
 
@@ -64,10 +66,12 @@ Measured on that configuration:
 - With the hard restart, ENV3 read 0 on the last two frames of every note.
   The next attack started at once and reached peak within 2,190 cycles.
   The audio has a silent gap before each of the 15 later notes.
-- Re-gated in place, every second note went silent: ENV3 read 0 from the
-  second frame of notes 2, 4, 6 and so on to 16. The other eight held $FF.
-  In the probe the envelope fell from $FF to 0 33.1 ms after the gate was
-  set, and stayed there. With sustain 14 it never read below $EE.
+- Re-gated in place, seven of the 16 notes went silent: ENV3 read 0 from the
+  second frame of notes 2, 4, 6, 8, 11, 13 and 15. The other nine held $FF.
+- Of the nine neighbouring cycles, seven silenced the note: ENV3 held $FF
+  for 33.1 ms after the gate was set, then fell to 0 and stayed there. On the
+  other two, ENV3 read $FE just after the gate was set, and the note
+  survived. With sustain 14 it never read below $EE.
 - With the gate cleared early but the envelope kept, ENV3 had fallen only
   to $9B before each note. In the probe the attack began 33.0 ms after the
   gate was set; in the tune, all 15 later notes were still at $9B a
@@ -83,16 +87,18 @@ diary (*Zzap!64* issue 41, September 1988) says an effect retriggered in
 quick succession with sustain 15 could occasionally go completely silent,
 and that sustain 14 or lower avoided it. reSID's envelope model describes
 the envelope counter flipping from $FF to $00 and freezing there after a
-release-then-attack at $FF. Emu198x models that flip from 0.55.0; under
-0.54.0 ENV3 stayed at $FF and no note went silent.
+release-then-attack at $FF.
 
-The flip depends on the cycle the gate clears, and Emu198x 0.55.0 doesn't
-model that part (emu198x/emu198x#2769): it silences a note at any timing.
-VICE 3.10 (x64sc, reSID 6581) doesn't. In a separate check, one VICE run of
-each program gave the same ENV3 log for `demo.prg` and `gate-off-only.prg`,
-but in `regate-in-place.prg` note 8 survived, so notes 2, 4, 6, 9, 11, 13
-and 15 went silent. With five more cycles before each gate change, VICE
-silenced none of the 16. Those runs aren't part of `verify.py`.
+The flip depends on the cycle the gate clears. At decay rate 0 the rate
+counter matches every nine cycles. If a match is on its way when the gate
+clears, the release steps the level to $FE first, and the attack then climbs
+back to $FF instead of past it. Emu198x models that from 0.57.0. 0.55.0 and
+0.56.0 silenced a note at any timing, and 0.54.0 silenced none.
+
+The notes that fail also depend on where the counter was when the program
+started. VICE 3.10 (x64sc, reSID 6581) gave notes 2, 4, 6, 9, 11, 13 and 15
+in one run and other patterns in others. Its ENV3 logs for `demo.prg` and
+`gate-off-only.prg` matched Emu198x's. Those runs aren't part of `verify.py`.
 
 The three programs turn interrupts off. With the KERNAL's timer interrupt
 left on, `wait_frame` sometimes missed raster line 255 and a note lasted

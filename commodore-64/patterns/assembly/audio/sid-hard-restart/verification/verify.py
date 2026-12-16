@@ -7,7 +7,9 @@ from its own ROMs, each started with a typed RUN:
   bytes they write and which registers they keep;
 - probe: the routines on voice 3 with the screen blanked, sampling ENV3
   ($D41C) around a note start for the hard restart and for the two
-  mistakes;
+  mistakes, with the first mistake at sustain 14;
+- sweep: the first mistake at sustain 15, with the gate cleared on each of
+  nine neighbouring cycles;
 - demo and the two mistakes: the maintained programs, with the envelope
   level each one logs every frame and their audio captured and measured.
 
@@ -29,7 +31,8 @@ ROOT = Path(__file__).resolve().parents[1]
 # The assembler every program is built with; main() sets it from --assembler.
 ASSEMBLER = 'asm198x'
 # Each program the machine loads, relative to the output folder.
-PROGRAMS = ('ownership/ownership.prg', 'probe/probe.prg', 'demo/demo.prg',
+PROGRAMS = ('ownership/ownership.prg', 'probe/probe.prg',
+            *(f'sweep/sweep-{later}.prg' for later in range(9)), 'demo/demo.prg',
             'regate-in-place/regate-in-place.prg', 'gate-off-only/gate-off-only.prg',
             'pluck/pluck.prg', 'pluck-lead1/pluck-lead1.prg')
 # The maintained programs: output name and source, relative to ROOT.
@@ -147,18 +150,7 @@ start:
     ldx #>gate_only
     jsr start_and_sample
 
-    ; Mistake: the gate clears and sets a few cycles apart, sustain 15.
-    jsr hold_note
-    lda hr_wave
-    sta SID_VOICE + 4
-    lda #<regate15
-    ldx #>regate15
-    jsr start_and_sample
-    jsr hr_gate_off
-    ldy #2
-    jsr wait_frames
-
-    ; The same with sustain 14.
+    ; Mistake: the gate clears and sets a few cycles apart, sustain 14.
     lda #$20
     ldx #$00
     ldy #$e8
@@ -274,12 +266,38 @@ hr1: !fill 270, 0
 * = $1400
 gate_only: !fill 270, 0
 * = $1600
-regate15: !fill 270, 0
-* = $1800
 regate14: !fill 270, 0
 done: !byte 0
 '''
-CASES = ('hr2', 'hr1', 'gate_only', 'regate15', 'regate14')
+CASES = ('hr2', 'hr1', 'gate_only', 'regate14')
+
+# The same mistake with sustain 15, where the cycle the gate clears decides
+# what happens. At decay rate 0 the envelope's rate counter matches every nine
+# cycles, so nine programs, each clearing the gate one cycle later than the
+# last, cover every case.
+SWEEP_CYCLES = 9
+SWEEP = PROBE[:PROBE.index('    ; Hard restart two frames')] + '''    jsr hold_note
+PAD
+    lda hr_wave
+    sta SID_VOICE + 4
+    lda #<regate15
+    ldx #>regate15
+    jsr start_and_sample
+''' + PROBE[PROBE.index('''
+    lda #1
+    sta done'''):PROBE.index('* = $1000')] + '''* = $1000
+regate15: !fill 270, 0
+done: !byte 0
+'''
+
+
+def sweep_source(later):
+    """The sweep program that clears the gate `later` cycles after the first."""
+    cycles = later + 2      # the shortest delay an instruction can make
+    odd = cycles % 2
+    pad = ['    bit $ea                 ; 3'] * odd
+    pad += ['    nop                     ; 2'] * ((cycles - 3 * odd) // 2)
+    return SWEEP.replace('PAD', '\n'.join(pad))
 
 
 def sha(path):
@@ -314,6 +332,14 @@ def write_variant(output, name):
     return path
 
 
+def write_sweep(output, later):
+    """Write and assemble one of the sweep's programs."""
+    output.mkdir(parents=True, exist_ok=True)
+    source = output / f'sweep-{later}.asm'
+    source.write_text(sweep_source(later))
+    return assemble(source, output, source.stem)
+
+
 def build_programs(assembler, output):
     """Assemble every program the record lists into output, without the emulator."""
     global ASSEMBLER
@@ -323,6 +349,8 @@ def build_programs(assembler, output):
         (out / name).mkdir(parents=True, exist_ok=True)
         (out / name / (name + '.asm')).write_text(text)
         assemble(out / name / (name + '.asm'), out / name, name)
+    for later in range(SWEEP_CYCLES):
+        write_sweep(out / 'sweep', later)
     for name, source in MAINTAINED:
         assemble(ROOT / source, out / name, name)
     for name in VARIANTS:
@@ -439,20 +467,44 @@ def check_probe(emulator, output):
     assert gate['frame_samples'][-1] == 0xff, gate['frame_samples']
     print(f"PASS gate off only: ENV3 was ${gate['env3_before_note']:02X} before the note; "
           f"the attack began {gate['ms_before_change']} ms after the gate", flush=True)
-    # Re-gated in place at sustain 15: the attack carries the envelope past
-    # $FF to 0, where it stays. Sustain 14 never reads below its own level.
-    silent = cases['regate15']
-    assert silent['env3_before_note'] == 0xff, silent['env3_before_note']
-    assert silent['polls_before_change'] > 0, silent['polls_before_change']
-    assert silent['fast_samples'] == [0] * 256, silent['fast_samples']
-    assert silent['frame_samples'] == [0] * 10, silent['frame_samples']
+    # Re-gated in place at sustain 14, the note never drops far below its own
+    # level: the release may take one step before the attack.
     kept = cases['regate14']
-    assert min(kept['fast_samples'] + kept['frame_samples']) >= 0xee, kept
+    lowest = min(kept['fast_samples'] + kept['frame_samples'])
+    assert lowest >= 0xed, kept
     assert kept['frame_samples'][-1] == 0xee, kept['frame_samples']
-    print(f"PASS re-gated in place: with sustain 15, ENV3 fell from $FF to 0 "
-          f"{silent['ms_before_change']} ms after the gate and stayed there; with "
-          f"sustain 14 it never read below $EE", flush=True)
+    print(f"PASS re-gated in place, sustain 14: ENV3 never read below ${lowest:02X}",
+          flush=True)
     return {'source_sha256': sha(source), 'prg_sha256': sha(prg), 'cases': cases}
+
+
+def check_sweep(emulator, output):
+    """Re-gate a sustain-15 note on nine neighbouring cycles."""
+    results = []
+    for later in range(SWEEP_CYCLES):
+        prg, symbols, listing = write_sweep(output, later)
+        first, second, done = run(emulator, prg, output, prg.stem, 60, [
+            (symbols['regate15'], 256), (symbols['regate15'] + 256, 14), (symbols['done'], 1)])
+        assert done == [1], later
+        record = first + second
+        polls = record[2] | record[3] << 8
+        tail = set(record[260:270])
+        assert tail in ({0}, {0xff}), (later, record)
+        results.append({'cycles_later': later, 'prg_sha256': sha(prg),
+                        'env3_after_note_on': record[1],
+                        'ms_before_change': round(polls * 15 / PAL_HZ * 1000, 2),
+                        'silent': tail == {0}})
+    survived = [r['cycles_later'] for r in results if not r['silent']]
+    assert 0 < len(survived) < SWEEP_CYCLES, results
+    # A silent note holds $FF, then drops to 0 when the rate counter wraps. A
+    # note survives because the release took a step, to $FE, first.
+    for result in results:
+        assert result['env3_after_note_on'] == (0xff if result['silent'] else 0xfe), result
+    waits = [r['ms_before_change'] for r in results if r['silent']]
+    print(f"PASS re-gated in place, sustain 15: of {SWEEP_CYCLES} neighbouring cycles, "
+          f"{len(waits)} silenced the note {min(waits)}-{max(waits)} ms after the gate "
+          f"and {len(survived)} let it survive", flush=True)
+    return results
 
 
 def levels(path):
@@ -518,18 +570,20 @@ def check_programs(emulator, output):
     print(f"PASS demo: ENV3 read 0 on the last {HR_LEAD} frames of all {NOTES} notes; "
           f"the audio has {NOTES - 1} silent gaps between them and lasts "
           f"{result['demo']['tune_ms']} ms ({frames_heard} frames)", flush=True)
-    # Re-gated in place, every second note goes silent. The first frame of a
-    # note can still read the level before it, so judge each note by the rest.
+    # Re-gated in place, some notes go silent: which ones depends on the cycle
+    # the gate clears. The first frame of a note can still read the level
+    # before it, so judge each note by the rest. A silent note frees the
+    # envelope, so the note after it always sounds.
     regate = result['regate-in-place']
     log = regate['env3_per_frame']
     rest = [{log[i] for i in frames[1:]} for frames in notes]
     silent = [number for number, values in enumerate(rest, 1) if values == {0}]
     full = [number for number, values in enumerate(rest, 1) if values == {0xff}]
     regate['silent_notes'] = silent
-    assert silent == list(range(2, NOTES + 1, 2)), log
-    assert full == list(range(1, NOTES, 2)), log
-    # The last silent note comes after the last loud one, outside the tune.
-    assert regate['silent_gaps_in_tune'] == len(silent) - 1, regate
+    assert silent and sorted(silent + full) == list(range(1, NOTES + 1)), log
+    assert all(number + 1 not in silent for number in silent), log
+    # A silent last note comes after the last loud one, outside the tune.
+    assert regate['silent_gaps_in_tune'] == len(silent) - (NOTES in silent), regate
     print(f"PASS re-gate in place: ENV3 read 0 from the second frame of notes {silent}; "
           f"the other {len(full)} held $FF", flush=True)
     gate = result['gate-off-only']
@@ -596,6 +650,7 @@ def main():
         'costs': check_costs(listing),
         'ownership': check_ownership(args.emulator, out / 'ownership'),
         'probe': check_probe(args.emulator, out / 'probe'),
+        'sweep': check_sweep(args.emulator, out / 'sweep'),
         'limits': 'Emulator observations; no original-hardware measurement or listening '
                   'claim. The sustain-15 silence follows the $FF-to-$00 envelope flip that '
                   'reSID documents, as this emulator models it.',
