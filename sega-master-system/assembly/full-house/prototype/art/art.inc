@@ -1,0 +1,15 @@
+SP_GHOST equ 0
+SP_SHOCK equ 8
+SP_HOLD equ 16
+SP_BOO equ 20
+SP_MAUD equ 24
+SP_GUY equ 56
+SP_SWORD equ 104
+SP_MOON equ 108
+SP_BANG equ 120
+SP_LEAVE equ 122
+FONT equ 2
+TLO equ 8192
+THI equ 5728
+pal_lit: db 57,0,63,43,3,2,9,4,42,21,6,27,31,52,39,58
+pal_dim: db 16,0,37,21,1,1,20,0,21,0,1,17,10,32,17,37
