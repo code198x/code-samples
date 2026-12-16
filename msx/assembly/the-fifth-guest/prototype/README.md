@@ -1,6 +1,6 @@
 # The Fifth Guest prototype
 
-One scene of a proposed MSX game, built to find out whether the idea is fun. It isn't course material: nothing here is taught yet, and the final game may replace all of it.
+One scene of the first game planned for the MSX, built to find out whether the idea is fun. It isn't course material: nothing here is taught yet, and the final game may replace all of it.
 
 You've sneaked into a grand hotel, where a very rich dog is having a birthday party. Take the cake from the top floor and get out of the front door.
 
