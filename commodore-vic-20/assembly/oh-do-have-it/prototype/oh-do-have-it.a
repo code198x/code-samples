@@ -1,4 +1,4 @@
-; The Last Biscuit: one-table prototype for an unexpanded VIC-20, as an 8 KB
+; Oh, Do Have It: one-table prototype for an unexpanded VIC-20, as an 8 KB
 ; cartridge. Eyes go to whoever is talking. Nobody may see you reach.
 !source "art/constants.a"
 SCR = $1000
@@ -1481,7 +1481,7 @@ t_excuse !word x_no,x_e2,x_e1
 t_ask !word x_ag0,x_ag1,x_ag2,x_ag3,x_aa0,x_aa1,x_aa2,x_aa3,x_av0,x_av1,x_av2,x_av3
 t_reply !word x_rg0,x_rg1,x_rg2,x_rg3,x_ra0,x_ra1,x_ra2,x_ra3,x_rv0,x_rv1,x_rv2,x_rv3
 ;                 1234567890123456789012
-x_title !text    "   THE LAST BISCUIT   "
+x_title !text    "    OH, DO HAVE IT    "
         !text    "      PRESS FIRE      "
 x_begin !text    "ONE LEFT. DON'T LET   "
         !text    "ANYONE SEE YOU WANT IT"

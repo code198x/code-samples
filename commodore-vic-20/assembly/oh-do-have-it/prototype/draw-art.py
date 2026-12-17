@@ -1,4 +1,4 @@
-"""Faces, hand, table and lettering for The Last Biscuit. The VIC-20's
+"""Faces, hand, table and lettering for Oh, Do Have It. The VIC-20's
 four-colour characters are 4 fat pixels by 8: background, black and skin are
 shared by the whole screen, and each character picks one more of eight colours."""
 import os
