@@ -1,5 +1,5 @@
 // Play whole teas with scripted players and compare how they do.
-// node check.mjs <browser core folder> <start.prg> <the-last-biscuit.prg> <the-last-biscuit.sym> [model]
+// node check.mjs <browser core folder> <start.prg> <oh-do-have-it.rom> <oh-do-have-it.sym> [model]
 import fs from 'node:fs'; import path from 'node:path'; import {pathToFileURL} from 'node:url';
 
 const [core, start, gamePath, symPath] = process.argv.slice(2, 6).map(p => path.resolve(p)), model = process.argv[6] ?? 'commodore-vic-20-pal';

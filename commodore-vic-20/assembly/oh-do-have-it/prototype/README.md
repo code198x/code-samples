@@ -1,4 +1,4 @@
-# The Last Biscuit prototype
+# Oh, Do Have It prototype
 
 One table of the first game planned for the VIC-20, built to find out whether the idea is fun. It isn't course material: nothing here is taught yet, and the final game may replace all of it.
 
@@ -22,7 +22,7 @@ It needs a joystick and an unexpanded VIC-20, European or American. The cartridg
 
 ## Build
 
-`make` needs [Asm198x](https://asm198x.github.io) and writes `build/the-last-biscuit.prg`, an 8 KB cartridge for `$A000` with a two-byte load address in front. About 1,400 bytes are free. The converted art in `art/` is committed. To change it, edit `draw-art.py`, then run `make art` with Pillow installed. All the art, words and sounds are original.
+`make` needs [Asm198x](https://asm198x.github.io) and writes `build/oh-do-have-it.rom`, a plain 8 KB cartridge image for `$A000`. About 1,400 bytes are free. The converted art in `art/` is committed. To change it, edit `draw-art.py`, then run `make art` with Pillow installed. All the art, words and sounds are original.
 
 ## What has been checked
 
@@ -39,7 +39,9 @@ It needs a joystick and an unexpanded VIC-20, European or American. The cartridg
 
 The averages are the same on European and American models. The game never ran late for a frame once tea began. It also starts with Commodore's own ROMs.
 
-**Not checked:** a real VIC-20, or a person playing it.
+One person has played it, under its first name, *The Last Biscuit*. That changed because [a 2025 game](https://hytreofeth.itch.io/the-last-biscuit) already has it.
+
+**Not checked:** a real VIC-20, or whether the faces read clearly to a new player.
 
 ## Known limits
 
