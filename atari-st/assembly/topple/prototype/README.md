@@ -1,6 +1,6 @@
 # Topple prototype
 
-One room of the first game planned for the Atari ST, built to find out whether the idea is fun. It isn't course material: nothing here is taught yet, and the final game may replace all of it. The name may change too, because other games already use it.
+One room of the first game planned for the Atari ST, built to find out whether the idea is fun. It isn't course material: nothing here is taught yet, and the final game may replace all of it. *Topple* is a working title: other games already use it, so the finished game will have a new name.
 
 Your family is trying for the domino record, in a house with a cat. Stand dominoes in a line from the start to the bell, then push the first one. The record is 60 in one go.
 
@@ -17,7 +17,7 @@ Your family is trying for the domino record, in a house with a cat. Stand domino
 - You can carry the cat away and it'll sulk for a while. Carry it too often and it gets the zoomies.
 - The round always ends with the push, even when you run out of time, so you always get to watch something fall.
 
-The screen never mentions gaps until a bad accident. The question is whether people think of them first.
+The screen never mentions gaps until a bad accident. The question was whether people would think of them first. The first person to play it didn't: they left gaps by accident. The full game needs to show what a gap does, such as by pointing one out when it stops a fall.
 
 The ST suits this because the mouse puts each domino exactly where you want it. A domino is drawn once and stays put, so there can be a hundred with no hardware sprites. Each one also plays a note, so a long line plays a tune as it falls.
 
@@ -47,7 +47,7 @@ Five rounds each shows the order, not exact odds.
 
 With `EMUTOS=<image>` it also starts the disk on a 520ST and a 1040ST, in European and American versions, using [EmuTOS](https://emutos.sourceforge.io).
 
-**Not checked:** a real ST, Atari's own TOS, or a person playing it.
+**Not checked:** a real ST or Atari's own TOS. Only one person has played it.
 
 ## Known limits
 
