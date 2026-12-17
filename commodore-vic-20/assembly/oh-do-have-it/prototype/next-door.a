@@ -1,0 +1,3 @@
+; The second table, as its own cartridge.
+TABLE = 2
+!source "oh-do-have-it.a"

@@ -1,6 +1,12 @@
-; Oh, Do Have It: one-table prototype for an unexpanded VIC-20, as an 8 KB
-; cartridge. Eyes go to whoever is talking. Nobody may see you reach.
+; Oh, Do Have It: two-table prototype for an unexpanded VIC-20. Each table is
+; its own 8 KB cartridge, because both don't fit in one. Eyes go to whoever is
+; talking. Nobody may see you reach.
+!ifndef TABLE { TABLE = 1 }     ; 1 is Gran's, 2 is next door
+!if TABLE = 1 {
 !source "art/constants.a"
+} else {
+!source "art/next-door/constants.a"
+}
 SCR = $1000
 COL = $9400
 CHR = $1400
@@ -10,6 +16,7 @@ PALTOP = 38                     ; where the picture starts, in pairs of lines
 NTSCTOP = 25
 TABLETOP = 12*4                 ; the table starts 12 rows down, the border 23
 TABLEEND = 23*4+1
+POUR = 250                      ; a cup lasts this many pairs of frames
 HMAX = 44                       ; hand: 0 at rest, HMAX at the biscuit
 SAFE = 6                        ; this far out, nobody minds
 ; where a guest looks
@@ -74,6 +81,19 @@ again = $4d                     ; 1: the same person, twice running
 total = $4e                     ; how long this answer will be
 crept = $48
 moved = $49                     ; frames since the hand last moved, counting down
+; next door only. The couple sit either side of their lodger, who is guest 1.
+story = $50
+part = $51                      ; how far through it they are, 0 to 3
+LAND = 14                       ; let them talk this long before you stir
+UPSET = 6                       ; when the lodger has had enough
+heat = $52                      ; how near to a row; ROW starts one
+bored = $53                     ; the lodger's patience, running out
+cups = $54                      ; left in the pot
+pour = $55
+kind = $56                      ; what you just said: 0 a question, 1 stirring, 2 "sorry?", 3 too soon
+since = $57                     ; how long this one has been talking
+rowed = $58                     ; 1 once you've started a row
+ROW = 3
 ODD = 80                        ; how long a still hand can be looked at
 
 * = $a000
@@ -179,7 +199,9 @@ atbottom
  sta half
  jsr faces
  jsr drawhand
+!if TABLE = 1 {
  jsr drawvicar
+}
  jsr sound
  jsr input
  lda mode
@@ -244,6 +266,16 @@ pausedone
  jsr cleartext
  jsr resetgaze
  jsr hushed
+!if TABLE = 2 {
+ lda rowed                      ; the lodger whispers, until you've worked it out
+ bne knows
+ sta tcol
+ lda #t_hint-texts
+ jsr say
+ lda #50
+ sta quiet
+knows
+}
  jmp loop
 nexttea
  lda tea
@@ -489,8 +521,18 @@ newtea
  jsr hushed
  lda #24
  sta quiet
+!if TABLE = 1 {
  lda #70
  sta vtime
+} else {
+ lda #7
+ sta cups
+ lda #POUR
+ sta pour
+ lda #0
+ sta heat
+ sta bored
+}
  jsr resetgaze
  jsr hushed
  sec
@@ -606,11 +648,26 @@ status1
  clc
  adc #FONTCH+33
  sta SCR+22*22+3
+!if TABLE = 1 {
  lda tea
  clc
  adc #FONTCH+33
  sta SCR+22*22+18
  rts
+} else {
+drawpot                         ; one cup for each cup left
+ ldx #6
+drawpot1
+ lda #0
+ cpx cups
+ bcs drawpot2
+ lda #CUPCH
+drawpot2
+ sta SCR+22*22+15,x
+ dex
+ bpl drawpot1
+ rts
+}
 letterx
  cmp #32
  bne letterx1
@@ -630,10 +687,19 @@ clearstatus1
  dex
  bpl clearstatus1
  sta SCR+22*22+3
+!if TABLE = 1 {
  sta SCR+22*22+18
+} else {
+ sta cups
+ jsr drawpot
+}
  rts
 w_excuse !text "EXCUSES"
+!if TABLE = 1 {
 w_tea !text "  TEA  "
+} else {
+w_tea !text "THE POT"
+}
 
 ; ---------------------------------------------------------------- you
 input
@@ -680,11 +746,59 @@ askfree
 asked0
  rts
 doask
+!if TABLE = 2 {
+ lda speaker
+ cmp #NOONE
+ beq opening
+ lda phase
+ cmp #2
+ beq opening
+ cpx #1                         ; the lodger always hears you
+ beq opening
+ cmp #4                         ; in a row, the other two don't
+ beq asked0
+ lda speaker
+ cmp #1
+ beq opening
+ lda phase
+ cmp #3
+ beq stir                       ; they had only just swapped
+ lda since
+ cmp #LAND
+ bcs landed
+ ldx speaker                    ; you didn't let that one land
+ lda #3
+ bne setkind
+landed
+ cpx speaker
+ bne stir                       ; "is that right?", to the other one
+sorry
+ lda #2
+ bne setkind
+stir
+ inc heat
+ lda part
+ cmp #3
+ bcs stir1
+ inc part
+stir1
+ lda #1
+ bne setkind
+opening
+ cpx #1
+ beq opening1
+ jsr nextstory
+opening1
+ lda #0
+setkind
+ sta kind
+}
  stx speaker
  lda #0
  sta phase
  lda #18
  sta stime
+!if TABLE = 1 {
  lda #0
  cpx last
  bne another
@@ -701,6 +815,29 @@ repeated
  sta vhand
  lda #60
  sta vtime
+} else {
+
+ lda #0
+ sta again
+ cpx #1
+ bne couple
+ cpx last                       ; the lodger is asked: everybody calms down
+ bne another
+ inc again
+ bne repeated
+another
+ inc asked+1
+repeated
+ lda #0
+ sta bored
+ lda heat                       ; down to a simmer, if they were cross
+ cmp #2
+ bcc couple
+ lda #1
+ sta heat
+couple
+ stx last
+}
 doask1
  ldy #2                         ; everybody looks at you while you speak
 doask2
@@ -714,6 +851,7 @@ doask2
  bpl doask2
  lda #2                         ; your words are in red
  sta tcol
+!if TABLE = 1 {
  txa
  asl
  asl
@@ -726,6 +864,67 @@ doask2
  clc
  adc #t_ask-texts
  jmp say
+} else {
+
+ cpx #1
+ bne askcouple
+ lda asked+1
+ and #3
+ asl
+ clc
+ adc #t_ask-texts
+ jmp say
+askcouple
+ lda kind
+ beq askstory
+ cmp #2
+ beq asksorry
+ cmp #3
+ beq toosoon
+ jsr random
+ and #3
+ asl
+ clc
+ adc #t_stir-texts
+ jmp say
+toosoon
+ lda #34
+ sta stime
+ lda #<fx_tut
+ ldy #>fx_tut
+ jsr playfx
+ ldx speaker
+ ldy voicecol,x
+ sty tcol
+ lda #t_soon-texts
+ jmp say
+asksorry
+ lda #t_sorry-texts
+ jmp say
+askstory
+ jsr storytext
+ jmp say
+nextstory                       ; keeps X
+ lda story
+ clc
+ adc #1
+ cmp #3
+ bcc nextstory1
+ lda #0
+nextstory1
+ sta story
+ lda #0
+ sta part
+ rts
+storytext                       ; A = the question that starts this story
+ lda story
+ asl
+ adc story                      ; 6 texts each, 2 bytes a text
+ asl
+ asl
+ adc #t_story-texts
+ rts
+}
 
 reach                           ; up creeps, down or letting go does not give it back
  lda joy
@@ -772,6 +971,7 @@ take
  sta grabbed
  clc
  jsr putplate
+!if TABLE = 1 {
  lda #RIGHT                     ; and everyone looks at the vicar
  sta look
  sta look+1
@@ -781,6 +981,11 @@ take
  sta brow
  sta brow+1
  sta brow+2
+} else {
+ jsr glare                      ; they blame each other
+ lda #1
+ sta brow+1
+}
  lda #0
  sta mouth
  sta mouth+1
@@ -805,22 +1010,87 @@ take
 ; ---------------------------------------------------------------- conversation
 talk
  lda half
+!if TABLE = 1 {
  bne talk0
+} else {
+ beq talknow
+ rts
+talknow
+}
  ldx speaker
  cpx #NOONE
+!if TABLE = 1 {
  beq silence
+} else {
+ bne talking
+ jmp silence
+talking
+}
+!if TABLE = 2 {
+ inc since
+ lda phase
+ cmp #2
+ bne notdone
+ lda #19                        ; they always open their eyes with a warning
+ cmp stime
+ bne talkon
+ txa
+ tay
+ bpl breath
+notdone
+ cmp #1
+ bne talkon
+ cpx #1
+ beq talkon
+ lda part
+ cmp #3
+ bcs talkon
+ lda #WARN                      ; the other one draws a breath
+ sec
+ sbc tea
+ cmp stime
+ bne talkon
+ ldy across,x
+breath
+ lda #1
+ sta brow,y
+ lda #<fx_breath
+ ldy #>fx_breath
+ jsr playfx
+talkon
+}
  dec stime
  bne talk0
+!if TABLE = 1 {
  lda phase
  beq answer
  cmp #1
  beq runout
+} else {
+ ldy phase
+ lda nexttalkh,y
+ pha
+ lda nexttalkl,y
+ pha
+ rts
+finished
+}
  lda #NOONE                     ; finished
  sta speaker
  jsr hushed
+!if TABLE = 1 {
  lda #0
  sta mouth,x
  sta brow,x
+} else {
+ ldx #2
+ lda #0
+finished1
+ sta mouth,x
+ sta brow,x
+ dex
+ bpl finished1
+}
  jmp cleartext
 hushed                          ; a short silence, then heads turn one by one
  lda #14
@@ -853,20 +1123,196 @@ stillness                       ; nobody can bear it for long
  bcc talk0
  ldx #0
  stx still
+!if TABLE = 1 {
  lda #1
  sta fresh
  stx speaker
  stx last
  stx again
  jmp answer
+} else {
+ stx speaker
+ stx last
+ stx again
+ stx kind
+ jsr nextstory
+ jmp answer
+}
+!if TABLE = 1 {
 runout
  lda #2
  sta phase
  lda #14
  sta stime
+} else {
+runout
+ lda #2
+ sta phase
+ lda #21
+ sta stime
+}
  lda #1
  sta brow,x
  rts
+!if TABLE = 2 {
+WARN = 17                       ; the breath before an interruption
+SWEEP = 11
+bursts !byte 24,42,54            ; calm people interrupt; cross ones go on
+ROWTIME = 76
+across !byte 2,1,0
+nexttalkl !byte <(answer-1),<(spoken-1),<(finished-1),<(settled-1),<(rowdone-1)
+nexttalkh !byte >(answer-1),>(spoken-1),>(finished-1),>(settled-1),>(rowdone-1)
+spoken                          ; one of them stops, or is stopped
+ cpx #1
+ beq runout
+ lda part
+ cmp #3
+ bcs runout
+ inc part                       ; interrupted, and every eye crosses the table
+ lda #3
+ sta phase
+ lda #SWEEP
+ sta stime
+ lda #0
+ sta mouth,x
+ lda across,x
+ sta speaker
+ inc bored
+ ldx #2
+spoken1
+ lda #DOWN
+ sta look,x
+ lda #0
+ sta gstate,x
+ dex
+ bpl spoken1
+ jsr tempers
+ jmp saypart
+settled                         ; and arrives at the other one
+ lda #1
+ sta phase
+ ldy heat
+ lda bursts,y
+ sta stime
+ sta total
+ lda #0
+ sta since
+ jmp listen
+tempers                         ; how cross the two of them look
+ lda #0
+ ldx heat
+ cpx #ROW-1
+ bcc tempers1
+ lda #2
+tempers1
+ sta brow
+ sta brow+2
+ lda #0
+ sta brow+1
+ rts
+saypart                         ; this much of the story
+ lda part
+ asl
+ sta tmp
+ jsr storytext
+ clc
+ adc #2
+ adc tmp
+ ldx speaker
+ ldy voicecol,x
+ sty tcol
+ jmp say
+glare
+ lda #RIGHT
+ sta look
+ lda #LEFT
+ sta look+2
+ lda #UP
+ sta look+1
+ lda #2
+ sta brow
+ sta brow+2
+ rts
+row
+ lda #1
+ sta rowed
+ lda #4
+ sta phase
+ lda #ROWTIME
+ sta stime
+ sta total
+ jsr glare
+ lda #0
+ sta brow+1
+ sta gstate+1
+ sta since
+ lda #30                        ; the lodger can't bear it for long
+ sta gtime+1
+ ldx #2
+ stx tcol
+ jsr storytext
+ clc
+ adc #10
+ jmp say
+rowdone
+ lda #UPSET                     ; and the lodger is left shaken
+ sta bored
+ lda #1                         ; it takes a while to blow over
+ sta heat
+ lda #0
+ sta mouth
+ sta mouth+2
+ sta brow
+ sta brow+2
+ lda #SHUT
+ sta look
+ sta look+2
+ lda #2
+ sta phase
+ lda #26
+ sta stime
+ lda #0
+ sta tcol
+ lda #t_never-texts
+ jmp say
+answer
+ lda heat
+ cmp #ROW
+ bcs row
+ cpx #1
+ beq lodger
+ jsr settled
+ jsr tempers
+ jmp saypart
+lodger
+ lda #1
+ sta phase
+ lda #30
+ ldy again
+ beq lodger1
+ lda #26
+lodger1
+ sta stime
+ sta total
+ jsr listen
+ ldx #1
+ lda voicecol,x
+ sta tcol
+ lda again
+ bne lodger2
+ lda asked+1
+ and #3
+ asl
+ clc
+ adc #t_reply-texts
+ jmp say
+lodger2
+ lda #t_again-texts
+ jmp say
+listen                          ; everyone thinks of when to look round
+ ldx speaker
+ ldy #2
+} else {
 answer
  lda #1
  sta phase
@@ -882,15 +1328,18 @@ notagain
  dec fresh,x
 answer1
  ldy #2                         ; and the others have thought of something
+}
 answer2
  cpy speaker
  beq answer3
+!if TABLE = 1 {
  lda fresh,y
  cmp #3
  bcs answer3
  clc
  adc #1
  sta fresh,y
+}
 answer3
  lda #0
  sta gstate,y
@@ -901,6 +1350,14 @@ answer3
  sta gtime,y
  dey
  bpl answer2
+!if TABLE = 2 {
+ lda bored
+ cmp #UPSET
+ bcc steady
+ lda #8
+ sta gtime+1
+steady
+}
  ldy #2                         ; eyes go to whoever is talking
 answer4
  cpy speaker
@@ -919,6 +1376,9 @@ answer6
 answer5
  dey
  bpl answer4
+!if TABLE = 2 {
+ rts
+} else {
  lda voicecol,x
  sta tcol
  lda again
@@ -938,6 +1398,8 @@ answer7
  clc
  adc #t_reply-texts
  jmp say
+}
+!if TABLE = 1 {
 voicecol !byte 4,0,6
 length                          ; A = how long guest X will go on
  cpx #1
@@ -960,6 +1422,9 @@ length1
  lda lengths,y
  rts
 lengths !byte 24,45,85,125, 0,0,0,0, 24,45,70,90
+} else {
+voicecol !byte 5,0,6
+}
 
 ; ---------------------------------------------------------------- where everyone looks
 mind
@@ -981,6 +1446,10 @@ onemind
  beq mind0
  cmp #2
  beq speakend
+!if TABLE = 2 {
+ cmp #3
+ bcs mind0
+}
  lda again
  bne mind0
  lda total
@@ -998,7 +1467,11 @@ speakend
  lda #DOWN
  sta look,x
  rts
+!if TABLE = 1 {
 dreamy !byte SHUT,UP,UP
+} else {
+dreamy !byte UP,UP,SHUT
+}
 listener
  lda speaker
  cmp #NOONE
@@ -1035,15 +1508,36 @@ quietlook
 glance
  lda phase
  beq mind0
+!if TABLE = 2 {
+ cmp #3
+ beq mind2
+ cpx #1                         ; the couple only listen for a chance to interrupt
+ beq glance0
+ lda speaker
+ cmp #1
+ bne mind2
+glance0
+}
  dec gtime,x
  bne mind2
  lda gstate,x
  beq aboutto
  cmp #1
  beq lookround
+!if TABLE = 2 {
+ cpx #1
+ bne content
+ lda bored                      ; he can't look away until somebody's kind to him
+ cmp #UPSET
+ bcc content
+ inc gtime,x
+ rts
+content
+}
  lda #0                         ; back to the conversation
  sta gstate,x
  sta brow,x
+!if TABLE = 1 {
  jsr random
  and #63
  clc
@@ -1053,6 +1547,27 @@ glance
  sbc tea
  sbc tea
  sta gtime,x
+} else {
+ lda bored                      ; less and less patient
+ asl
+ asl
+ adc tea
+ adc tea
+ sta tmp
+ jsr random
+ and #31
+ clc
+ adc #62
+ sec
+ sbc tmp
+ sta gtime,x
+ lda phase
+ cmp #4
+ bne glance3
+ lda #UP
+ bne glance1
+glance3
+}
  lda #LEFT
  cpx speaker
  bcs glance1
@@ -1065,7 +1580,11 @@ aboutto                         ; a raised eyebrow is your warning
  lda #1
  sta gstate,x
  sta brow,x
+!if TABLE = 1 {
  lda #14                        ; less of one at each new tea
+} else {
+ lda #18                        ; less of one at each new tea
+}
  sec
  sbc tea
  sta gtime,x
@@ -1080,6 +1599,7 @@ lookround
  rts
 
 ; ---------------------------------------------------------------- the vicar wants it too
+!if TABLE = 1 {
 vicar
  lda half
  bne vicar0
@@ -1132,6 +1652,53 @@ vicar
  jsr say
 vicar0
  rts
+} else {
+
+vicar                           ; next door it's the pot you race, not a rival
+ lda half
+ bne pot0
+ lda mode
+ cmp #1
+ bne pot0
+ dec pour
+ bne pot0
+ lda #POUR
+ sta pour
+ dec cups
+ jsr drawpot
+ lda cups
+ beq empty
+ lda #<fx_pour
+ ldy #>fx_pour
+ jmp playfx
+empty
+ ldx #2
+empty1
+ lda #UP
+ sta look,x
+ lda #0
+ sta mouth,x
+ sta brow,x
+ dex
+ bpl empty1
+ lda #2
+ sta mode
+ lda #3
+ sta after
+ lda #200
+ sta mtime
+ lda #NOONE
+ sta speaker
+ lda #<fx_caught
+ ldy #>fx_caught
+ jsr playfx
+ lda #0
+ sta tcol
+ lda #t_pot-texts
+ jmp say
+pot0
+ rts
+}
 
 ; ---------------------------------------------------------------- has anyone seen?
 watch
@@ -1160,9 +1727,27 @@ watch2
  rts
 watched
  lda #1                         ; a still hand only looks odd after a while
+!if TABLE = 2 {
+ ldy speaker
+ cpy #NOONE
+ beq watched2
+ ldy phase
+ bne watched3
+ lda half                       ; while you talk, they look at your face
+ bpl watched2
+watched3
+ cpy #3
+ bne watched2
+ lda #3                         ; but everyone stares at an interruption
+watched2
+}
  ldy moved
  beq watched1
+!if TABLE = 1 {
  lda #12                        ; a moving one is caught
+} else {
+ lda #6                         ; a moving one is soon caught
+}
 watched1
  clc
  adc seen
@@ -1296,8 +1881,15 @@ copydown
  dey
  bpl copydown
  rts
+!if TABLE = 1 {
 eyeposel !byte <eyes,<(eyes+48),<(eyes+96),<(eyes+144),<(eyes+192),<(eyes+240),<(eyes+288),<(eyes+336),<(eyes+384),<(eyes+432)
 eyeposeh !byte >eyes,>(eyes+48),>(eyes+96),>(eyes+144),>(eyes+192),>(eyes+240),>(eyes+288),>(eyes+336),>(eyes+384),>(eyes+432)
+} else {
+eyeposel
+!for i,0,14 { !byte <(eyes+i*48) }
+eyeposeh
+!for i,0,14 { !byte >(eyes+i*48) }
+}
 eyechl !byte <(CHR+EYECH*8),<(CHR+EYECH*8+48),<(CHR+EYECH*8+96)
 eyechh !byte >(CHR+EYECH*8),>(CHR+EYECH*8+48),>(CHR+EYECH*8+96)
 mouthl !byte <mouths,<(mouths+24),<(mouths+48),<(mouths+72)
@@ -1340,6 +1932,7 @@ drawhand4
  bne drawhand4
 drawhand0
  rts
+!if TABLE = 1 {
 drawvicar
  lda vhand
  cmp ovhand
@@ -1369,6 +1962,7 @@ drawvicar2
  beq drawvicar2
  iny
  bne drawvicar2
+}
 
 ; ---------------------------------------------------------------- sound
 playfx
@@ -1431,6 +2025,18 @@ syllable
  sta $900c
  lda phase
  beq yourvoice
+!if TABLE = 2 {
+ cmp #3
+ beq hush1
+ cmp #4                         ; in a row they talk over each other
+ bne onevoice
+ lda #2
+ sta sylt
+ jsr random
+ and #2
+ tax
+onevoice
+}
  jsr random
  and #3
  cmp #3
@@ -1460,15 +2066,25 @@ hush
  sta $900c
  sta $900d
  rts
+!if TABLE = 1 {
 voicech !byte 2,1,0
 voicelow !byte 205,200,178
 voicewide !byte 31,7,15
+} else {
+voicech !byte 0,1,2
+voicelow !byte 190,180,205
+voicewide !byte 15,7,31
+fx_breath !byte 2,2,228, 2,2,236, 0
+fx_tut !byte 2,3,220, 3,0,0, 2,3,220, 0
+fx_pour !byte 3,1,150, 3,1,165, 3,1,180, 3,1,195, 0
+}
 fx_creep !byte 2,3,200, 0
 fx_crunch !byte 5,3,180, 4,0,0, 5,3,190, 4,0,0, 7,3,170, 0
 fx_caught !byte 6,1,220, 6,1,200, 16,1,180, 0
 fx_win !byte 5,2,215, 5,2,223, 5,2,228, 12,2,235, 0
 
 ; ---------------------------------------------------------------- words: two lines of 22
+!if TABLE = 1 {
 texts
 t_title !word x_title
 t_begin !word x_begin
@@ -1553,5 +2169,12 @@ x_av0 !text      "MORE TEA, VICAR?      "
       !text      "                      "
 x_rv0 !text      "I SHOULDN'T. I HAVE   "
       !text      "HAD ELEVEN.           "
+} else {
+!source "next-door-words.a"
+}
+!if TABLE = 1 {
 !source "art/art.a"
+} else {
+!source "art/next-door/art.a"
+}
 !fill $c000-*,255
