@@ -69,6 +69,7 @@ endok equ vars+54
 ink equ vars+55
 said equ vars+56
 gapn equ vars+57
+pay equ vars+60                 ; coins left, of eight
 parkn equ vars+59               ; steps taken among the flowers
 lively equ vars+58              ; frames since the tram last moved or rang, counting down
 
@@ -134,7 +135,15 @@ mtitle:
 mplay:
  call drive
  call mind
- call clock
+ ld a,(pay)                     ; nothing left to look after
+ or a
+ jr nz,mplay1
+ ld a,(state)
+ or a
+ ld hl,m_gone
+ call z,over
+ jr mend
+mplay1: call clock
 mend:
  ld hl,gapn                     ; count any frame we missed
  ld a,(frame)
@@ -305,8 +314,11 @@ title:
  call print
  ld a,$f0
  ld (ink),a
+ ld hl,m_title1
+ ld de,40+6
+ call print
  ld hl,m_title2
- ld de,80+6
+ ld de,80+14
  jp print
 begin:
  call fresh
@@ -320,6 +332,10 @@ begin:
  ld hl,m_begin
  call say
  call showclock
+ ld hl,m_pay
+ ld de,0
+ call print
+ call showpay
  ld hl,m_sleepy
  ld de,21
  call print
@@ -1034,6 +1050,11 @@ smash:                          ; building E takes A knocks
 smash1: ld (hl),a
  push de
  push af
+ push de
+ call showpay
+ ld hl,x_lose
+ call playa
+ pop de
  ld hl,m_hits
  ld a,e
  add a,a
@@ -1207,10 +1228,7 @@ lift1: cp CATCH
  call z,say
  ld a,45
  jr calm
-eaten: ld a,60                  ; that was fun, actually
- ld (happy),a
- ld hl,x_giggle
- call playa
+eaten:
  ld a,200
  ld (att),a
  xor a
@@ -1365,6 +1383,37 @@ meter4: push bc
  djnz meter3
  ret
 
+showpay:                        ; two coins for each building, less one for each knock
+ ld hl,bst
+ ld bc,4*256+8
+showpay1: ld a,c
+ sub (hl)
+ ld c,a
+ inc hl
+ djnz showpay1
+showcoins:                      ; C = how many
+ ld a,c
+ ld (pay),a
+ ld a,$f0
+ ld (ink),a
+ ld hl,screen+4*2
+ ld b,8
+showpay2: ld a,c
+ or a
+ ld a,NLET+3
+ jr z,showpay3
+ dec c
+ dec a
+showpay3: push bc
+ push hl
+ call glyph
+ pop hl
+ inc hl
+ inc hl
+ pop bc
+ djnz showpay2
+ ret
+
 ; ---------------------------------------------------------------- what it looks like it's thinking
 blinking:
  ld hl,blink
@@ -1467,6 +1516,13 @@ over: ld a,2                    ; HL = the last word
  ld (mode),a
  ld a,80
  ld (stime),a
+ ld a,(endok)                   ; no nap in the park, no pay
+ or a
+ jp nz,say
+ push hl
+ ld c,0
+ call showcoins
+ pop hl
  jp say
 showclock: ld a,$f0
  ld (ink),a
@@ -1487,19 +1543,19 @@ clock5: add a,10
  push bc
  ld a,c
  add a,DIG0
- ld hl,screen+9*2
+ ld hl,screen+14*2
  call glyph
  ld a,COLON
- ld hl,screen+10*2
+ ld hl,screen+15*2
  call glyph
  pop bc
  ld a,b
  add a,DIG0
- ld hl,screen+11*2
+ ld hl,screen+16*2
  call glyph
  pop af
  add a,DIG0
- ld hl,screen+12*2
+ ld hl,screen+17*2
  jp glyph
 sleep:
  ld a,S_SLEEP
@@ -1707,7 +1763,7 @@ letter5: ld a,b
 marks: db ".,!?'-:"
 COLON equ 33
 DIG0 equ 34
-NLET equ 44
+NLET equ 44                     ; after the letters: a full box, an empty one, a coin and a spent one
 glyph:                          ; A = letter at HL, in the colour in ink
  push hl
  ld l,a
@@ -1924,6 +1980,15 @@ x_up: db 3
  db 11,4
  dw 240
  db 10,0
+x_lose: db 5
+ dw 200
+ db 13,5
+ dw 270
+ db 12,5
+ dw 360
+ db 11,9
+ dw 480
+ db 10,0
 x_giggle: db 4
  dw 190
  db 12,4
@@ -1968,11 +2033,13 @@ x_snore: db 20,24,9,3, 14,26,9,6, 10,30,10,8, 30,1,0,0, 20,24,9,3, 14,26,9,6, 10
 ;           1234567890123456789012345678901234567890
 m_title: db "NAPTIME",0
 m_sleepy: db "SLEEPY",0
-m_title2: db "PRESS SPACE TO MIND THE BABY",0
-m_begin: db "TIRE THE BABY OUT, THEN NAP IN THE PARK.",0
- db "BACK AT SIX. DON'T LET IT GET BORED.    ",0
-m_bored: db "IT'S BORED. IT'S LOOKING FOR A TOY.     ",0
- db "                                        ",0
+m_title1: db "MIND THE BABY. MIND THE TOWN.",0
+m_title2: db "PRESS SPACE",0
+m_pay: db "PAY",0
+m_begin: db "BREAKAGES COME OUT OF YOUR PAY!         ",0
+ db "WALK IT TILL IT'S SLEEPY, THEN THE PARK.",0
+m_bored: db "IT'S BORED. IT WANTS THAT BUILDING!     ",0
+ db "QUICK, RING THE BELL!                   ",0
 m_cross: db "THAT'S TWICE. SOMEBODY'S GETTING CROSS. ",0
  db "                                        ",0
 m_munch: db "THE AFTERNOON TRAM IS BEING CHEWED.     ",0
@@ -1987,25 +2054,27 @@ m_yawn: db "THAT WAS A YAWN.                        ",0
  db "NOT HERE! GET IT TO THE PARK!           ",0
 m_hits: dw m_h0,m_h1,m_h2,m_h3
 m_h0: db "YOUR PARCEL MAY BE DELAYED.             ",0
- db "                                        ",0
+ db "THAT COMES OUT OF YOUR PAY.             ",0
 m_h1: db "THERE WILL BE NO BREAD TOMORROW.        ",0
- db "                                        ",0
+ db "THE BAKER WILL WANT PAYING FOR THAT.    ",0
 m_h2: db "THE MAYOR WAS IN A MEETING. IT'S OVER.  ",0
- db "                                        ",0
+ db "THE BILL IS ON ITS WAY TO YOU.          ",0
 m_h3: db "THE SCHOOL IS CLOSED. CHILDREN CHEER.   ",0
- db "                                        ",0
-m_home: db "SIX O'CLOCK. HELLO, WE'RE HOME!         ",0
- db "OH. WHY IS THE BABY STILL UP?           ",0
-m_oops: db "ASLEEP AT LAST. JUST NOT IN THE PARK.   ",0
- db "NOBODY MAKE A SOUND.                    ",0
+ db "THEY'RE NOT PAYING FOR IT. YOU ARE.     ",0
+m_gone: db "THE TOWN HAS GONE, AND SO HAS YOUR PAY. ",0
+ db "THE BABY HAD A LOVELY TIME.             ",0
+m_home: db "SIX O'CLOCK. WHY IS THE BABY STILL UP?  ",0
+ db "YOU CAN WHISTLE FOR YOUR PAY.           ",0
+m_oops: db "ASLEEP AT LAST, ON TOP OF THE TOWN.     ",0
+ db "NO PAY FOR THAT. NOBODY MAKE A SOUND.   ",0
 m_good0: db "WAS THE BABY GOOD?  GOOD AS GOLD.       ",0
- db "WHERE'S THE TOWN?                       ",0
+ db "WHERE'S THE TOWN?  WHERE'S YOUR PAY?    ",0
 m_good1: db "WAS THE BABY GOOD?  GOOD AS GOLD.       ",0
- db "WHAT HAPPENED TO ALL THE ROOFS?         ",0
+ db "HERE'S WHAT'S LEFT OF YOUR PAY.         ",0
 m_good2: db "WAS THE BABY GOOD?  GOOD AS GOLD.       ",0
- db "WE'LL PRETEND WE DIDN'T SEE THAT ONE.   ",0
+ db "HERE'S YOUR PAY, LESS ONE ROOF.         ",0
 m_good3: db "WAS THE BABY GOOD?  GOOD AS GOLD.       ",0
- db "AND NOT ONE BUILDING! SAME TIME FRIDAY? ",0
+ db "HERE'S ALL YOUR PAY. SAME TIME FRIDAY?  ",0
 codeend:
 include "art/art.inc"
 dataend:
