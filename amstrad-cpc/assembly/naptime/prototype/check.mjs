@@ -7,7 +7,7 @@ const web = await import(pathToFileURL(path.join(core, 'emu198x_fleet_web.js')))
 await web.default({module_or_path: fs.readFileSync(path.join(core, 'emu198x_fleet_web_bg.wasm'))});
 const sym = Object.fromEntries([...fs.readFileSync(symPath, 'utf8').matchAll(/^(\w+) = \$([0-9A-F]+)/gm)].map(m => [m[1], parseInt(m[2], 16)]));
 const OVER = 2, WATCHING = 0, ARM_UP = 1, CRYING = 4, SLEEPY = 158, PARK = 120;
-const NAMES = ['mode', 'tx', 'tgone', 'bx', 'state', 'att', 'tired', 'rest', 'minutes', 'endok', 'late'];
+const NAMES = ['mode', 'tx', 'tgone', 'bx', 'state', 'att', 'tired', 'rest', 'minutes', 'endok', 'late', 'pay'];
 
 class Game {
   constructor(wait) {
@@ -49,6 +49,10 @@ const sitters = {
   'does nothing': g => g.hold(),
   'only rings the bell': g => g.hold(g.n % 50 < 3 ? 'space' : ''),
   'races up and down'(g, s) { const m = g.memo; m.d ??= 1; if (s.tx >= 144) m.d = -1; if (s.tx <= 16) m.d = 1; g.hold(way(m.d), g.n % 90 < 3 ? 'space' : ''); },
+  'smashes everything'(g, s) {                // parks in front of each building until it's rubble
+    const n = s.buildings.findIndex(b => b < 2);
+    g.hold(towards(s, [12, 38, 64, 90][n] ?? 90), g.n % 40 < 3 ? 'space' : '');
+  },
   'feeds it trams in the park'(g, s) {
     if (s.tgone) return g.hold();
     if (s.bx < PARK) return g.hold(s.state ? 'right' : towards(s, Math.min(146, s.bx + 30)), g.ring(s));
@@ -62,15 +66,17 @@ for (const [name, sitter] of Object.entries(sitters)) {
   results[name] = [0, 17, 40, 71].map(wait => {
     const g = new Game(wait); let s = g.state(), cries = 0;
     for (; g.n < 6200 && s.mode !== OVER; g.n++) { sitter(g, s); const was = s; g.step(); s = g.state(); if (s.state === CRYING && was.state !== CRYING) cries++; }
-    return {nap: s.endok === 1, awake: s.tired < 200, whole: s.buildings.filter(b => b === 0).length, cries, late: s.late, time: `${3 + Math.floor(s.minutes / 60)}:${String(s.minutes % 60).padStart(2, '0')}`};
+    return {nap: s.endok === 1, awake: s.tired < 200, whole: s.buildings.filter(b => b === 0).length, cries, late: s.late, pay: s.pay, fair: s.pay === (s.endok ? 8 - s.buildings.reduce((a, b) => a + b) : 0), time: `${3 + Math.floor(s.minutes / 60)}:${String(s.minutes % 60).padStart(2, '0')}`};
   });
-  console.log(name.padEnd(27), results[name].map(r => `${r.nap ? 'nap in the park' : r.awake ? 'still awake' : 'asleep in town'} ${r.time}, ${r.whole}/4 whole`).join(' | '));
+  console.log(name.padEnd(27), results[name].map(r => `${r.nap ? 'nap in the park' : r.awake ? 'still awake' : 'asleep in town'} ${r.time}, ${r.whole}/4 whole, pay ${r.pay}`).join(' | '));
 }
 const naps = n => results[n].filter(r => r.nap).length;
 const tests = {
   'nobody careless gets a nap in the park': Object.keys(sitters).filter(n => n !== 'careful').every(n => naps(n) === 0),
   'a careful sitter always does': naps('careful') === 4,
-  'and can save every building': results.careful.some(r => r.whole === 4),
+  'a careful sitter can save every building': results.careful.some(r => r.whole === 4),
+  'no nap in the park, no pay': Object.values(results).flat().every(r => r.fair),
+  'smashing everything ends it early with no pay': results['smashes everything'].every(r => r.pay === 0 && r.time < '6:00'),
 };
 for (const [what, ok] of Object.entries(tests)) console.log(ok ? 'ok  ' : 'FAIL', what);
 console.log('frames missed in an afternoon, at most:', Math.max(...Object.values(results).flat().map(r => r.late)));
