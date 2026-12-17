@@ -11,8 +11,8 @@
 #      are shown or typed but have no Makefile.
 #   2. `make` in every BASIC unit folder (`*/basic/*/unit-*/Makefile`).
 #
-# It uses whatever `build198x` is on PATH; CI installs the pinned release
-# (BUILD198X_VERSION in .github/workflows/basic-listings.yml).
+# It uses whatever `build198x` is on PATH; CI uses the website's version
+# (scripts/sample-tools/Cargo.toml in code198x/website).
 #
 # Usage: scripts/check-basic.sh
 

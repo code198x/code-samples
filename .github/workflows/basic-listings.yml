@@ -1,8 +1,8 @@
 name: BASIC listings
 
-# Lint and build every BASIC listing the website builds, with the same
-# build198x release, so a listing that would stop the website's deploy fails
-# here first. The checks themselves are scripts/check-basic.sh.
+# Build every sample exactly as the website's deploy does, with the website's own script and
+# tool versions, and lint the BASIC listings. One sample that won't build stops the whole
+# deploy, so it must fail here first. The lint is scripts/check-basic.sh.
 
 on:
   push:
@@ -11,66 +11,36 @@ on:
     branches: [main, master]
   workflow_dispatch:
 
-env:
-  # The build198x release that builds these listings. Keep it equal to
-  # BUILD198X_VERSION in code198x/website scripts/build-artefacts.sh, which
-  # builds the same Makefiles at deploy time: bump the two together.
-  BUILD198X_VERSION: v0.4.0
-
 concurrency:
   group: basic-listings-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
   basic:
-    name: Lint and build BASIC listings
+    name: Build every sample as the website does
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
 
-      - name: Install build198x ${{ env.BUILD198X_VERSION }}
-        run: |
-          set -euo pipefail
-          name=build198x-x86_64-unknown-linux-gnu
-          base="https://github.com/build198x/build198x/releases/download/build198x-${BUILD198X_VERSION}"
-          cd "$RUNNER_TEMP"
-          curl -fsSL -o "$name.tar.xz" "$base/$name.tar.xz"
-          curl -fsSL -o "$name.tar.xz.sha256" "$base/$name.tar.xz.sha256"
-          grep -v '^[[:space:]]*$' "$name.tar.xz.sha256" | sha256sum -c -
-          tar xJf "$name.tar.xz"
-          mkdir -p bin
-          install -m 755 "$name/build198x" bin/build198x
-          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      # The versions are in the website's scripts/sample-tools/Cargo.toml, and change there.
+      - name: Read how the website builds the samples
+        uses: actions/checkout@v7
+        with:
+          repository: code198x/website
+          ref: main
+          path: website
+          sparse-checkout: |
+            scripts/build-artefacts.sh
+            scripts/sample-tools/Cargo.toml
+          sparse-checkout-cone-mode: false
 
-      - name: Lint and build
-        run: |
-          build198x --version
-          scripts/check-basic.sh
+      - name: Build every sample
+        run: website/scripts/build-artefacts.sh . "$RUNNER_TEMP/published"
 
-      - name: Install the publishing assembler
-        run: |
-          set -euo pipefail
-          name=asm198x-x86_64-unknown-linux-gnu
-          base=https://github.com/asm198x/asm198x/releases/download/asm198x-v0.0.65
-          cd "$RUNNER_TEMP"
-          curl -fsSL -o "$name.tar.xz" "$base/$name.tar.xz"
-          curl -fsSL -o "$name.tar.xz.sha256" "$base/$name.tar.xz.sha256"
-          grep -v '^[[:space:]]*$' "$name.tar.xz.sha256" | sha256sum -c -
-          tar xJf "$name.tar.xz"
-          install -m 755 "$name/asm198x" bin/asm198x
-
-      - name: Build Amiga downloads with the publishing tools
-        run: |
-          set -euo pipefail
-          count=0
-          while IFS= read -r file; do
-            make -C "$(dirname "$file")"
-            count=$((count + 1))
-          done < <(find commodore-amiga -name Makefile -not -path '*/_*' | sort)
-          test "$count" -gt 0
-          echo "Built $count Amiga publishing Makefiles"
+      - name: Lint and build the BASIC listings
+        run: PATH="$PWD/.tools:$PATH" scripts/check-basic.sh
 
   # Interim: scripts/check-basic-game-records.sh says what it covers and what
   # replaces it (plans/2026-11-06-evidence-byte-check.md, item 4).
