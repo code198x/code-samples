@@ -1,8 +1,9 @@
 ; FULL HOUSE: prototype, one scene. Sega Master System, PasmoNext syntax.
+; You're a real ghost, playing the ghost. Be seen on cue, and only on cue.
 ; The one idea: every cell of the picture carries two bits that are also the rules.
 ;   bit 3 of its high byte picks the bright palette: the cell is in the light.
 ;   bit 4 puts it in front of the sprites: the cell is cover.
-; The ghost is seen when part of it is in the light and not behind cover.
+; The house can see the ghost when part of it is in the light and not behind cover.
 VDATA   equ $be
 VCTRL   equ $bf
 PSG     equ $7f
@@ -23,7 +24,7 @@ gx      equ VARS+7           ; 8.8
 gy      equ VARS+9
 gvx     equ VARS+11
 gvy     equ VARS+12
-seenn   equ VARS+13          ; frames in plain sight
+vis     equ VARS+13          ; can the house see us?
 shock   equ VARS+14
 boot    equ VARS+15          ; boo cooldown
 lightc  equ VARS+16          ; centre column of the light
@@ -37,20 +38,20 @@ scwait  equ VARS+24
 typing  equ VARS+25
 tptr    equ VARS+26
 tpos    equ VARS+28
-tcol0   equ VARS+30
-fstate  equ VARS+31          ; wall, moon, sword: 0 fine 1 wrong 2 saved 3 failed
-prog    equ VARS+34
-walldn  equ VARS+35
-lean    equ VARS+36
-mstate  equ VARS+37          ; 0 hidden 1 rising 2 waiting 3 up 4 falling 5 gone
+cueon   equ VARS+31          ; 1 = this is our moment
+cuecol  equ VARS+32          ; where it is or will be, 0 = nothing coming
+thrill  equ VARS+33          ; at 180 somebody comes in to see
+doubt   equ VARS+34          ; at 160 somebody works it out
+got     equ VARS+35          ; thrills given in this cue
+shod    equ VARS+36          ; 1 = on the floor in our shoes
+mstate  equ VARS+37          ; 0 hidden 1 rising 2 up
 my      equ VARS+38
-swst    equ VARS+39          ; 0 lying 1 carried 2 with Guy 3 in his hand
-swx     equ VARS+40
-swy     equ VARS+41
-actor   equ VARS+42          ; per actor: x, target x, scared, pose (4 bytes each)
+joining equ VARS+39          ; waiting to come in
+grace   equ VARS+40          ; time to get off after a cue
+boon    equ VARS+41          ; boos in this cue
+actor   equ VARS+42          ; per actor: x, target x, frightened, spare (4 bytes each)
 leaving equ VARS+50
 seats   equ VARS+51          ; 16 bytes, 1 = someone in it
-lv      equ VARS+67          ; two leavers: on, x, direction
 clapt   equ VARS+73
 clapf   equ VARS+74
 rnd     equ VARS+75
@@ -69,15 +70,13 @@ nzk     equ VARS+90
 mus     equ VARS+91
 must    equ VARS+93
 stayed  equ VARS+94
-everseen equ VARS+95
 bcol    equ VARS+96
 brow    equ VARS+97
 bw      equ VARS+98
 bh      equ VARS+99
-tmp     equ VARS+100
 retry   equ VARS+101
-saves   equ VARS+102
-VARLEN  equ 110
+lv      equ VARS+102         ; two people on the move: 0/1 out/2 in, x, direction, seat
+VARLEN  equ 112
 
 STEND   equ MAP+1088          ; the first row below the stage
 ACT1    equ actor+1
@@ -164,7 +163,9 @@ newgame:
         ldir
         ld hl,seats
         ld b,16
-nsea:   ld (hl),1
+nsea:   ld a,b                       ; half empty: every other seat
+        and 1
+        ld (hl),a
         inc hl
         djnz nsea
         call allheads
@@ -180,9 +181,9 @@ nsea:   ld (hl),1
         call pal16
         ld hl,pal_lit
         call pal16
-        ld hl,$7000
+        ld hl,$9800
         ld (gx),hl
-        ld hl,$1800
+        ld hl,$1c00
         ld (gy),hl
         ld a,-8
         ld (lightc),a
@@ -194,10 +195,6 @@ nsea:   ld (hl),1
         ld a,240
         ld (actor+4),a
         ld (actor+5),a
-        ld a,224
-        ld (swx),a
-        ld a,FLOORY
-        ld (swy),a
         ld hl,script
         ld (scptr),hl
         ld hl,blankcell
@@ -222,7 +219,6 @@ mw:     halt
         call sound
         xor a
         ld (nspr),a
-        ld (holding),a
         call script_step
         call typer
         call curtain_step
@@ -230,7 +226,7 @@ mw:     halt
         or a
         jr z,mnog
         call ghost
-        call faults
+        call moon
         call seen
         call light
         call actors
@@ -458,13 +454,22 @@ random: push hl
 ; ------------------------------------------------------------------ the ghost
 ; It drifts: the pad sets the speed it wants, and the speed creeps towards that.
 ghost:  ld a,(pad)
+        and $10
+        ld (holding),a
+        ld c,32                      ; nobody floats in shoes
+        jr z,gh0
+        ld c,14
+gh0:    ld a,(pad)
         ld b,0
         bit 2,a
         jr z,gh1
-        ld b,-32
+        xor a
+        sub c
+        ld b,a
+        ld a,(pad)
 gh1:    bit 3,a
         jr z,gh2
-        ld b,32
+        ld b,c
 gh2:    ld hl,gvx
         call ease
         ld a,(pad)
@@ -475,7 +480,11 @@ gh2:    ld hl,gvx
 gh3:    bit 1,a
         jr z,gh4
         ld b,32
-gh4:    ld hl,gvy
+gh4:    ld a,(holding)
+        or a
+        jr z,gh4a
+        ld b,60                      ; shoes are heavy
+gh4a:   ld hl,gvy
         call ease
         ld a,(gvx)
         ld hl,gx
@@ -511,7 +520,16 @@ gh7:    ld a,(gy+1)
         ld (gy),hl
         xor a
         ld (gvy),a
-gh8:    ; boo
+gh8:    ld a,(gy+1)
+        cp FLOORY-6
+        ld a,0
+        jr c,gh8a
+        ld a,(holding)
+        or a
+        jr z,gh8a
+        ld a,1
+gh8a:   ld (shod),a
+        ; boo
         ld a,(boot)
         or a
         jr z,gh9
@@ -537,7 +555,10 @@ ghb:    push bc
         ld a,-4
         ld b,24
         call tone1
-        ld a,150
+        ld a,(cueon)                 ; in our scene, that's acting
+        or a
+        jr nz,ghc
+        ld a,150                     ; in theirs, everybody looks at who jumped
         ld (ovt),a
         ld a,(ix+0)
         add a,8
@@ -547,6 +568,20 @@ ghb:    push bc
         ld (ovc),a
         pop bc
         ret
+ghc:    pop bc
+        ld a,(vis)
+        or a
+        ret z
+        ld hl,boon
+        ld a,(hl)
+        inc (hl)
+        or a
+        ld b,60                      ; the second one is never as good
+        jr z,ghd
+        ld b,15
+ghd:    call addthrill
+        ld b,40
+        jp adddoubt
 ghn:    ld de,4
         add ix,de
         pop bc
@@ -572,13 +607,13 @@ ease:   ld a,b
         sub (hl)
         ret z
         jp m,ea1
-        cp 4
+        cp 6
         jr c,ea2
-        ld a,4
+        ld a,6
         jr ea2
-ea1:    cp -4
+ea1:    cp -6
         jr nc,ea2
-        ld a,-4
+        ld a,-6
 ea2:    add a,(hl)
         ld (hl),a
         ret
@@ -604,7 +639,15 @@ drift:  ld e,a
 
 ; ------------------------------------------------------------------ seen?
 ; Four points inside the ghost. Each asks the picture: lit, and not in front?
-seen:   ld de,$0303
+seen:   ld a,(grace)
+        or a
+        jr z,sn0
+        dec a
+        ld (grace),a
+sn0:    ld a,(frame)
+        and 3
+        ret nz
+        ld de,$0303
         call peek
         jr c,sn1
         ld de,$030c
@@ -616,27 +659,66 @@ seen:   ld de,$0303
         ld de,$0c0c
         call peek
         jr c,sn1
-        ld hl,seenn
-        ld a,(hl)
-        or a
-        ret z
-        jp m,sn0
-        dec (hl)
-        ret
-sn0:    inc (hl)
-        ret
-sn1:    ld a,6
-        ld (shock),a
-        ld hl,seenn
-        inc (hl)
-        ld a,(hl)
-        bit 7,a                      ; still getting over the last gasp
+        xor a
+        ld (vis),a
+        ld a,(frame)                 ; out of sight, they slowly forget
+        and 15
         ret nz
-        cp 16
+        ld b,2
+        jr calm
+sn1:    ld a,1
+        ld (vis),a
+        ld a,(cueon)
+        or a
+        jr nz,sncue
+        ; the wrong scene
+        ld a,(grace)
+        or a
+        ret nz
+        ld a,8
+        ld (shock),a
+        ld b,7
+        ld a,(shod)                  ; a person in the wrong place is less odd
+        or a
+        jr z,adddoubt
+        ld b,3
+        jr adddoubt
+sncue:  ld a,(shod)
+        or a
+        jr z,snfly
+        ld hl,got                    ; a person in a sheet. Nice enough, but
+        inc (hl)                     ;   nobody ever crossed town to see one
+        jr nz,snshoe
+        dec (hl)
+snshoe: ld b,11
+calm:   ld a,(doubt)
+        sub b
+        jr nc,cm1
+        xor a
+cm1:    ld (doubt),a
+        ret
+snfly:  ; the higher, the better, and the harder to explain
+        ld a,(gy+1)
+        ld bc,$0101
+        cp 100
+        jr nc,snf
+        ld bc,$0202
+        cp 60
+        jr nc,snf
+        ld bc,$0403
+snf:    push bc
+        call addthrill
+        pop bc
+        ld b,c
+; B more doubt. At 160 somebody works it out, and runs
+adddoubt:
+        ld a,(doubt)
+        add a,b
+        ld (doubt),a
+        cp 160
         ret c
-        ld (hl),-30
-    ld a,1
-        ld (everseen),a
+        ld a,64
+        ld (doubt),a
         ld hl,leaving
         inc (hl)
         ld a,40
@@ -648,6 +730,28 @@ sn1:    ld a,6
         ld a,24
         ld b,1
         jp noise
+; B more thrills. Every 180 brings somebody in
+addthrill:
+        ld a,(got)
+        add a,b
+        jr nc,at1
+        ld a,255
+at1:    ld (got),a
+        ld a,(thrill)
+        add a,b
+        cp 180
+        jr c,at2
+        sub 180
+        ld (thrill),a
+        ld hl,joining
+        inc (hl)
+        ld a,56
+        ld (clapt),a
+        ld a,50
+        ld b,2
+        jp noise
+at2:    ld (thrill),a
+        ret
 ; D = y offset, E = x offset. Carry if that point is lit and uncovered.
 peek:   ld a,(gy+1)
         add a,d
@@ -809,249 +913,21 @@ rl1:    pop de
         ret
 halfw:  db 2,2,2,2,3,3,3,3,4,4,4,4,5,5,5
 
-; ------------------------------------------------------------------ things that go wrong
-faults: ld a,(boot)                  ; booing hands are busy
-        cp 50
-        jr nc,fl0
-        ld a,(pad)
-        and $10
-        jr z,fl0
-        ld a,1
-        ld (holding),a
-fl0:
-; the sword
-        ld a,(swst)
-        cp 2
-        jp nc,fwall
-        or a
-        jp nz,fsc
-        ; lying or falling
-        ld a,(swy)
-        cp FLOORY
-        jr nc,fsg
-        add a,3
-        cp FLOORY
-        jr c,fsf
-        ld a,FLOORY
-fsf:    ld (swy),a
-        cp FLOORY
-        jr nz,fsg
-        ld hl,120                    ; it lands
-        ld a,3
-        ld b,10
-        call tone1
-fsg:    ; does Guy notice it at his feet?
-        ld a,(swy)
-        cp FLOORY
-        jr nz,fsp
-        ld a,(actor+4)
-        cp 240
-        jr nc,fsp
-        ld hl,ACT1+4                 ; he never looks down while he's walking
-        cp (hl)
-        jr nz,fsp
-        ld hl,swx
-        sub (hl)
-        jr nc,fs1
-        neg
-fs1:    cp 26
-        jr nc,fsp
-        ld a,2
-        ld (swst),a
-        ld hl,t_save
-        call tune
-        ld hl,fstate+2
-        ld a,(hl)
-        cp 1
-        jr nz,fwall
-        ld (hl),2
-        jr fwall
-fsp:    ld a,(padnew)                ; pick it up
-        and $10
-        jr z,fwall
-        ld a,(gx+1)
-        ld hl,swx
-        sub (hl)
-        jr nc,fs2
-        neg
-fs2:    cp 18
-        jr nc,fwall
-        ld a,(gy+1)
-        ld hl,swy
-        sub (hl)
-        jr nc,fs3
-        neg
-fs3:    cp 18
-        jr nc,fwall
-        ld a,1
-        ld (swst),a
-        ld hl,90
-        ld a,-2
-        ld b,8
-        call tone1
-fsc:    ld a,(gx+1)
-        ld (swx),a
-        ld a,(gy+1)
-        add a,2
-        ld (swy),a
-        ld a,(holding)
-        or a
-        jr nz,fsk
-        ld (swst),a
-fsk:    jp fmoon                     ; hands full
-; the wall
-fwall:  ld a,(fstate)
-        cp 1
-        jr nz,fmoon
-        ld a,(holding)
-        or a
-        jr z,fwo
-        ld a,(gx+1)
-        cp 56
-        jr nc,fwo
-        ld a,(gy+1)
-        cp 44
-        jr c,fwo
-        ; holding it up: it stands still while we do
-        ld a,(lean)
-        or a
-        call nz,wall_up
-        ld hl,prog
-        inc (hl)
-        ld a,(hl)
-        and 15
-        jr nz,fwk
-        push hl
-        ld hl,300                    ; tok
-        ld a,40
-        ld b,4
-        call tone1
-        pop hl
-fwk:    ld a,(hl)
-        cp 100
-        jr c,fmoon
-        ld a,2
-        ld (fstate),a
-        ld hl,t_save
-        call tune
-        jr fmoon
-fwo:    ld a,(frame)
-        and 15
-        jr nz,fmoon
-        call qused
-        cp 80
-        jr nc,fmoon
-        ld a,(lean)
-        or a
-        jr nz,fwu
-        inc a
-        ld (lean),a
-        ld hl,w_lean
-        call wallblit
-        ld hl,620
-        ld a,6
-        ld b,8
-        call tone1
-        jr fmoon
-fwu:    call wall_up
-; the moon
-fmoon:  ld a,(mstate)
-        or a
-        ret z
-        cp 1
-        jr nz,fm2
+; ------------------------------------------------------------------ the moon
+moon:   ld a,(mstate)
+        dec a
+        ret nz
         ld a,(frame)                 ; rising on its rope
         and 1
         ret nz
         ld hl,my
         dec (hl)
         ld a,(hl)
-        cp 66
+        cp 36
         ret nz
         ld a,2
         ld (mstate),a
         ret
-fm2:    cp 2
-        jr nz,fm4
-        ld a,(fstate+1)
-        cp 1
-        ret nz
-        ld a,(holding)
-        or a
-        ret z
-        ld a,(swst)
-        cp 1
-        ret z
-        ld a,(gx+1)
-        sub 116
-        jr nc,fm5
-        neg
-fm5:    cp 24
-        ret nc
-        ld a,(my)
-        add a,4
-        ld b,a
-        ld a,(gy+1)
-        sub b
-        jr nc,fm6
-        neg
-fm6:    cp 26
-        ret nc
-        ld a,(frame)
-        and 1
-        ret nz
-        ld hl,my
-        dec (hl)
-        ld a,(gy+1)                  ; we go up with it
-        dec a
-        ld (gy+1),a
-        ld a,(hl)
-        and 7
-        jr nz,fm7
-        push hl
-        ld h,0
-        ld l,(hl)
-        add hl,hl
-        ld a,-3
-        ld b,5
-        call tone1
-        pop hl
-fm7:    ld a,(hl)
-        cp 18
-        ret nz
-        ld a,3
-        ld (mstate),a
-        ld a,2
-        ld (fstate+1),a
-        ld hl,t_save
-        jp tune
-fm4:    cp 4
-        ret nz
-        ld hl,my
-        ld a,(hl)
-        add a,4
-        ld (hl),a
-        cp 112
-        ret c
-        ld a,5
-        ld (mstate),a
-        ld a,30
-        ld b,0
-        jp noise
-wall_up:
-        xor a
-        ld (lean),a
-        ld hl,w_up
-wallblit:
-        ld a,1
-        ld (bcol),a
-        ld a,6
-        ld (brow),a
-        ld a,9
-        ld (bw),a
-        ld a,11
-        ld (bh),a
-        jp blit
 
 ; ------------------------------------------------------------------ the cast
 actors: ld ix,actor
@@ -1161,9 +1037,21 @@ dp1:    ld a,(boot)
         cp 45
         ld c,SP_BOO
         jr nc,dp3
-        ld a,(holding)
+        ld a,(shod)
         or a
-        ld c,SP_HOLD
+        jr z,dp1a
+        ld c,SP_SHOES
+        ld a,(gvx)
+        or a
+        jr z,dp3
+        ld a,(frame)
+        and 8
+        jr z,dp3
+        ld c,SP_SHOES+4
+        jr dp3
+dp1a:   ld a,(holding)
+        or a
+        ld c,SP_DROP
         jr nz,dp3
         ld c,SP_GHOST
 dp2:    ld a,(frame)
@@ -1175,18 +1063,7 @@ dp2:    ld a,(frame)
 dp3:    ld a,c
         ld bc,$0201
         call meta
-        ; the sword
-        ld a,(swst)
-        cp 2
-        jr nc,dp4
-        ld a,(swx)
-        ld d,a
-        ld a,(swy)
-        ld e,a
-        ld a,SP_SWORD
-        ld bc,$0201
-        call meta
-dp4:    ; Maud
+        ; Maud
         ld ix,actor
         ld c,0
         call pose
@@ -1203,61 +1080,62 @@ dp4:    ; Maud
         add a,a
         add a,SP_GUY
         call drawact
-        ; marks over whatever is wrong
+        ; people are wondering: time those shoes went on
+        ld a,(cueon)
+        or a
+        jr z,dp6
+        ld a,(doubt)
+        cp 90
+        jr c,dp6
+        ld a,(holding)
+        or a
+        jr nz,dp6
         ld a,(frame)
         and 8
-        jr z,dp7
-        ld a,(fstate)
-        cp 1
-        ld de,$2420
-        call z,mark
-        ld a,(fstate+1)
-        cp 1
-        jr nz,dp5
-        ld a,(my)
-        sub 18
-        ld e,a
-        ld d,120
-        call mark
-dp5:    ld a,(fstate+2)
-        cp 1
-        jr nz,dp7
-        ld a,(swst)
-        or a
-        jr nz,dp7
-        ld a,(swx)
-        add a,4
+        jr z,dp6
+        ld a,(gx+1)
         ld d,a
-        ld a,(swy)
-        sub 12
+        ld a,(gy+1)
+        add a,14
         ld e,a
-        call mark
+        ld a,SP_HINT
+        ld bc,$0201
+        call meta
+dp6:    ; our cue light, red for wait and green for go, and the spot to stand on
+        ld a,(cuecol)
+        or a
+        jr z,dp7
+        add a,a
+        add a,a
+        add a,a
+        sub 4
+        ld d,a
+        ld e,1                       ; up on the curtain, where no cloud can hide it
+        ld c,SP_LAMP+8
+        ld a,(cueon)
+        or a
+        jr nz,dp5
+        ld c,SP_LAMP
+        ld a,(frame)
+        and 16
+        jr z,dp5
+        ld c,SP_LAMP+4
+dp5:    ld a,c
+        ld bc,$0201
+        call meta
+        ld e,128
+        ld a,SP_SPOT
+        call meta
 dp7:    ; the moon last, so it goes behind everyone
         ld a,(mstate)
         or a
         ret z
-        cp 5
-        ret z
         ld a,(my)
         ld e,a
-        ld a,(fstate+1)
-        cp 1
         ld d,112
-        jr nz,dp8
-        ld a,(mstate)
-        cp 2
-        jr nz,dp8
-        ld a,(frame)
-        rrca
-        rrca
-        and 1
-        add a,d
-        ld d,a
-dp8:    ld a,SP_MOON
+        ld a,SP_MOON
         ld bc,$0302
         jp meta
-mark:   ld a,SP_BANG
-        jp spr
 drawact:
         ld l,a
         ld a,(ix+0)
@@ -1275,13 +1153,10 @@ drawact:
 da1:    ld a,l
         ld bc,$0202
         jp meta
-; which picture? C = actor number. 0 still 1 talking 2 walking 3 frightened 4+ posed
+; which picture? C = actor number. 0 still 1 talking 2 walking 3 frightened
 pose:   ld a,(ix+2)
         or a
         ld a,3
-        ret nz
-        ld a,(ix+3)
-        or a
         ret nz
         ld a,(ix+0)
         cp (ix+1)
@@ -1305,55 +1180,38 @@ po1:    ld a,(typing)
         ret
 
 ; ------------------------------------------------------------------ the house
-; people who have had enough get up one at a time
+; people come in, and people run, one at a time
 leavers:
-        ld a,(leaving)
-        or a
-        jr z,le2
         ld a,(frame)
         and 15
-        jr nz,le2
+        jp nz,lego
         ld ix,lv
         ld a,(ix+0)
         or a
         jr z,le1
-        ld ix,lv+3
+        ld ix,lv+4
         ld a,(ix+0)
         or a
-        jr nz,le2
+        jp nz,lego
 le1:    ld hl,leaving
-        dec (hl)
-        call random
-        and 15
-        ld c,a
-        ld b,16
-lef:    ld hl,seats
-        ld a,c
-        add a,l
-        ld l,a
         ld a,(hl)
         or a
-        jr nz,leg
-        inc c
-        ld a,c
-        and 15
-        ld c,a
-        djnz lef
+        jp z,le3
+        dec (hl)
+        ld d,1
+        call pickseat
+        jr c,le2
         xor a                        ; nobody left to leave
         ld (leaving),a
-        jr le2
-leg:    ld (hl),0
-        ld a,c
-        add a,a
-        add a,a
-        add a,a
-        add a,a
-        ld (ix+1),a
+        jr lego
+le2:    ld (hl),0
+        call seatx
         ld (ix+0),1
-        ld b,2
+        ld (ix+1),a
+        ld b,3
         cp 128
         jr nc,leh
-        ld b,-2
+        ld b,-3
 leh:    ld (ix+2),b
         ld a,c
         call onehead
@@ -1361,13 +1219,112 @@ leh:    ld (ix+2),b
         ld a,12
         ld b,12
         call tone1
-le2:    ld ix,lv
+        jr lego
+le3:    ld hl,joining
+        ld a,(hl)
+        or a
+        jp z,lego
+        dec (hl)
+        ld d,0
+        call pickseat
+        jr c,le4
+        xor a                        ; not a seat to be had
+        ld (joining),a
+        jr lego
+le4:    ld (hl),2                    ; taken, but not sat in yet
+        ld (ix+0),2
+        ld (ix+3),c
+        ld (ix+1),0
+        ld (ix+2),2
+        ld a,c
+        cp 8
+        jr c,lego
+        ld (ix+1),240
+        ld (ix+2),-2
+lego:   ld ix,lv
         call lem
-        ld ix,lv+3
+        ld ix,lv+4
+        call lem
+; a question mark over everybody who's wondering
+        ld a,(doubt)
+        rlca
+        rlca
+        rlca
+        and 7
+        ret z
+        ld b,a
+        ld hl,wonder
+wo1:    ld c,(hl)
+        bit 7,c
+        ret nz
+        inc hl
+        push hl
+        ld hl,seats
+        ld a,c
+        add a,l
+        ld l,a
+        ld a,(hl)
+        pop hl
+        dec a
+        jr nz,wo1
+        call seatx
+        add a,4
+        ld d,a
+        ld e,160
+        ld a,SP_WHAT
+        call spr
+        djnz wo1
+        ret
+wonder: db 10,3,13,6,1,8,15,4,11,0,7,14,2,9,5,12,255
+seatx:  ld a,c
+        add a,a
+        add a,a
+        add a,a
+        add a,a
+        ret
+; find a seat holding D, starting anywhere. Carry if there is one: C = seat, HL -> it
+pickseat:
+        call random
+        and 15
+        ld c,a
+        ld b,16
+ps1:    ld hl,seats
+        ld a,c
+        add a,l
+        ld l,a
+        ld a,(hl)
+        cp d
+        scf
+        ret z
+        inc c
+        ld a,c
+        and 15
+        ld c,a
+        djnz ps1
+        or a
+        ret
 lem:    ld a,(ix+0)
         or a
         ret z
-        ld a,(ix+1)
+        dec a
+        jr z,le5
+        ld c,(ix+3)                  ; arriving: is this me?
+        call seatx
+        cp (ix+1)
+        jr nz,le5
+        ld (ix+0),0
+        ld hl,seats
+        ld a,c
+        add a,l
+        ld l,a
+        ld (hl),1
+        ld hl,200
+        ld a,-6
+        ld b,6
+        call tone1
+        ld a,(ix+3)
+        jp onehead
+le5:    ld a,(ix+1)
         add a,(ix+2)
         ld (ix+1),a
         cp 246
@@ -1423,9 +1380,9 @@ onehead:
         add a,l
         ld l,a
         ld a,(hl)
-        or a
+        dec a
         ld hl,m_heads+64
-        jr z,oh1
+        jr nz,oh1
         ld hl,headkind
         ld b,0
         add hl,bc
@@ -1644,7 +1601,7 @@ done:   ld (scptr),hl
         ret
 next:   ld (scptr),hl
         jr script_step
-optab:  dw op_say,op_wait,op_walk,op_fault,op_check,op_jump,op_curt,op_light,op_text,op_pose,op_result,op_button,op_again,op_play,op_tune,op_howl,op_gone,op_moon,op_join
+optab:  dw op_say,op_wait,op_walk,op_standby,op_cue,op_jump,op_curt,op_light,op_text,op_end,op_result,op_button,op_again,op_play,op_tune,op_howl,op_moon
 
 op_say: ld a,(hl)                    ; SAY who,text
         inc hl
@@ -1681,106 +1638,57 @@ op_walk:                             ; WALK who,x
         inc hl
         ld (de),a
         jp next
-op_fault:
+op_standby:                          ; STANDBY column: the lamp comes on, red
         ld a,(hl)
         inc hl
+        ld (cuecol),a
         push hl
-        or a
-        jr nz,of1
-        ld a,(walldn)                ; nothing left to wobble
-        or a
-        jr nz,ofx
-        ld (prog),a
-        inc a
-        ld (fstate),a
-        jr ofx
-of1:    dec a
-        jr nz,of2
-        ld a,(mstate)
-        cp 5
-        jr z,ofx
-        cp 3
-        jr nz,of1a
-        ld a,66                      ; it slips back down
-        ld (my),a
-        ld hl,200
-        ld a,12
-        ld b,30
+        ld hl,500
+        xor a
+        ld b,8
         call tone1
-of1a:   ld a,2
-        ld (mstate),a
-        ld a,1
-        ld (fstate+1),a
-        jr ofx
-of2:    ld a,(swst)
-        cp 2
-        ld a,2
-        jr nc,of3
-        dec a
-of3:    ld (fstate+2),a
-ofx:    pop hl
+        pop hl
         jp next
-op_check:                            ; CHECK fault,where to go if it wasn't fixed
-        ld a,(hl)
-        inc hl
+op_cue:                              ; CUE: green. It's us
+        ld a,1
+        ld (cueon),a
+        xor a
+        ld (got),a
+        ld (boon),a
+        ld (ovt),a
+        ld a,(cuecol)
+        ld (lightm),a
+        push hl
+        ld hl,t_cue
+        call tune
+        pop hl
+        jp next
+op_end:                              ; ENDCUE where to go if nobody saw a ghost
         ld e,(hl)
         inc hl
         ld d,(hl)
         inc hl
         push hl
         push de
-        ld c,a
-        ld b,0
-        ld hl,fstate
-        add hl,bc
-        ld a,(hl)
-        cp 2
-        jr nz,oc1
-        ld (hl),0
+        xor a
+        ld (cueon),a
+        ld (cuecol),a
+        ld a,120
+        ld (grace),a
+        ld a,255
+        ld (lightm),a
+        ld a,(got)
+        cp 60
+        jr c,oe1
+        ld hl,t_save
+        call tune
         pop de
-        ld hl,saves
-        inc (hl)
-        ld a,100
-        ld (clapt),a
-        ld a,80
-        ld b,2
-        call noise
         pop hl
         jp next
-oc1:    ld (hl),3
-        ld hl,leaving
+oe1:    ld hl,leaving
         inc (hl)
         inc (hl)
-        inc (hl)
-        ld a,110
-        ld (ovt),a
-        ld a,c
-        or a
-        jr nz,oc2
-        ld a,1
-        ld (walldn),a
-        ld hl,w_down
-        call wallblit
-        ld a,4
-        ld (ovc),a
-        ld a,40
-        ld b,0
-        call noise
-        jr ocx
-oc2:    dec a
-        jr nz,oc3
-        ld a,4
-        ld (mstate),a
-        ld a,15
-        ld (ovc),a
-        ld hl,120
-        ld a,10
-        ld b,30
-        call tone1
-        jr ocx
-oc3:    xor a
-        ld (ovt),a
-ocx:    ld hl,t_wah
+        ld hl,t_wah
         call tune
         pop hl
         pop de
@@ -1803,16 +1711,13 @@ ocu:    ld a,b
         ld (curr),a
         ld a,(curt)
         ld (palreq),a
+        xor a                        ; whatever they were wondering, it's over
+        ld (doubt),a
         jp done
 op_light:
         ld a,(hl)
         inc hl
         ld (lightm),a
-        jp next
-op_pose:
-        ld a,(hl)
-        inc hl
-        ld (actor+7),a
         jp next
 op_play:
         ld a,(hl)
@@ -1837,32 +1742,11 @@ op_howl:
         call tone1
         pop hl
         jp next
-op_gone:                             ; GONE 0 wall/1 moon, where
-        ld a,(hl)
-        inc hl
-        ld e,(hl)
-        inc hl
-        ld d,(hl)
-        inc hl
-        or a
-        jr nz,og1
-        ld a,(walldn)
-        or a
-        jp z,next
-        ex de,hl
-        jp next
-og1:    ld a,(mstate)
-        cp 5
-        jp nz,next
-        ex de,hl
-        jp next
 op_moon:
         ld a,1
         ld (mstate),a
         ld a,108
         ld (my),a
-        jp next
-op_join:                             ; people come in off the street after a good bit
         jp next
 op_button:
         ld a,(padnew)
@@ -1876,14 +1760,25 @@ op_again:
         jp newgame
 count:  ld hl,seats
         ld b,16
-        xor a
-cn1:    add a,(hl)
+        ld c,0
+cn1:    ld a,(hl)
         inc hl
-        djnz cn1
+        dec a
+        jr nz,cn2
+        inc c
+cn2:    djnz cn1
+        ld a,c
         ret
 op_result:
-        ld a,(leaving)               ; let the last ones out first
-        or a
+        push hl                      ; let everyone in or out first
+        ld hl,leaving
+        ld a,(joining)
+        or (hl)
+        ld hl,lv
+        or (hl)
+        ld hl,lv+4
+        or (hl)
+        pop hl
         ret nz
         push hl
         call count
@@ -1898,12 +1793,12 @@ op_result:
         cp 5
         jr nc,or1
         ld hl,v_bad
-or1:    push hl
-        ; "nn OF 16 STAYED"
+or1:    push hl                      ; "nn OF 16 SEATS FILLED."
         ld hl,numtxt
         ld de,$c000
-        ld bc,24
+        ld bc,numend-numtxt
         ldir
+        push de
         ld a,(stayed)
         ld b,' '
         cp 10
@@ -1914,8 +1809,8 @@ or2:    add a,'0'
         ld ($c001),a
         ld a,b
         ld ($c000),a
+        pop de
         pop hl
-        ld de,$c013
 or3:    ld a,(hl)
         ld (de),a
         inc hl
@@ -1930,7 +1825,8 @@ or3:    ld a,(hl)
         ld a,10
         ld (scwait),a
         jp done
-numtxt: db "00 OF 16 STAYED.  |     "
+numtxt: db "00 OF 16 SEATS FILLED.|"
+numend:
 
 ; ------------------------------------------------------------------ sound
 ; tone1: HL = period, A = change each frame, B = frames
@@ -2112,6 +2008,15 @@ t_save: dw 170
         dw 107
         db 16
         dw 0
+t_cue:  dw 340
+        db 8
+        dw 320
+        db 8
+        dw 340
+        db 8
+        dw 269
+        db 26
+        dw 0
 t_wah:  dw 226
         db 16
         dw 240
@@ -2133,30 +2038,26 @@ t_end:  dw 143
         db 40
         dw 0
 
-; ------------------------------------------------------------------ THE DREADFUL MOON, a play
+; ------------------------------------------------------------------ THE DREADFUL MOAT, a play
 SAY     equ 0
 WAIT    equ 1
 WALK    equ 2
-FAULT   equ 3
-CHECK   equ 4
+STANDBY equ 3
+CUE     equ 4
 JUMP    equ 5
 CURTAIN equ 6
 LIGHT   equ 7
 TEXT    equ 8
-POSE    equ 9
+ENDCUE  equ 9
 RESULT  equ 10
 BUTTON  equ 11
 AGAIN   equ 12
 PLAY    equ 13
 TUNE    equ 14
 HOWL    equ 15
-GONE    equ 16
-MOON    equ 17
+MOON    equ 16
 MAUD    equ 0
 GUY     equ 1
-WALL    equ 0
-MOONF   equ 1
-SWORD   equ 2
 
 script:
         db TEXT
@@ -2165,117 +2066,108 @@ script:
         db TEXT
         dw x_2
         db BUTTON
+        db TEXT
+        dw x_3
+        db BUTTON
         db TUNE
         dw t_open
         db CURTAIN,1
         db PLAY,1,LIGHT,255
         db SAY,MAUD
-        dw x_3
-        db SAY,MAUD
         dw x_4
-        db FAULT,WALL
+        db STANDBY,11
         db SAY,MAUD
         dw x_5
-        db WAIT,40
         db SAY,MAUD
         dw x_6
-        db WAIT,10
-        db CHECK,WALL
-        dw b_1
+; the first appearance
+        db CUE
         db SAY,MAUD
         dw x_7
+        db WAIT,60
+        db SAY,MAUD
+        dw x_8
+        db WAIT,40
+        db ENDCUE
+        dw b_1
+        db SAY,MAUD
+        dw x_9
         db JUMP
         dw s_2
 b_1:    db SAY,MAUD
-        dw x_8
-s_2:    db WALK,GUY,160
-        db SAY,GUY
-        dw x_9
-        db SAY,GUY
         dw x_10
-        db MOON
+; the second, behind Guy
+s_2:    db WALK,GUY,150
         db SAY,GUY
         dw x_11
-        db FAULT,MOONF
+        db STANDBY,21
         db SAY,MAUD
         dw x_12
-        db LIGHT,254,WAIT,40
         db SAY,GUY
         dw x_13
-        db LIGHT,254,WAIT,30
-        db CHECK,MOONF
-        dw b_2
-        db SAY,MAUD
+        db SAY,GUY
         dw x_14
-        db JUMP
-        dw s_3
-b_2:    db SAY,MAUD
+        db CUE
+        db SAY,GUY
         dw x_15
-s_3:    db HOWL
-        db WAIT,15
+        db WAIT,50
         db SAY,MAUD
         dw x_16
-        db FAULT,SWORD
+        db WAIT,50
+        db ENDCUE
+        dw b_2
         db SAY,GUY
         dw x_17
-        db SAY,GUY
+        db JUMP
+        dw s_3
+b_2:    db SAY,GUY
         dw x_18
-        db WAIT,10
+; the third: back the way we came, and not long to get there
+s_3:    db STANDBY,10
+        db WALK,MAUD,64
         db SAY,MAUD
         dw x_19
-        db LIGHT,254,WAIT,70
+        db LIGHT,254,WAIT,40
         db SAY,GUY
         dw x_20
-        db WAIT,15
-        db CHECK,SWORD
-        dw b_3
-        db POSE,4
-        db SAY,GUY
+        db CUE
+        db SAY,MAUD
         dw x_21
+        db WAIT,90
+        db ENDCUE
+        dw b_3
+        db SAY,MAUD
+        dw x_22
         db JUMP
         dw s_4
-b_3:    db POSE,5
-        db SAY,GUY
-        dw x_22
-        db SAY,MAUD
+b_3:    db SAY,MAUD
         dw x_23
-s_4:    db WAIT,15
-        db POSE,0
+; the big finish, in front of the moon
+s_4:    db MOON
+        db WALK,MAUD,88,WALK,GUY,152
+        db STANDBY,15
         db SAY,GUY
         dw x_24
-        db WALK,GUY,128
-        db WALK,MAUD,96
-        ; the big finish: whatever is still standing goes wrong together
-        db FAULT,WALL
-        db FAULT,MOONF
+        db HOWL
         db SAY,GUY
         dw x_25
-        db LIGHT,254,WAIT,50
         db SAY,MAUD
         dw x_26
-        db LIGHT,254,WAIT,60
+        db CUE
         db SAY,GUY
         dw x_27
-        db WAIT,20
-        db GONE,0
-        dw s_5
-        db CHECK,WALL
-        dw b_4
-        db JUMP
-        dw s_5
-b_4:    db SAY,MAUD
+        db WAIT,70
+        db SAY,MAUD
         dw x_28
-s_5:    db GONE,1
-        dw s_6
-        db CHECK,MOONF
-        dw b_5
-        db JUMP
-        dw s_6
-b_5:    db SAY,GUY
+        db WAIT,80
+        db ENDCUE
+        dw b_4
+        db SAY,GUY
         dw x_29
-s_6:    db SAY,MAUD
+        db JUMP
+        dw script_end
+b_4:    db SAY,GUY
         dw x_30
-        db WAIT,10
 script_end:
         db PLAY,0
         db TUNE
@@ -2287,49 +2179,46 @@ script_end:
         db BUTTON
         db AGAIN
 
-x_1:    db "THE PLAY TONIGHT IS TERRIBLE.|IF IT CLOSES, YOU'RE HOMELESS.",0
-x_2:    db "SO HELP. BUT YOU'RE A GHOST.|(1) HOLD THINGS   (2) BOO",0
-x_3:    db "MAUD: ALAS! I AM ALONE|IN MY CASTLE.",0
-x_4:    db "MAUD: MY EXTREMELY|STURDY CASTLE.",0
-x_5:    db "MAUD: THESE WALLS HAVE|STOOD A THOUSAND YEARS.",0
-x_6:    db "MAUD: NOTHING COULD EVER,|EVER...",0
-x_7:    db "MAUD: ...KNOCK THEM DOWN!",0
-x_8:    db "MAUD: ...OH.|IT'S HAVING A LIE DOWN.",0
-x_9:    db "GUY: MAUD! IT IS I,|SIR GUY THE SUDDEN!",0
-x_10:   db "GUY: I HAVE RIDDEN ALL NIGHT.|MY HORSE IS... OUTSIDE.",0
-x_11:   db "GUY: BUT SEE!|THE MOON IS RISING!",0
-x_12:   db "MAUD: HOW IT CLIMBS!|HIGHER! AND HIGHER!",0
-x_13:   db "GUY: SURELY IT CAN|GO NO HIGHER!",0
-x_14:   db "MAUD: IT'S AS FULL|AS MY HEART.",0
-x_15:   db "MAUD: AND NOW IT IS|MORNING. SUDDENLY.",0
-x_16:   db "MAUD: A WOLF! QUICK,|SIR GUY! YOUR SWORD!",0
-x_17:   db "GUY: FEAR NOT! MY SWORD|IS ALWAYS AT MY SIDE.",0
-x_18:   db "GUY: I SHALL DRAW IT...|...NOW.",0
-x_19:   db "MAUD: ANY MOMENT,|I'M SURE. ANY MOMENT.",0
-x_20:   db "GUY: HERE IT COMES!|BEHOLD...",0
-x_21:   db "GUY: ...EXCALIGUY!|BEGONE, WOLF!",0
-x_22:   db "GUY: ...MY SPOON!|I'LL SOUP YOU, WOLF!",0
-x_23:   db "MAUD: HE'S VERY|GOOD WITH SOUP.",0
-x_24:   db "GUY: THE WOLF HAS FLED.|OFFSTAGE. TRUST ME.",0
-x_25:   db "GUY: MAUD! BENEATH THIS|MOON, BY THIS WALL...",0
-x_26:   db "MAUD: YES? GO ON.|BENEATH THE MOON. YES?",0
-x_27:   db "GUY: ...MARRY ME!",0
-x_28:   db "MAUD: WE'LL NEED|A NEW HOUSE.",0
-x_29:   db "GUY: MIND THE MOON.",0
-x_30:   db "MAUD: I WILL! THE END.|PLEASE CLAP.",0
-v_full: db "|A FULL HOUSE! NOBODY LEFT.",0
-v_good: db "|THEY'LL BE BACK TOMORROW.",0
-v_poor: db "|THE ROOF WILL HAVE TO WAIT.",0
-v_bad:  db "|THEY'RE KNOCKING IT DOWN.",0
+x_1:    db "THIS PLAY NEEDS A GHOST. YOU|ARE ONE. DON'T TELL ANYBODY.",0
+x_2:    db "GREEN LAMP: BE SEEN, AND FLY!|RED LAMP: STAY OUT OF SIGHT.",0
+x_3:    db "IF THEY WONDER HOW YOU FLY,|LAND. (1) SHOES   (2) BOO",0
+x_4:    db "MAUD: ALAS! I AM ALONE|IN MY CASTLE.",0
+x_5:    db "MAUD: THEY SAY A GHOST|WALKS HERE AT NIGHT.",0
+x_6:    db "MAUD: IT GENERALLY APPEARS|AT ABOUT... NOW.",0
+x_7:    db "MAUD: EEK! A GHOST!|WHAT A REALISTIC SHEET.",0
+x_8:    db "MAUD: SPIRIT! WHAT DO|YOU WANT OF ME?",0
+x_9:    db "MAUD: IT WANTS A BISCUIT.|I COULD TELL.",0
+x_10:   db "MAUD: ANY MINUTE NOW.|IT'S A VERY SHY GHOST.",0
+x_11:   db "GUY: MAUD! IT IS I,|SIR GUY THE SUDDEN!",0
+x_12:   db "MAUD: SIR GUY! THE GHOST!|IS IT BEHIND YOU?",0
+x_13:   db "GUY: THERE IS NO GHOST.|I'D HAVE NOTICED.",0
+x_14:   db "GUY: LOOK, I SHALL|TURN ROUND. SLOWLY.",0
+x_15:   db "GUY: AAARGH!|...THEY'RE GOOD, AREN'T THEY?",0
+x_16:   db "MAUD: I CAN'T EVEN|SEE THE WIRES.",0
+x_17:   db "GUY: IT'S GONE.|I FRIGHTENED IT OFF.",0
+x_18:   db "GUY: AS I SAID. NO GHOST.|NONE WHATSOEVER. SORRY.",0
+x_19:   db "MAUD: IT'S COMING BACK!|I'LL HIDE BY MY CASTLE!",0
+x_20:   db "GUY: GOOD PLAN. IT'LL|NEVER LOOK THERE.",0
+x_21:   db "MAUD: IT LOOKED HERE!|IT LOOKED HERE!",0
+x_22:   db "MAUD: I'M MOVING.|THIS CASTLE'S HAUNTED.",0
+x_23:   db "MAUD: IT DIDN'T LOOK HERE.|WE HAD AN AGREEMENT.",0
+x_24:   db "GUY: MAUD! BENEATH THIS|RISING MOON...",0
+x_25:   db "GUY: ...WILL YOU|MARRY ME?",0
+x_26:   db "MAUD: YES! UNLESS|ANYBODY OBJECTS.",0
+x_27:   db "GUY: OH, COME ON.",0
+x_28:   db "MAUD: IT'S ONLY JEALOUS.|IT'S GOT NO LEGS.",0
+x_29:   db "GUY: THE END! A BIG HAND|FOR THE GHOST, WHOEVER IT IS!",0
+x_30:   db "GUY: NOBODY? THE END, THEN.|PLEASE CLAP.",0
+v_full: db "A FULL HOUSE! TAKE A BOW.",0
+v_good: db "THEY WANT YOU TOMORROW.",0
+v_poor: db "THEY'RE TRYING A JUGGLER.",0
+v_bad:  db "THEY'VE SENT FOR A PRIEST.",0
 blankcell: dw $0801
 vregs:  db $04,$a2,$ff,$ff,$ff,$ff,$ff,$01,0,0,$ff
 
         include "art/art.inc"
 m_stage:   incbin "art/stage.bin"
 m_curtain: incbin "art/curtain.bin"
-w_up:      incbin "art/wallup.bin"
-w_lean:    incbin "art/walllean.bin"
-w_down:    incbin "art/walldown.bin"
 m_heads:   incbin "art/heads.bin"
 tiles_lo:  incbin "art/tiles_lo.bin"
 tiles_hi:  incbin "art/tiles_hi.bin"
