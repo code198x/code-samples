@@ -1,4 +1,4 @@
-// Play whole performances with scripted players and compare how the house does.
+// Play whole performances with scripted players and compare how full the house ends up.
 // node check.mjs <browser core folder> <full-house.sms> <full-house.sym>
 import fs from 'node:fs'; import path from 'node:path'; import {pathToFileURL} from 'node:url';
 
@@ -8,64 +8,79 @@ await web.default({module_or_path: fs.readFileSync(path.join(core, 'emu198x_flee
 const sym = Object.fromEntries([...fs.readFileSync(symPath, 'utf8').matchAll(/^(\w+) = \$([0-9A-F]+)/gm)].map(m => [m[1], parseInt(m[2], 16)]));
 
 class Game {
-  constructor(model) { this.f = new web.Fleet('sega-master-system', model); this.f.load('cartridge-1', fs.readFileSync(romPath)); this.f.boot(); this.held = new Set(); }
+  constructor(model) { this.f = new web.Fleet('sega-master-system', model); this.f.load('cartridge-1', fs.readFileSync(romPath)); this.f.boot(); this.held = new Set(); this.ticks = 0; }
   step(n = 1) { while (n--) this.f.step(); }
   hold(...want) {
     for (const b of [...this.held]) if (!want.includes(b)) { this.f.button(b, false); this.held.delete(b); }
     for (const b of want) if (!this.held.has(b)) { this.f.button(b, true); this.held.add(b); }
   }
   tap(b) { this.f.button(b, true); this.step(3); this.f.button(b, false); this.step(3); }
-  read(name, offset = 0, n = 1) { return this.f.readMemory(sym[name] + offset, n); }
   state() {
-    const b = (n, o = 0) => this.read(n, o)[0];
-    return {x: b('gx', 1), y: b('gy', 1), wall: b('fstate'), moon: b('fstate', 1), sword: b('fstate', 2), seats: this.read('seats', 0, 16).reduce((a, c) => a + c),
-      light: b('lightc'), playing: b('playing'), hand: b('swst'), moonAt: b('mstate'), moonY: b('my'), fallen: b('walldn'), guy: b('actor', 4), saves: b('saves'), frame: b('frame')};
+    const b = (n, o = 0) => this.f.readMemory(sym[n] + o, 1)[0];
+    return {x: b('gx', 1), y: b('gy', 1), cue: b('cueon'), spot: b('cuecol') * 8 - 4, doubt: b('doubt'), seen: b('vis'), playing: b('playing'), frame: b('frame'),
+      booing: b('boot'), boos: b('boon'), seats: this.f.readMemory(sym.seats, 16).filter(s => s === 1).length};
   }
-  // steer towards a place; true when there
-  go(x, y, ...extra) {
+  go(x, y, ...extra) { // steer towards a place
     const s = this.state(), d = [...extra];
     if (s.x < x - 3) d.push('right'); else if (s.x > x + 3) d.push('left');
     if (s.y < y - 3) d.push('down'); else if (s.y > y + 3) d.push('up');
-    this.hold(...d); return Math.abs(s.x - x) < 6 && Math.abs(s.y - y) < 6;
+    this.hold(...d);
   }
+  hide(s) { // behind whatever is nearest the next cue
+    const x = s.spot > 0 ? s.spot : s.x;
+    this.go(...[[72, 28], [152, 28], [206, 92], [24, 96]].sort((a, b) => Math.hypot(a[0] - x, a[1] - s.y) - Math.hypot(b[0] - x, b[1] - s.y))[0]);
+  }
+  think(s, every) { if (this.ticks++ % every === 0 || !this.mind) { this.mind = {...s}; return true; } return false; }
 }
-const cover = [[30, 90], [72, 28], [112, 113], [152, 28], [206, 92]];
-const lit = (s, x, y) => Math.abs(Math.floor((x + 8) / 8) - s.light) <= [2, 3, 4, 5][Math.min(3, Math.floor(Math.max(0, y - 16) / 32))] + 2;
+const FLOOR = 124;
 const players = {
   still: g => g.hold(),
-  lurker: g => g.go(206, 92),
-  rusher(g, s) { // fixes everything and never looks at the light
-    if (s.hand === 1) { if (g.go(s.guy, 112, 'button1')) g.hold(); return; }
-    if (s.wall === 1) return s.x < 46 && s.y >= 52 ? g.hold('button1') : g.go(28, 90);
-    if (s.moon === 1 && s.moonAt === 2) return Math.abs(s.x - 112) < 14 && Math.abs(s.y - s.moonY - 8) < 16 ? g.hold('button1') : g.go(112, s.moonY + 8);
-    if (s.sword === 1 && s.hand === 0) { if (g.go(222, 114)) g.hold('button1'); return; }
-    g.hold();
+  hidden: g => g.go(206, 92),
+  boots: (g, s) => s.cue ? g.go(s.spot, FLOOR, 'button1') : g.hide(s),
+  showoff: (g, s) => s.cue ? g.go(s.spot, 44) : g.hide(s),
+  beginner(g, s) { // notices late, hides late, and forgets the boots half the time
+    if (g.think(s, 50)) {
+      if (s.doubt >= 110) { if (!g.down) g.remembered = !g.remembered; g.down = g.remembered; } else if (s.doubt < 50) g.down = false;
+    }
+    const m = g.mind; if (!m.cue) return g.hide({...s, spot: m.spot});
+    const x = m.spot + (g.ticks % 200 < 100 ? 10 : -10); g.down ? g.go(x, FLOOR, 'button1') : g.go(x, 40);
   },
-  sneak(g, s) { // goes from cover to cover while the light is elsewhere
-    const hide = () => g.go(...cover.filter(c => !(c[0] === 30 && s.fallen)).sort((a, b) => Math.hypot(a[0] - s.x, a[1] - s.y) - Math.hypot(b[0] - s.x, b[1] - s.y))[0]);
-    const go = (x, y) => lit(s, s.x + Math.sign(x - s.x) * 16, s.y) && !lit(s, s.x, s.y) && Math.abs(x - s.x) > 8 ? hide() : g.go(x, y);
-    if (s.hand === 1) { if (lit(s, s.guy, 112)) return g.go(206, 92, 'button1'); if (g.go(s.guy, 112, 'button1')) g.hold(); return; }
-    if (s.sword === 1 && s.hand === 0) { if (go(222, 114)) g.hold('button1'); return; }
-    if (s.wall === 1) return s.x < 40 && s.y >= 56 ? g.hold('button1') : go(28, 90);
-    if (s.moon === 1 && s.moonAt === 2) { if (lit(s, 112, s.moonY)) return hide(); return Math.abs(s.x - 112) < 14 && Math.abs(s.y - s.moonY - 8) < 18 ? g.hold('button1') : go(112, s.moonY + 8); }
-    hide();
+  slow(g, s) { // knows the rules, but changes its mind twice a second
+    g.think(s, 30); const m = g.mind; if (!m.cue) return g.hide({...s, spot: m.spot});
+    if (m.doubt >= 90) g.down = true; if (m.doubt < 40) g.down = false;
+    g.down ? g.go(m.spot, FLOOR, 'button1') : g.go(m.spot, 70);
+  },
+  good(g, s) { // one boo, then up and down with the house's nerves
+    if (!s.cue) { g.down = false; return g.hide(s); }
+    if (s.doubt >= 112) g.down = true; if (s.doubt < 30) g.down = false;
+    if (g.down) return g.go(s.spot, FLOOR, 'button1');
+    const boo = !s.boos && s.seen && s.y > 52 && !s.booing && s.frame % 8 < 4;
+    g.go(s.spot, s.boos ? 44 : 64, ...(boo ? ['button2'] : []));
   },
 };
 let failed = false; const want = (ok, text) => { if (!ok) { failed = true; console.log('  FAILED:', text); } };
 for (const model of ['sms1-ntsc', 'sms1-pal', 'sms2-ntsc', 'sms2-pal']) {
-  const stayed = {};
+  const seats = {};
   for (const [name, play] of Object.entries(players)) {
-    const g = new Game(model); g.step(270); g.tap('button1'); g.step(270); g.tap('button1');
+    if (model !== 'sms1-ntsc' && !['still', 'boots', 'beginner', 'good'].includes(name)) continue;
+    const g = new Game(model); g.step(270); for (let i = 0; i < 3; i++) { g.tap('button1'); g.step(240); }
     let began = false, late = 0, last = g.state().frame, s;
     for (let i = 0; i < 9000; i++) {
       s = g.state(); if (s.playing) { began = true; play(g, s); } else if (began) break;
       g.step(); const f = g.state().frame; if (f === last) late++; last = f;
     }
-    g.hold(); g.step(400); s = g.state(); stayed[name] = s.seats;
-    console.log(model.padEnd(10), name.padEnd(7), 'stayed', String(s.seats).padStart(2), 'saves', s.saves, 'late frames', late);
+    g.hold(); g.step(700); seats[name] = g.state().seats;
+    console.log(model.padEnd(10), name.padEnd(9), 'seats filled', String(seats[name]).padStart(2), 'late frames', late);
     want(late === 0, 'the game missed a frame'); want(began, 'the curtain never rose');
   }
-  want(stayed.still === 0, 'standing in the open should empty the house');
-  want(stayed.sneak > stayed.lurker && stayed.lurker > stayed.rusher, 'sneaking should beat lurking, and lurking should beat rushing');
+  want(seats.still === 0, 'never turning up should empty the house');
+  want(seats.boots === 8, 'staying in boots should keep the house exactly as it was');
+  want(seats.good === 16, 'playing well should fill the house');
+  want(seats.beginner > seats.boots && seats.beginner < seats.good, 'a beginner should do better than playing safe, with room to improve');
+  if (model === 'sms1-ntsc') {
+    want(seats.hidden === 0, 'hiding throughout should empty the house');
+    want(seats.showoff < seats.boots, 'flying without a break should lose people');
+    want(seats.slow > seats.boots && seats.slow < seats.good, 'slow play should land between safe and good');
+  }
 }
 process.exitCode = failed ? 1 : 0;

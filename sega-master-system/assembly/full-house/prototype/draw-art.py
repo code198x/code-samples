@@ -1,5 +1,4 @@
 """Draw Full House's prototype art and convert it to Master System tiles and maps."""
-import random
 from pathlib import Path
 from PIL import Image, ImageDraw
 HERE=Path(__file__).parent
@@ -14,7 +13,6 @@ LIT=[c(1,2,3),c(0,0,0),c(3,3,3),c(3,2,2),c(3,0,0),c(2,0,0),c(1,2,0),c(0,1,0),c(2
 DIM=[c(0,0,1),c(0,0,0),c(1,1,2),c(1,1,1),c(1,0,0),c(1,0,0),c(0,1,1),c(0,0,0),c(1,1,1),c(0,0,0),c(1,0,0),c(1,0,1),c(2,2,0),c(0,0,2),c(1,0,1),c(1,1,2)]
 SKY,K,WH,SK,R,DR,G,DG,ST,SD,B,T,Y,U,M,P=range(16)
 KEY=dict(zip('.KWSRrGgLDBTYUMP',range(16)))
-rnd=random.Random(7)
 
 # ---------------------------------------------------------------- font
 GL={
@@ -51,8 +49,7 @@ def glyph(im,ch,x,y,col,s=1):
 def new(w,h,col=0): return Image.new('L',(w,h),col)
 
 # ---------------------------------------------------------------- scenery
-CAST=(1,6,9,11)      # wall rectangle: col,row,w,h
-def castle(lean):
+def castle():
     """A painted flat, 46x84, obviously canvas: battlements, a door, a few bricks."""
     f=new(50,84); d=ImageDraw.Draw(f)
     d.rectangle((1,9,46,83),fill=ST)
@@ -71,17 +68,9 @@ def castle(lean):
             if f.getpixel((x,y))==0 and any(0<=x+a<50 and 0<=y+e<84 and f.getpixel((x+a,y+e)) for a,e in((1,0),(-1,0),(0,1),(0,-1))): o.putpixel((x,y),K)
     g=new(72,88)
     for y in range(84):
-        s=round(lean*(1-y/84)**1.0)
         for x in range(50):
             v=o.getpixel((x,y))
-            if v: g.putpixel((x+2+s,y+4),v)
-    return g
-def fallen():
-    g=new(72,88); d=ImageDraw.Draw(g)
-    d.rectangle((0,74,62,83),fill=K); d.rectangle((1,75,61,82),fill=ST)
-    for y in (74,79): d.rectangle((62,y,68,y+3),fill=K); d.rectangle((62,y+1,67,y+2),fill=ST)
-    d.rectangle((1,77,26,81),fill=B); d.line((1,79,26,79),fill=K)
-    for x in (34,44,55): d.line((x,75,x,82),fill=SD)
+            if v: g.putpixel((x+2,y+4),v)
     return g
 def cloud(im,x,y,w):
     d=ImageDraw.Draw(im)
@@ -142,16 +131,16 @@ def scene(wall):
     im=new(W,H); 
     for x,y in STARS[:-1]: im.putpixel((x,y),Y); im.putpixel((x+1,y),Y); im.putpixel((x,y+1),Y); im.putpixel((x+1,y+1),Y)
     cloud(im,64,24,40); cloud(im,144,24,40); tree(im); bush(im); floor(im)
-    if wall is not None: im.paste(wall,(8,48),wall.point(lambda v:255 if v else 0))
+    im.paste(wall,(8,48),wall.point(lambda v:255 if v else 0))
     wing(im,0,7); wing(im,240,255); pelmet(im); audience_floor(im)
     return im
 COVER=[(0,2,1,15),(30,2,2,15),(8,3,5,3),(18,3,5,3),(13,14,5,3),(25,9,3,8),(23,4,7,6)]
-def priority(im,col,row,wall):
+def priority(im,col,row):
     n=sum(1 for p in im.crop((col*8,row*8,col*8+8,row*8+8)).get_flattened_data() if p)
     if row>=17 or row<2: return False
     for a,b,w,h in COVER:
         if a<=col<a+w and b<=row<b+h: return n>=20 if row<16 else (col in(0,30,31))
-    if wall=='up' and 1<=col<=7 and 6<=row<=15: return n>=26
+    if 1<=col<=7 and 6<=row<=15: return n>=26
     return False
 def curtain():
     im=new(W,H)
@@ -283,18 +272,26 @@ guy=half(GU,32)
 guytalk=patch(guy,11,6,'KKKK','KRRK')
 guywalk=patch(guy,25,3,'.KLLK.KLLK','.KLLK.KLLK','KLLK..KLLK','KLLK...KKK','KLLLK.....','KKKKK.....','..........')
 guyscare=patch(guytalk,12,0,'KK...KSKKSK...KK','KSK.KKKKKKKK.KSK','KLLKLKUUUUKLKLLK','.KLLLUUUUUULLLK.','..KKUUUUUUUUKK..','...KUUYYYYUUK...','...KUUYUUYUUK...','...KUUYYYYUUK...','...KUUUUUUUUK...'); guyscare=patch(guyscare,7,5,'WKSSKW','WKSSKW')
-guysword=patch(guytalk,0,12,'.KK.','KWLK','KWLK','KWLK','KWLK','KWLK','KWLK','KWLK','KWLK','KWLK','YYYY','.KSK','KSSK','KLLK','KLK.','LLK.','KK..','UK..','UK..','UK..','UK..')
-guyspoon=patch(guytalk,3,12,'.KK.','KLWK','KLLK','KLLK','.KK.','.KL.','.KL.','.KL.','.KSK','KSSK','KLLK','KLK.','LLK.','KK..','UK..','UK..','UK..','UK..')
-guyspoon=patch(guyspoon,18,12,'K...','K...')
-sword=new(16,16)
-for y,r in enumerate(['..KK............','..KYK...........','KKKYKKKKKKKKKK..','KBBYWWWWWWWWWWK.','KBBYLLLLLLLLLLLK','KKKYKKKKKKKKKKK.','..KYK...........','..KK............']):
-    for x,ch in enumerate(r): sword.putpixel((x,y+8),KEY[ch])
+# the same ghost, pretending: a person under a sheet has feet
+shoes1=patch(ghost1,13,0,'KPPPRRPRRPRRPPPK','KKKYYYKKKKYYYKKK','.KYYYYK..KYYYYK.')
+shoes2=patch(ghost1,13,0,'KPPPRRPRRPRRPPPK','KKYYYKKKKKKYYYKK','KYYYYK....KYYYYK')
+def lamp(col,dark):                 # a cue light, hung over the spot it belongs to
+    im=new(16,16); d=ImageDraw.Draw(im)
+    d.rectangle((7,0,8,4),fill=K); d.rectangle((2,3,13,15),fill=K); d.rectangle((3,4,12,14),fill=ST)
+    d.ellipse((4,5,11,13),fill=K); d.ellipse((5,6,10,12),fill=col); d.rectangle((6,7,7,8),fill=WH if col!=dark else dark); return im
+hint=new(16,16)                     # shoes on their own: put these on
+for y,r in enumerate(['..KKKK....KKKK..','..KYYK....KYYK..','..KYYK....KYYK..','.KKYYK....KYYKK.','KYYYYK....KYYYYK','KYYYYK....KYYYYK','KKKKKK....KKKKKK']):
+    for x,ch in enumerate(r): hint.putpixel((x,y+4),KEY[ch])
+spot=new(16,16); d=ImageDraw.Draw(spot)
+for i in range(6): d.rectangle((2+2*i,1+i,4+2*i,1+i),fill=WH); d.rectangle((12-2*i,1+i,14-2*i,1+i),fill=WH)
+what=new(8,16)
+for y,q in enumerate(['.KKKKKK.','KKYYYYKK','KYYKKYYK','KKKKKYYK','..KKYYKK','..KYYKK.','..KKKK..','..KYYK..','..KYYK..','..KKKK..']):
+    for x,ch in enumerate(q): what.putpixel((x,y),KEY[ch])
 moon=new(24,32); d=ImageDraw.Draw(moon)
 d.ellipse((0,0,23,23),fill=K); d.ellipse((1,1,22,22),fill=Y); 
 for a in ((5,4,8,7),(15,14,19,18),(14,4,16,6)): d.ellipse(a,fill=T)
 for x in (7,8,14,15): d.line((x,10,x,11),fill=K)
 d.line((9,16,14,16),fill=K); d.point([(8,15),(15,15)],fill=K)
-bang=new(8,16); d=ImageDraw.Draw(bang); d.rectangle((1,0,6,15),fill=K); d.rectangle((2,1,5,9),fill=Y); d.rectangle((2,11,5,14),fill=Y)
 leave=half('''
 .....KKK
 ....KBBB
@@ -312,7 +309,7 @@ KUKUUUUU
 KUKUUUUU
 KUKUUUUU
 KSKUUUUU''',16)
-SPR=[('GHOST',[ghost1,ghost2]),('SHOCK',[shock1,shock2]),('HOLD',[hold]),('BOO',[boo]),('MAUD',[maud,maudtalk,maudwalk,maudscare]),('GUY',[guy,guytalk,guywalk,guyscare,guysword,guyspoon]),('SWORD',[sword]),('MOON',[moon]),('BANG',[bang]),('LEAVE',[leave])]
+SPR=[('GHOST',[ghost1,ghost2]),('SHOCK',[shock1,shock2]),('DROP',[hold]),('BOO',[boo]),('SHOES',[shoes1,shoes2]),('MAUD',[maud,maudtalk,maudwalk,maudscare]),('GUY',[guy,guytalk,guywalk,guyscare]),('LAMP',[lamp(R,DR),lamp(DR,DR),lamp(G,DG)]),('HINT',[hint]),('SPOT',[spot]),('WHAT',[what]),('MOON',[moon]),('LEAVE',[leave])]
 
 # audience: backs of heads, two frames each (sitting, clapping)
 def head(k,clap):
@@ -361,14 +358,10 @@ for i in range(64):
     if i and chr(32+i) not in GL: FREE.append(len(tiles)); tiles.append(px); continue
     index.setdefault(px,len(tiles)); tiles.append(px)
 brt=lambda c,r: r<2 or r>=17
-up=scene(castle(0)); ln=scene(castle(5)); dn=scene(fallen()); cu=curtain()
+up=scene(castle()); cu=curtain()
 maps={}
-maps['stage']=cells(up,0,0,32,24,lambda c,r:priority(up,c,r,'up'),brt)
+maps['stage']=cells(up,0,0,32,24,lambda c,r:priority(up,c,r),brt)
 maps['curtain']=cells(cu,0,0,32,24,lambda c,r:2<=r<17,brt)
-a=CAST
-maps['wallup']=cells(up,*a,lambda c,r:priority(up,c,r,'up'),brt)
-maps['walllean']=cells(ln,*a,lambda c,r:priority(ln,c,r,'up'),brt)
-maps['walldown']=cells(dn,*a,lambda c,r:priority(dn,c,r,None),brt)
 hd=[]
 for k in range(4):
     for cl in (0,1): hd+=cells(head(k,cl),0,0,2,2,pal=lambda c,r:1)
@@ -402,7 +395,7 @@ for r in range(24):
         if r<2 or r>=17 or 10-HW[r]<=cc-1<10+HW[r]: mock.paste(lit.crop((cc*8,r*8,cc*8+8,r*8+8)),(cc*8,r*8))
 def put(im,x,y):
     o=show(im,LIT,1); mock.paste(o,(x,y),im.point(lambda v:255 if v else 0))
-put(maud,80,100); put(guy,160,100); put(ghost1,108,40); put(sword,224,120); put(moon,112,60)
+put(maud,80,100); put(guy,160,100); put(ghost1,108,40); put(moon,112,60)
 for i in range(16):
     h=head((i*7//3)%4,0); mock.paste(show(h,LIT,1),(i*16,160))
 mock.resize((768,576),0).save(LOOK/'mock.png')
@@ -413,4 +406,4 @@ for n,fr in SPR:
         o=show(im,LIT,1); sheet.paste(o,(x%288,y),im.point(lambda v:255 if v else 0)); x+=im.width+1
 for k in range(4):
     for cl in(0,1): sheet.paste(show(head(k,cl),LIT,1),(k*36+cl*17,70))
-sheet.resize((288*4,400),0).save(LOOK/'sheet.png'); show(cu,LIT,2).save(LOOK/'curtain.png'); show(ln,LIT,2).save(LOOK/'lean.png')
+sheet.resize((288*4,400),0).save(LOOK/'sheet.png'); show(cu,LIT,2).save(LOOK/'curtain.png')
