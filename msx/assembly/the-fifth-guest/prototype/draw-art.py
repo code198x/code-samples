@@ -86,6 +86,10 @@ def table():
         for x in range(208,240): px[x,y]=DB if y<62 else LB
     rect(211,60,213,64,WH); rect(235,60,237,64,WH)
 table(); nocake=im.copy()
+# the dog's present, for the second trip: a box filling whole strips, so the ribbon is the only second colour
+rect(216,38,232,50,MA); rect(223,38,225,50,LY); rect(216,43,232,45,LY)
+stamp(214,32,["...YY.....YY...","....YY...YY....",".....YY.YY.....","......YYY......","......YYY......","...............",],{'Y':LY})
+gift=im.copy(); im.paste(nocake)
 rect(208,32,240,50,DB)
 for x in (214,218,222,226,230): rect(x+1,32,x+2,36,LY)
 rect(214,36,234,38,WH); rect(214,38,234,43,LR); rect(211,43,237,45,WH); rect(211,45,237,50,LR)
@@ -115,7 +119,7 @@ def strips(img,name,boxes=None):
                     if v not in s: pat[o]|=1<<(7-i); p[tx*8+i,y]=fg
     if bad: print(name,'has',len(bad),'strips with a third colour, dropped')
     return bytes(pat),bytes(col)
-P,C=strips(cake,'cake'); P2,C2=strips(nocake,'nocake')
+P,C=strips(cake,'cake'); P2,C2=strips(nocake,'nocake'); P3,C3=strips(gift,'gift')
 def rle(b):
     o=bytearray(); i=0
     while i<len(b):
@@ -126,6 +130,7 @@ def rle(b):
 open('art/pat.bin','wb').write(P); open('art/col.bin','wb').write(rle(C)); print('colours packed to',len(rle(C)))
 def block(b,x,y,w,h): return b''.join(b[(y//8+j)*256+x:(y//8+j)*256+x+w] for j in range(h//8))
 open('art/cake.bin','wb').write(block(P,208,32,32,32)+block(C,208,32,32,32)); open('art/nocake.bin','wb').write(block(P2,208,32,32,32)+block(C2,208,32,32,32))
+open('art/gift.bin','wb').write(block(P3,208,32,32,32)+block(C3,208,32,32,32))
 font=bytearray()
 for c in range(32,91):
     g=FONT.get(chr(c)); font+=bytes([0]+[int(r,2)<<2 for r in g.split()]+[0]) if g else bytes(8)
@@ -468,6 +473,17 @@ WHAT=S("""
 ................
 .......##
 .......##""" + "\n................"*7)
+GIFT=S("""
+....##....##
+.....##..##
+......####
+..############
+..#....##....#
+..#....##....#
+..############
+..#....##....#
+..#....##....#
+..############""" + "\n................"*6)
 def mir(r): return [x[::-1] for x in r]
 def enc(r): return bytes(int(''.join('1' if c=='#' else '0' for c in l[a:a+8]),2) for a in (0,8) for l in r)
 names=[]; data=b''
@@ -478,13 +494,13 @@ for n in ('host','lady','gent','hat','curls','tall','dog','you'): add('H_'+n,H[n
 for n in ('tails','gown','suit','dog','carry'):
     for i in (0,1): add(f'B_{n}{i}',B[n][i])
     for i in (0,1): add(f'B_{n}{i}_l',mir(B[n][i]))
-add('S_cake',CAKE); add('S_bang',BANG); add('S_what',WHAT)
+add('S_cake',CAKE); add('S_bang',BANG); add('S_what',WHAT); add('S_gift',GIFT)
 open('art/spr.bin','wb').write(data); open('art/spr.inc','w').write(''.join(f'{n} equ {i*4}\n' for i,n in enumerate(names)))
 print('sprites',len(names),'of 64')
 # mock-up
 CAST=[('host','tails',WH,K,0),('lady','gown',LY,CY,2),('gent','suit',WH,GY,2),('hat','gown',K,MA,1),('curls','gown',LY,WH,2),('tall','suit',K,LY,1),('dog','dog',WH,WH,0),('you','suit',WH,LY,2)]
 os.makedirs('build',exist_ok=True)
-m=cake.copy(); q=m.load()
+m=cake.copy(); m.paste(gift.crop((208,32,240,64)),(160,8)); q=m.load()
 for i,(h,b,ch,cb,f) in enumerate(CAST):
     x=56+i*20; y=FLOORS[f]-32
     for j,(r,c) in enumerate(((H[h],ch),(B[b][i%2],cb))):

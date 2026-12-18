@@ -37,3 +37,4 @@ B_carry1_l equ 140
 S_cake equ 144
 S_bang equ 148
 S_what equ 152
+S_gift equ 156
