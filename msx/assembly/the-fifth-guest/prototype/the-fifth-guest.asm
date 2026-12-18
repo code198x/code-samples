@@ -37,6 +37,9 @@ DOG equ ents+96
 YOU equ ents+112
 WALKL equ 12                    ; stairs, as a sprite x
 WALKR equ 228
+SEARCH equ 250                  ; frames the host looks about at a bell, second trip
+SHOOFIRST equ 20                ; then the first guest he moves along leaves
+SHOOGAP equ 30                  ; and the next, this many frames later
 
 ; variables
 why equ $C130                   ; a special reason for being shown out
@@ -74,6 +77,8 @@ vola equ $C11E
 volb equ $C11F
 buf equ $C120
 crowds equ $C128                ; how many times you've vanished (tests)
+trip equ $C129                  ; 0 the cake, 1 the present
+drawn equ $C12A                 ; the tick whose sprites are ready (tests)
 
  org $4000
  db "AB"
@@ -201,12 +206,32 @@ loop_wait:
 loop_key:
  call pressed
  jr z,draw_
+ ld a,(mode)                    ; out with the cake: back for the present
+ cp 3
+ jr nz,loop_title
+ ld a,(trip)
+ or a
+ jr nz,loop_title
+ call nexttrip
+ jp draw_
+loop_title:
  call title
  jp draw_
 ontitle:
  call people
+ ld a,(stick)                   ; up starts at the second trip, to try it
+ cp 1
+ jr nz,ontitle_fire
+ ld a,(ostick)
+ cp 1
+ jr z,draw_
+ ld a,1
+ ld (trip),a
+ jr ontitle_go
+ontitle_fire:
  call pressed
  jr z,draw_
+ontitle_go:
  ld a,(tick)                    ; the moment you press it seeds the guests
  ld (seed),a
  call newgame
@@ -288,6 +313,7 @@ title:
  xor a
  ld (mode),a
  ld (cake),a
+ ld (trip),a
  call cakeback
  call places
  ld ix,YOU
@@ -306,6 +332,19 @@ newgame:
  call places
  call showtries
  call showtime
+ call comein
+ ld a,(trip)
+ or a
+ ret z
+ ld hl,m_trip2
+ jp say
+nexttrip:                       ; everyone back in place, and the host by the door
+ ld a,1
+ ld (trip),a
+ call places
+ call comein
+ ld hl,m_trip2
+ jp say
 comein:                         ; through the front door
  ld a,1
  ld (mode),a
@@ -333,9 +372,20 @@ places:                         ; everyone to their opening places
  ld de,ents
  ld bc,128
  ldir
+ ld a,(trip)
+ or a
+ ret z
+ ld hl,starts2
+ ld de,ents
+ ld bc,96
+ ldir
  ret
 cakeback:
  ld hl,cakepic
+ ld a,(trip)
+ or a
+ jr z,putcake
+ ld hl,giftpic
  jr putcake
 cakegone:
  ld hl,nocakepic
@@ -520,6 +570,9 @@ player_keep:
  ld (jmp_),a
 player_ground:
  ld de,$0180
+ ld a,(trip)
+ or a
+ jr nz,player_fast
  ld a,(cake)
  or a
  jr z,player_fast
@@ -576,6 +629,10 @@ player_use:
  ld hl,fx_win
  call playfx
  ld hl,m_won
+ ld a,(trip)
+ or a
+ jp z,say
+ ld hl,m_won2
  jp say
 player_door:
  ld a,(jmp_)
@@ -643,6 +700,10 @@ player_notright:
  call z,guard
  ld ix,YOU
  ld hl,m_cake
+ ld a,(trip)
+ or a
+ jp z,say
+ ld hl,m_gift
  jp say
 player_nothing:
  ld hl,fx_no
@@ -695,6 +756,11 @@ ring:
  ld hl,fx_bell
  call playfx
  ld hl,m_ding
+ ld a,(trip)
+ or a
+ jr z,ring_say
+ ld hl,m_ding2
+ring_say:
  call say
  ld a,(YOU+FL)
  ld c,a                         ; those already here stay; the nearest three others come
@@ -742,10 +808,25 @@ ring_next:
  cp 1
  ret z
  ld (ix+GF),c
+ ld a,(trip)
+ or a
+ jr nz,ring_wise
  ld (ix+HU),1
  ld (ix+TM),40                  ; after a moment's thought
  xor a
  ld (hmood),a
+ jr nearbell
+ring_wise:                      ; second trip: he comes at once, straight to the bell
+ ld (ix+HU),2
+ ld (ix+TM),1
+ xor a
+ ld (hmood),a
+ ld hl,bells
+ ld b,0
+ add hl,bc
+ ld a,(hl)
+ ld (ix+GX),a
+ ret
 nearbell:                       ; a place within 64 of this floor's bell
  ld hl,bells
  ld b,0
@@ -840,11 +921,64 @@ one_there:
  ld a,(ix+GF)
  jp climb
 one_arrived:
+ ld a,(ix+HU)                   ; the host at a bell he ran to: he looks about
+ cp 2
+ jr nz,one_settle
+ ld a,2
+ ld (hmood),a
+ ld a,SEARCH
+ ld (htime),a
+ ld hl,fx_what
+ call playfx
+ call shoo
+one_settle:
  ld (ix+HU),0
  call rnd
  and 127
  add a,24
  ld (ix+TM),a
+ ret
+shoo:                           ; second trip: he breaks up the gathering at the bell, one by one
+ push ix
+ ld hl,m_along
+ call say
+ pop ix
+ ld c,(ix+FL)
+ push ix
+ ld ix,ents+16
+ ld b,5
+ ld h,SHOOFIRST
+shoo_each:
+ ld a,(ix+GF)
+ cp c
+ jr nz,shoo_next
+ ld a,1                         ; off to the middle floor, or from it up or down
+ cp c
+ jr nz,shoo_to
+ ld a,b
+ and 1
+ add a,a
+shoo_to:
+ ld (ix+GF),a
+ ld a,b
+ add a,a
+ add a,a
+ add a,a
+ add a,a
+ add a,a
+ add a,40
+ ld (ix+GX),a
+ ld (ix+HU),1
+ ld (ix+TM),h
+ ld (ix+SY),20
+ ld a,h
+ add a,SHOOGAP
+ ld h,a
+shoo_next:
+ ld de,16
+ add ix,de
+ djnz shoo_each
+ pop ix
  ret
 speed:                          ; DE = how fast IX walks
  ld a,ixl
@@ -864,8 +998,10 @@ speed_host:
  dec a
  ld de,$0148
  ret z
- ld de,$00B0
  ld a,(ix+HU)
+ cp 2                           ; running to a bell
+ ret z
+ ld de,$00B0
  or a
  ret z
  ld de,$0100
@@ -998,8 +1134,14 @@ watch_floor:
  ld a,(hmood)                   ; standing about, he glances over his shoulder
  or (ix+MV)
  jr nz,watch_mood
+ ld a,(trip)                    ; second trip: he glances round twice as often
+ or a
+ ld b,31
+ jr z,watch_often
+ ld b,15
+watch_often:
  ld a,(tick)
- and 31
+ and b
  jr nz,watch_mood
  ld a,(cake)
  or a
@@ -1146,6 +1288,9 @@ caught_say:
 
 ; ---------------------------------------------------------------- the dog
 doglogic:
+ ld a,(trip)                    ; full of cake, the dog stays put
+ or a
+ ret nz
  ld a,(cake)
  or a
  ret z
@@ -1280,9 +1425,17 @@ draw_next:
  ld a,(ix+XP)
  ld (hl),a
  inc hl
- ld (hl),S_cake
+ ld a,(trip)
+ or a
+ ld a,S_cake
+ ld b,15
+ jr z,draw_carry
+ ld a,S_gift
+ ld b,13
+draw_carry:
+ ld (hl),a
  inc hl
- ld (hl),15
+ ld (hl),b
  inc hl
 draw_nocake:
  ld ix,HOST
@@ -1311,6 +1464,8 @@ draw_mark:
  inc hl
 draw_nomark:
  ld (hl),208                    ; nothing after this
+ ld a,(tick)
+ ld (drawn),a
  ret
 top:                            ; A = sprite y for IX's head
  push hl
@@ -1476,6 +1631,13 @@ startdog:
  db 0,0,176, 1,0, 0, 0,176,0, 0,0,0,0,0,0,0
 startyou:
  db 2,0, 14, 0,0, 0, 2, 14,0, 0,0,0,0,0,0,0
+starts2:                        ; second trip: he's by the front door, and his guests are going up
+ db 2,0, 40, 0,0,120, 2, 40,0, 0,0,0,0,0,0,0
+ db 2,0, 92, 0,0,90, 1, 60,0,38,0,0,0,0,0,0
+ db 2,0,130, 1,0,60, 1,120,0,38,0,0,0,0,0,0
+ db 2,0,160, 1,0,70, 0,150,0,38,0,0,0,0,0,0
+ db 1,0,196, 0,0, 8, 2,180,0,38,0,0,0,0,0,0
+ db 0,0,140, 1,0,90, 0, 80,0,30,0,0,0,0,0,0
 m_title: db "STEAL THE CAKE. PRESS SPACE.",0
 m_none: db 0
 m_tries: db "TRIES ",0
@@ -1487,6 +1649,11 @@ m_out2: db "OH. IT'S YOU AGAIN.",0
 m_stairs: db "YOU MET ON THE STAIRS.",0
 m_over: db "THE HOST IS KEEPING YOUR HAT.",0
 m_won: db "NOBODY SAW A THING. WOOF.",0
+m_trip2: db "NOW FOR THE DOG'S PRESENT.",0
+m_gift: db "YOU HAVE THE PRESENT.",0
+m_ding2: db "DING DING! HE'S ON HIS WAY.",0
+m_along: db "MOVE ALONG, PLEASE.",0
+m_won2: db "NOBODY SAW A THING. AGAIN.",0
 ; frames, volume, period
 fx_jump: db 2,9
  dw 420
@@ -1592,6 +1759,7 @@ pat: incbin "art/pat.bin"
 col: incbin "art/col.bin"
 cakepic: incbin "art/cake.bin"
 nocakepic: incbin "art/nocake.bin"
+giftpic: incbin "art/gift.bin"
 font: incbin "art/font.bin"
 spr: incbin "art/spr.bin"
 sprend:
