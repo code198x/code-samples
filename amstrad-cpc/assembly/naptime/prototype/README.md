@@ -29,9 +29,14 @@ The CPC suits this because it draws everything with the processor. The baby is r
 
 ## Build
 
-`make` needs [Asm198x](https://asm198x.github.io) and Python, and writes `build/naptime.rom`. The converted art in `art/` is committed. To change it, edit `draw-art.py`, then run `make art` with Pillow installed. All the art, words and sounds are original.
+`make` needs [Asm198x](https://asm198x.github.io), a [Build198x](https://build198x.github.io) with `tape --machine amstrad-cpc`, and Python. It writes two versions of the same game:
 
-**This isn't a tape or disc yet.** The ROM image takes the place of the CPC's own 32 KB of start-up ROM, so the prototype runs in an emulator without Amstrad's files. The game itself uses nothing from those ROMs. It needs a loader before it can run on a real machine.
+- `build/naptime.cdt`: a tape for a CPC with its normal ROMs. On a 464, type `RUN"`, press RETURN, then any key. On a 6128, type `|TAPE` first. It takes a little over two minutes to load.
+- `build/naptime.rom`: a replacement for the CPC's start-up ROM, for emulators without Amstrad's files.
+
+The converted art in `art/` is committed. To change it, edit `draw-art.py`, then run `make art` with Pillow installed. All the art, words and sounds are original.
+
+Once it has loaded, the game uses nothing from Amstrad's ROMs. There is no disc yet.
 
 ## What has been checked
 
@@ -49,7 +54,9 @@ The CPC suits this because it draws everything with the processor. The baby is r
 
 Each plays four times from slightly different starts, but the results barely differ, so these are seven tests rather than twenty-eight.
 
-**Not checked:** a real CPC, or a 664 or 6128.
+The tape was loaded through Amstrad's own ROMs on a CPC 464 in Emu198x and in MAME, and on a CPC 6128 in Emu198x. The game started and played each time. On the 464 in Emu198x, its memory matched the ROM version's exactly.
+
+**Not checked:** a real CPC, or a 664.
 
 ## Known limits
 
