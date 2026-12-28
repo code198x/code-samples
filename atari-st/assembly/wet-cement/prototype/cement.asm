@@ -1,6 +1,6 @@
 ; Wet Cement: keep it perfect until it sets. For the Atari ST, colour monitor, 512 KB.
 ; Loaded at $20000 by disk-start.asm, or by rom-start.asm on a machine with no TOS. It uses nothing from TOS.
- section code,code
+ org $20000                         ; where it always runs
 BACK equ $50000                    ; the square and the cement, with nobody in it
 WORK equ $58000                    ; the same with everybody in it
 SCREEN equ $60000
