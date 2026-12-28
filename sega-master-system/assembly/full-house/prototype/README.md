@@ -22,7 +22,14 @@ The first version had you secretly fix a terrible play while hiding from the aud
 
 ## Build
 
-`make` needs [Asm198x](https://asm198x.github.io) and writes `build/full-house.sms`, a 32 KB cartridge. The converted art in `art/` is committed. To change it, edit `draw-art.py`, then run `make art` with Pillow installed. All the art, words and sounds are original.
+`make` needs [Asm198x](https://asm198x.github.io) and [Build198x](https://build198x.github.io) 0.14.1 or later, and writes `build/full-house.sms`, a 32 KB cartridge.
+
+The drawings are the PNGs in `art/`. Build198x turns them into the console's tiles, screen maps and palettes. Three of them are black-and-white masks rather than drawings:
+
+- `stage-front.png` and `curtain-front.png` mark the tiles that stand in front of the sprites, which is where the ghost can hide.
+- `dark.png` marks the tiles that are drawn bright but shown dark until the light reaches them.
+
+To change the art, edit `draw-art.py` and run `make art` with Pillow installed. That redraws every PNG, so don't edit those by hand if you want to keep the changes. All the art, words and sounds are original.
 
 ## What has been checked
 
@@ -34,7 +41,7 @@ The first version had you secretly fix a terrible play while hiding from the aud
 | Hides behind the tree throughout | 0 |
 | Flies without a break | 4 |
 | Wears boots for every cue | 8 |
-| Beginner: notices late, hides late, often forgets the boots | 12, or 13 at 50 Hz |
+| Beginner: notices late, hides late, often forgets the boots | 13 |
 | Knows the rules but reacts slowly | 14 |
 | Plays well | 16 |
 
