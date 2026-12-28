@@ -128,12 +128,8 @@ stc:    xor a
         or c
         jr nz,stc
         ld de,$4000
-        ld hl,tiles_lo
-        ld bc,TLO
-        call vcopy
-        ld de,$6000
-        ld hl,tiles_hi
-        ld bc,THI
+        ld hl,tiles
+        ld bc,TILE_BYTES
         call vcopy
         ld hl,$1234
         ld (rnd),hl
@@ -948,7 +944,7 @@ ac2:    dec (ix+0)
         ret
 
 ; ------------------------------------------------------------------ draw what moves
-; spr: D = x, E = y, A = tile
+; spr: D = x, E = y, A = place in spr_tiles
 spr:    push hl
         push af
         ld a,(nspr)
@@ -968,7 +964,17 @@ spr:    push hl
         ld (hl),d
         inc l
         pop af
+        push de
+        push hl
+        ld e,a
+        ld d,0
+        ld hl,spr_tiles
+        add hl,de
+        ld a,(hl)
+        pop hl
         ld (hl),a
+        ld a,e
+        pop de
         pop hl
         ret
 spx:    pop af
@@ -979,13 +985,13 @@ endspr: ld a,(nspr)
         ld h,SATY/256
         ld (hl),$d0
         ret
-; meta: D = x, E = y, A = first tile, B = columns, C = 16-line rows
+; meta: D = x, E = y, A = first place in spr_tiles, B = columns, C = 16-line rows
 meta:   push bc
         push de
 mt1:    push de
         push bc
 mt2:    call spr
-        add a,2
+        inc a
         ld l,a
         ld a,d
         add a,8
@@ -997,7 +1003,7 @@ mt2:    call spr
 mt3:    ld a,l
         dec b
         jr z,mt4
-mt5:    add a,2
+mt5:    inc a
         djnz mt5
 mt4:    pop bc
         pop de
@@ -1047,7 +1053,7 @@ dp1:    ld a,(boot)
         ld a,(frame)
         and 8
         jr z,dp3
-        ld c,SP_SHOES+4
+        ld c,SP_SHOES+2
         jr dp3
 dp1a:   ld a,(holding)
         or a
@@ -1058,7 +1064,7 @@ dp2:    ld a,(frame)
         and 16
         jr z,dp3
         ld a,c
-        add a,4
+        add a,2
         ld c,a
 dp3:    ld a,c
         ld bc,$0201
@@ -1069,13 +1075,11 @@ dp3:    ld a,c
         call pose
         add a,a
         add a,a
-        add a,a
         add a,SP_MAUD
         call drawact
         ld ix,actor+4
         ld c,1
         call pose
-        add a,a
         add a,a
         add a,a
         add a,SP_GUY
@@ -1111,7 +1115,7 @@ dp6:    ; our cue light, red for wait and green for go, and the spot to stand on
         sub 4
         ld d,a
         ld e,1                       ; up on the curtain, where no cloud can hide it
-        ld c,SP_LAMP+8
+        ld c,SP_LAMP+4
         ld a,(cueon)
         or a
         jr nz,dp5
@@ -1119,7 +1123,7 @@ dp6:    ; our cue light, red for wait and green for go, and the spot to stand on
         ld a,(frame)
         and 16
         jr z,dp5
-        ld c,SP_LAMP+4
+        ld c,SP_LAMP+2
 dp5:    ld a,c
         ld bc,$0201
         call meta
@@ -1515,13 +1519,12 @@ ty1:    cp '|'
 ty2:    push af
         sub 32
         ld c,a
+        ld b,0
+        ld hl,glyphs
+        add hl,bc
+        ld c,(hl)
         ld b,8
-        jr z,ty3
-        add a,FONT
-        ld c,a
-        jr ty4
-ty3:    ld c,1
-ty4:    ld hl,(tpos)
+        ld hl,(tpos)
         call setcell
         inc hl
         inc hl
@@ -2213,15 +2216,60 @@ v_full: db "A FULL HOUSE! TAKE A BOW.",0
 v_good: db "THEY WANT YOU TOMORROW.",0
 v_poor: db "THEY'RE TRYING A JUGGLER.",0
 v_bad:  db "THEY'VE SENT FOR A PRIEST.",0
-blankcell: dw $0801
+blankcell: dw $0800+GLYPH_SPACE
 vregs:  db $04,$a2,$ff,$ff,$ff,$ff,$ff,$01,0,0,$ff
 
-        include "art/art.inc"
-m_stage:   incbin "art/stage.bin"
-m_curtain: incbin "art/curtain.bin"
-m_heads:   incbin "art/heads.bin"
-tiles_lo:  incbin "art/tiles_lo.bin"
-tiles_hi:  incbin "art/tiles_hi.bin"
-        defs $7ff0-$,0
-        db "TMR SEGA"
-        db 0,0,0,0,0,0,0,$4c
+        include "build/house.inc"
+; The converter keeps one copy of a tile that's drawn twice, so a picture's tiles
+; needn't be in a row. These tables turn a letter or a sprite into its tile.
+glyphs:                              ; from space to underscore; spaces for letters we don't have
+        db GLYPH_SPACE,GLYPH_U0021,GLYPH_SPACE,GLYPH_SPACE,GLYPH_SPACE,GLYPH_SPACE,GLYPH_SPACE,GLYPH_U0027
+        db GLYPH_U0028,GLYPH_U0029,GLYPH_U002A,GLYPH_SPACE,GLYPH_U002C,GLYPH_U002D,GLYPH_U002E,GLYPH_SPACE
+        db GLYPH_0,GLYPH_1,GLYPH_2,GLYPH_3,GLYPH_4,GLYPH_5,GLYPH_6,GLYPH_7
+        db GLYPH_8,GLYPH_9,GLYPH_U003A,GLYPH_SPACE,GLYPH_SPACE,GLYPH_SPACE,GLYPH_SPACE,GLYPH_U003F
+        db GLYPH_SPACE,GLYPH_A,GLYPH_B,GLYPH_C,GLYPH_D,GLYPH_E,GLYPH_F,GLYPH_G
+        db GLYPH_H,GLYPH_I,GLYPH_J,GLYPH_K,GLYPH_L,GLYPH_M,GLYPH_N,GLYPH_O
+        db GLYPH_P,GLYPH_Q,GLYPH_R,GLYPH_S,GLYPH_T,GLYPH_U,GLYPH_V,GLYPH_W
+        db GLYPH_X,GLYPH_Y,GLYPH_Z,GLYPH_SPACE,GLYPH_SPACE,GLYPH_SPACE,GLYPH_SPACE,GLYPH_SPACE
+spr_tiles:                           ; each picture's 8x16 columns, left to right then down
+        db SPRITE_GHOST_0,SPRITE_GHOST_1,SPRITE_GHOST_2,SPRITE_GHOST_3
+        db SPRITE_SHOCK_0,SPRITE_SHOCK_1,SPRITE_SHOCK_2,SPRITE_SHOCK_3
+        db SPRITE_DROP_0,SPRITE_DROP_1
+        db SPRITE_BOO_0,SPRITE_BOO_1
+        db SPRITE_SHOES_0,SPRITE_SHOES_1,SPRITE_SHOES_2,SPRITE_SHOES_3
+        db SPRITE_MAUD_0,SPRITE_MAUD_1,SPRITE_MAUD_2,SPRITE_MAUD_3
+        db SPRITE_MAUD_4,SPRITE_MAUD_5,SPRITE_MAUD_6,SPRITE_MAUD_7
+        db SPRITE_MAUD_8,SPRITE_MAUD_9,SPRITE_MAUD_10,SPRITE_MAUD_11
+        db SPRITE_MAUD_12,SPRITE_MAUD_13,SPRITE_MAUD_14,SPRITE_MAUD_15
+        db SPRITE_GUY_0,SPRITE_GUY_1,SPRITE_GUY_2,SPRITE_GUY_3
+        db SPRITE_GUY_4,SPRITE_GUY_5,SPRITE_GUY_6,SPRITE_GUY_7
+        db SPRITE_GUY_8,SPRITE_GUY_9,SPRITE_GUY_10,SPRITE_GUY_11
+        db SPRITE_GUY_12,SPRITE_GUY_13,SPRITE_GUY_14,SPRITE_GUY_15
+        db SPRITE_LAMP_0,SPRITE_LAMP_1,SPRITE_LAMP_2,SPRITE_LAMP_3
+        db SPRITE_LAMP_4,SPRITE_LAMP_5
+        db SPRITE_HINT_0,SPRITE_HINT_1
+        db SPRITE_SPOT_0,SPRITE_SPOT_1
+        db SPRITE_WHAT_0
+        db SPRITE_MOON_0,SPRITE_MOON_1,SPRITE_MOON_2,SPRITE_MOON_3
+        db SPRITE_MOON_4,SPRITE_MOON_5
+        db SPRITE_LEAVE_0,SPRITE_LEAVE_1
+; where each picture starts in spr_tiles
+SP_GHOST equ 0
+SP_SHOCK equ 4
+SP_DROP  equ 8
+SP_BOO   equ 10
+SP_SHOES equ 12
+SP_MAUD  equ 16
+SP_GUY   equ 32
+SP_LAMP  equ 48
+SP_HINT  equ 54
+SP_SPOT  equ 56
+SP_WHAT  equ 58
+SP_MOON  equ 59
+SP_LEAVE equ 65
+pal_dim:   incbin "build/house.pal"  ; bg0, then bg1
+pal_lit    equ pal_dim+16
+m_stage:   incbin "build/stage.nam"
+m_curtain: incbin "build/curtain.nam"
+m_heads:   incbin "build/heads.blk"
+tiles:     incbin "build/house.chr"

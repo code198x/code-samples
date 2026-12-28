@@ -1,8 +1,8 @@
-"""Draw Full House's prototype art and convert it to Master System tiles and maps."""
+"""Draw Full House's prototype art as PNGs. Build198x turns them into tiles and maps."""
 from pathlib import Path
 from PIL import Image, ImageDraw
 HERE=Path(__file__).parent
-OUT=HERE/'art'          # what the assembler includes
+OUT=HERE/'art'          # what Build198x converts
 LOOK=HERE/'build'       # pictures for people
 OUT.mkdir(exist_ok=True); LOOK.mkdir(exist_ok=True)
 W,H=256,192
@@ -330,61 +330,32 @@ def head(k,clap):
 def empty():
     im=new(16,16,K); d=ImageDraw.Draw(im); d.rectangle((1,12,14,15),fill=DR); d.line((2,11,13,11),fill=R); return im
 
-# ---------------------------------------------------------------- conversion
-tiles=[]; index={}
-def planes(px):
-    out=bytearray()
-    for y in range(8):
-        for p in range(4): out.append(sum(((px[y*8+x]>>p)&1)<<(7-x) for x in range(8)))
-    return bytes(out)
-FREE=[]
-def tile(px):
-    px=tuple(px)
-    for fl,q in ((0,px),(2,tuple(px[y*8+7-x] for y in range(8) for x in range(8))),(4,tuple(px[(7-y)*8+x] for y in range(8) for x in range(8))),(6,tuple(reversed(px)))):
-        if q in index: return index[q],fl
-    if FREE: n=FREE.pop(0); tiles[n]=px
-    else: n=len(tiles); tiles.append(px)
-    index[px]=n; return n,0
-def cells(im,col,row,w,h,pri=lambda c,r:False,pal=lambda c,r:0):
-    out=[]
-    for r in range(row,row+h):
-        for cc in range(col,col+w):
-            t,fl=tile(im.crop((cc*8,r*8,cc*8+8,r*8+8)).get_flattened_data()); out.append((t,fl|(8 if pal(cc,r) else 0)|(16 if pri(cc,r) else 0)))
-    return out
-tile([0]*64); tile([K]*64)
-FONT=len(tiles)
-for i in range(64):
-    g=new(8,8,K); glyph(g,chr(32+i),1,0,WH); px=tuple(g.get_flattened_data())
-    if i and chr(32+i) not in GL: FREE.append(len(tiles)); tiles.append(px); continue
-    index.setdefault(px,len(tiles)); tiles.append(px)
-brt=lambda c,r: r<2 or r>=17
+# ---------------------------------------------------------------- pictures for Build198x to convert
+def png(im,name,clear=False):       # clear: colour 0 is see-through
+    o=Image.new('RGBA',im.size); o.putdata([(0,0,0,0) if clear and v==0 else (*rgb(LIT[v]),255) for v in im.get_flattened_data()]); o.save(OUT/name)
+def mask(name,f):                   # white where F says so, a tile at a time
+    o=Image.new('RGB',(W,H))
+    for r in range(24):
+        for cc in range(32):
+            if f(cc,r): o.paste((255,255,255),(cc*8,r*8,cc*8+8,r*8+8))
+    o.save(OUT/name)
 up=scene(castle()); cu=curtain()
-maps={}
-maps['stage']=cells(up,0,0,32,24,lambda c,r:priority(up,c,r),brt)
-maps['curtain']=cells(cu,0,0,32,24,lambda c,r:2<=r<17,brt)
-hd=[]
-for k in range(4):
-    for cl in (0,1): hd+=cells(head(k,cl),0,0,2,2,pal=lambda c,r:1)
-hd+=cells(empty(),0,0,2,2,pal=lambda c,r:1); maps['heads']=hd
-nbg=len(tiles)
-spr=[]; eq=[]
-for name,frames in SPR:
-    eq.append((f'SP_{name}',len(spr)))
-    for im in frames:
-        w,h=im.size
-        for y in range(0,h,16):
-            for x in range(0,w,8):
-                for yy in (y,y+8): spr.append(tuple(im.crop((x,yy,x+8,yy+8)).get_flattened_data()))
-print('background tiles',nbg,'sprite tiles',len(spr))
-# sprites live from tile 256; spare background tiles go after them
-SB=256
-assert len(spr)<=192
-low=tiles[:256]; high=tiles[256:]; room=192-len(spr); assert len(high)<=room,(len(high),room)
-remap=lambda t: t if t<256 else 256+len(spr)+t-256
-(OUT/'tiles_lo.bin').write_bytes(b''.join(map(planes,low)))
-(OUT/'tiles_hi.bin').write_bytes(b''.join(map(planes,spr+high)))
-for k,v in maps.items(): (OUT/f'{k}.bin').write_bytes(b''.join(bytes((remap(t)&255,fl|(remap(t)>>8))) for t,fl in v))
-(OUT/'art.inc').write_text(''.join(f'{n} equ {v}\n' for n,v in eq)+f'FONT equ {FONT}\nTLO equ {len(low)*32}\nTHI equ {(len(spr)+len(high))*32}\n'+'pal_lit: db '+','.join(map(str,LIT))+'\npal_dim: db '+','.join(map(str,DIM))+'\n')
+png(up,'stage.png'); png(cu,'curtain.png')
+mask('stage-front.png',lambda c,r:priority(up,c,r))   # what the ghost can hide behind
+mask('curtain-front.png',lambda c,r:2<=r<17)
+mask('dark.png',lambda c,r:2<=r<17)                   # drawn bright, shown dark until the light comes
+hs=[head(k,cl) for k in range(4) for cl in (0,1)]+[empty()]
+heads=new(16*len(hs),16)
+for i,h in enumerate(hs): heads.paste(h,(i*16,0))
+png(heads,'heads.png')
+letters=[' ']+sorted(GL); font=new(8*len(letters),8,K)
+for i,ch in enumerate(letters): glyph(font,ch,i*8+1,0,WH)
+png(font,'font.png')
+for name,frames in SPR:             # frames go down the sheet, so each one's tiles are numbered together
+    s=new(frames[0].width,sum(f.height for f in frames)); y=0
+    for f in frames: s.paste(f,(0,y)); y+=f.height
+    png(s,name.lower()+'.png',True)
+(OUT/'house.palettes').write_text('bg0 '+' '.join(map(str,DIM))+'\nbg1 '+' '.join(map(str,LIT))+'\n')
 # ---------------------------------------------------------------- pictures to look at
 def show(im,pal,s=3,bg=None):
     o=Image.new('RGB',im.size); o.putdata([rgb(pal[v]) if v or bg is None else bg for v in im.get_flattened_data()]); return o.resize((im.width*s,im.height*s),0)
