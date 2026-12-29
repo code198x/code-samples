@@ -1,5 +1,7 @@
 # The Fifth Guest prototype
 
+**Dropped on 29 December 2026.** Playtests found the game couldn't be followed, so the MSX will get a different game. This prototype is kept as a record. A later attempt to show the rule on screen (an arrow while you're hidden, the rule on the title) is on the branch `feat/fifth-guest-second-trip`.
+
 The first party of the first game planned for the MSX, built to find out whether the idea is fun. It isn't course material: nothing here is taught yet, and the final game may replace all of it.
 
 You've sneaked into a grand hotel, where a very rich dog is having a birthday party. Take the cake from the top floor and get out of the front door. Then go back for the dog's present.
