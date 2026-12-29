@@ -79,6 +79,7 @@ buf equ $C120
 crowds equ $C128                ; how many times you've vanished (tests)
 trip equ $C129                  ; 0 the cake, 1 the present
 drawn equ $C12A                 ; the tick whose sprites are ready (tests)
+told equ $C12B                  ; 1 once you've been told you vanished
 
  org $4000
  db "AB"
@@ -218,6 +219,17 @@ loop_title:
  call title
  jp draw_
 ontitle:
+ ld a,(tick)                    ; the title takes turns with the rule
+ and 127
+ jr nz,ontitle_people
+ ld a,(tick)
+ or a
+ ld hl,m_title
+ jr z,ontitle_say
+ ld hl,m_rule
+ontitle_say:
+ call say
+ontitle_people:
  call people
  ld a,(stick)                   ; up starts at the second trip, to try it
  cp 1
@@ -329,6 +341,7 @@ newgame:
  ld (mins),a
  ld (sfr),a
  ld (crowds),a
+ ld (told),a
  call places
  call showtries
  call showtime
@@ -1100,6 +1113,14 @@ crowd_set:
  jr z,crowd_cue
  ld hl,crowds
  inc (hl)
+ ld a,(told)                    ; the first time, say what happened
+ or a
+ jr nz,crowd_told
+ inc a
+ ld (told),a
+ ld hl,m_vanish
+ call say
+crowd_told:
  ld hl,fx_gone
 crowd_cue:
  ld a,(YOU+YO)
@@ -1143,10 +1164,22 @@ watch_often:
  ld a,(tick)
  and b
  jr nz,watch_mood
- ld a,(cake)
+ ld a,(cake)                    ; on guard, or by the door, he only looks inward
  or a
- ld a,0                         ; on guard he only looks inward
- jr nz,watch_turn
+ jr nz,watch_inward
+ ld a,(trip)
+ or a
+ jr z,watch_either
+ ld a,(ix+FL)
+ cp 2
+ jr nz,watch_either
+ ld a,(ix+XP)
+ cp 48
+ jr nc,watch_either
+watch_inward:
+ xor a
+ jr watch_turn
+watch_either:
  call rnd
  and 1
 watch_turn:
@@ -1438,6 +1471,27 @@ draw_carry:
  ld (hl),b
  inc hl
 draw_nocake:
+ ld a,(hidden)                  ; hidden: a marker above the crowd shows where you are
+ or a
+ jr z,draw_nohere
+ ld a,(cake)                    ; carrying, the cake or present shows it already
+ or a
+ jr nz,draw_nohere
+ ld a,(mode)
+ cp 1
+ jr nz,draw_nohere
+ call top
+ sub 11
+ ld (hl),a
+ inc hl
+ ld a,(ix+XP)
+ ld (hl),a
+ inc hl
+ ld (hl),S_here
+ inc hl
+ ld (hl),15
+ inc hl
+draw_nohere:
  ld ix,HOST
  ld a,(hmood)
  or a
@@ -1463,6 +1517,86 @@ draw_mark:
  ld (hl),15
  inc hl
 draw_nomark:
+ ld ix,ents                     ; people on the stairs stand in the doorway: the one they left, then
+ ld iy,cast                     ; the one they're reaching. They come after you in the list, so they
+ ld bc,8*256+6                  ; can never push you off a line. Six fit in what's left of the 32.
+draw_climb:
+ ld a,(ix+ST)
+ or a
+ jp z,draw_climb_next
+ ld a,c
+ or a
+ jp z,draw_climb_next
+ ld a,b                         ; you, only while playing
+ dec a
+ jr nz,draw_climb_ok
+ ld a,(mode)
+ cp 1
+ jp nz,draw_climb_next
+draw_climb_ok:
+ dec c
+ push bc
+ ld b,(ix+FL)
+ ld c,(ix+NX)
+ ld a,b
+ add a,c
+ cp 2
+ ld a,WALKL
+ jr c,draw_climb_x
+ ld a,WALKR
+draw_climb_x:
+ ld e,a
+ ld a,(ix+TM)
+ cp 19
+ ld a,b
+ jr nc,draw_climb_y
+ ld a,c
+draw_climb_y:
+ push hl
+ ld c,a
+ ld b,0
+ ld hl,floory
+ add hl,bc
+ ld d,(hl)
+ pop hl
+ ld (hl),d                      ; head
+ inc hl
+ ld (hl),e
+ inc hl
+ ld a,(iy+0)
+ bit 0,(ix+FC)
+ jr z,draw_climb_h
+ add a,4
+draw_climb_h:
+ ld (hl),a
+ inc hl
+ ld a,(iy+1)
+ ld (hl),a
+ inc hl
+ ld a,d                         ; body
+ add a,16
+ ld (hl),a
+ inc hl
+ ld (hl),e
+ inc hl
+ ld a,(iy+2)
+ bit 0,(ix+FC)
+ jr z,draw_climb_b
+ add a,8
+draw_climb_b:
+ ld (hl),a
+ inc hl
+ ld a,(iy+3)
+ ld (hl),a
+ inc hl
+ pop bc
+draw_climb_next:
+ ld de,16
+ add ix,de
+ ld de,4
+ add iy,de
+ dec b
+ jp nz,draw_climb
  ld (hl),208                    ; nothing after this
  ld a,(tick)
  ld (drawn),a
@@ -1631,14 +1765,16 @@ startdog:
  db 0,0,176, 1,0, 0, 0,176,0, 0,0,0,0,0,0,0
 startyou:
  db 2,0, 14, 0,0, 0, 2, 14,0, 0,0,0,0,0,0,0
-starts2:                        ; second trip: he's by the front door, and his guests are going up
- db 2,0, 40, 0,0,120, 2, 40,0, 0,0,0,0,0,0,0
- db 2,0, 92, 0,0,90, 1, 60,0,38,0,0,0,0,0,0
- db 2,0,130, 1,0,60, 1,120,0,38,0,0,0,0,0,0
- db 2,0,160, 1,0,70, 0,150,0,38,0,0,0,0,0,0
+starts2:                        ; second trip: he's by the front door, two guests are about to go up,
+ db 2,0, 40, 0,0,200, 2, 40,0, 0,0,0,0,0,0,0
+ db 2,0, 92, 0,0,150, 1, 60,0,38,0,0,0,0,0,0
+ db 2,0,130, 1,0,170, 1,120,0,38,0,0,0,0,0,0
+ db 1,0,228, 1,1, 50, 2,180,0,38,0,0,0,2,0,0  ; and one is coming down: when she arrives, you vanish
  db 1,0,196, 0,0, 8, 2,180,0,38,0,0,0,0,0,0
  db 0,0,140, 1,0,90, 0, 80,0,30,0,0,0,0,0,0
 m_title: db "STEAL THE CAKE. PRESS SPACE.",0
+m_rule: db "FOUR OTHERS ON A FLOOR HIDE YOU.",0
+m_vanish: db "YOU'VE VANISHED INTO THE CROWD.",0
 m_none: db 0
 m_tries: db "TRIES ",0
 m_ding: db "DING DING!",0

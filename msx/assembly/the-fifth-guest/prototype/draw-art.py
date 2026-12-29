@@ -36,14 +36,16 @@ for n,(t,b,wall,trim) in enumerate(ROOM):
     rect(0,b+5,256,b+8,K)
     rect(0,b,256,b+1,LY)
 def door(x,b,up):
-    """A stairway: an arch 24 wide with steps going up or down."""
-    rect(x-12,b-36,x+12,b,K)
+    """A stairway: an arch 24 wide with steps going up or down. Not black: people stand in it
+    while they climb, and black hats and tails would vanish against it."""
+    wall=ROOM[(b-64)//56][2]; inside,steps=(DR,LR) if wall==DB else (DB,LB)
+    rect(x-12,b-36,x+12,b,inside)
     for i in range(24):
         for j in range(4):
             if (i<4-j or i>19+j): px[x-12+i,b-36+j]=ROOM[(b-64)//56][2]
     for s in range(6):
         yy=b-4-s*5; w=20-s*2
-        rect(x-10+s,yy,x-10+s+w,yy+2,GY)
+        rect(x-10+s,yy,x-10+s+w,yy+2,steps)
 for x,b,u in ((20,64,0),(20,120,1),(236,120,0),(236,176,1)): door(x,b,u)
 def entrance(b):
     rect(0,b-40,32,b,K)
@@ -484,6 +486,14 @@ GIFT=S("""
 ..#....##....#
 ..#....##....#
 ..############""" + "\n................"*6)
+HERE=S("""
+.....######
+.....######
+...##########
+....########
+.....######
+......####
+.......##""" + "\n................"*9)
 def mir(r): return [x[::-1] for x in r]
 def enc(r): return bytes(int(''.join('1' if c=='#' else '0' for c in l[a:a+8]),2) for a in (0,8) for l in r)
 names=[]; data=b''
@@ -494,7 +504,7 @@ for n in ('host','lady','gent','hat','curls','tall','dog','you'): add('H_'+n,H[n
 for n in ('tails','gown','suit','dog','carry'):
     for i in (0,1): add(f'B_{n}{i}',B[n][i])
     for i in (0,1): add(f'B_{n}{i}_l',mir(B[n][i]))
-add('S_cake',CAKE); add('S_bang',BANG); add('S_what',WHAT); add('S_gift',GIFT)
+add('S_cake',CAKE); add('S_bang',BANG); add('S_what',WHAT); add('S_gift',GIFT); add('S_here',HERE)
 open('art/spr.bin','wb').write(data); open('art/spr.inc','w').write(''.join(f'{n} equ {i*4}\n' for i,n in enumerate(names)))
 print('sprites',len(names),'of 64')
 # mock-up
