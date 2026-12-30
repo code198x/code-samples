@@ -1,0 +1,17 @@
+S_shell equ 0
+S_glass00 equ 4
+S_glass01 equ 8
+S_glass02 equ 12
+S_glass03 equ 16
+S_glass10 equ 20
+S_glass11 equ 24
+S_glass12 equ 28
+S_glass13 equ 32
+S_glass20 equ 36
+S_glass21 equ 40
+S_glass22 equ 44
+S_glass23 equ 48
+S_glass30 equ 52
+S_glass31 equ 56
+S_glass32 equ 60
+S_glass33 equ 64
